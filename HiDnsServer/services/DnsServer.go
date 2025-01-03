@@ -17,6 +17,9 @@ type DnsServer struct {
 }
 
 func (_self *DnsServer) StartServer() {
+
+	_self.WGroup = new(sync.WaitGroup)
+
 	var (
 		listener net.Listener
 		packConn net.PacketConn
@@ -38,19 +41,20 @@ func (_self *DnsServer) StartServer() {
 	//
 	errChan := make(chan error, 1)
 	stopChan := make(chan bool, 1)
+	_self.WGroup.Add(2)
 
 	go func() {
 		defer func() {
 			_self.WGroup.Done()
 		}()
-		errChan <- _self.StartTcpServer(listener)
+		errChan <- _self.startTcpServer(listener)
 	}()
 
 	go func() {
 		defer func() {
 			_self.WGroup.Done()
 		}()
-		errChan <- _self.StartUdpServer(packConn)
+		errChan <- _self.startUdpServer(packConn)
 	}()
 
 	go func() {
@@ -73,7 +77,7 @@ func (_self *DnsServer) StartServer() {
 
 }
 
-func (_self *DnsServer) StartTcpServer(listener net.Listener) error {
+func (_self *DnsServer) startTcpServer(listener net.Listener) error {
 	tcpMaxQueries := -1
 
 	_self.TcpServer = &dns.Server{Listener: listener,
@@ -87,21 +91,40 @@ func (_self *DnsServer) StartTcpServer(listener net.Listener) error {
 		},
 		Handler: dns.HandlerFunc(func(w dns.ResponseWriter, r *dns.Msg) {
 			ctx := context.WithValue(context.Background(), LoopKey{}, 0)
-			_self.ProcessDnsMsg(ctx, w, r)
+			_self.ProcessDnsMsg("TCP", ctx, w, r)
 		})}
 
 	return _self.TcpServer.ActivateAndServe()
 }
 
-func (_self *DnsServer) StartUdpServer(packConn net.PacketConn) error {
+func (_self *DnsServer) startUdpServer(packConn net.PacketConn) error {
 	_self.UdpServer = &dns.Server{PacketConn: packConn, Net: "udp", Handler: dns.HandlerFunc(func(w dns.ResponseWriter, r *dns.Msg) {
 		ctx := context.WithValue(context.Background(), LoopKey{}, 0)
-		_self.ProcessDnsMsg(ctx, w, r)
+		_self.ProcessDnsMsg("UDP", ctx, w, r)
 	}), TsigSecret: make(map[string]string)}
 
 	return _self.UdpServer.ActivateAndServe()
 }
 
-func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter, r *dns.Msg) {
+func (_self *DnsServer) ProcessDnsMsg(portType string, ctx context.Context, w dns.ResponseWriter, rMsg *dns.Msg) {
+
+	fmt.Println("-------------------")
+	fmt.Println(portType)
+	fmt.Println(rMsg.String())
+	fmt.Println(rMsg.Question[0].Name)
+
+	if rMsg.Question[0].Name == "www.baidu.com." {
+		rMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: 0}, A: net.ParseIP("222.1.1.2")}}
+		w.WriteMsg(rMsg)
+		fmt.Println("Answered!")
+		return
+	} else {
+		aMsg := new(dns.Msg)
+		aMsg.SetRcode(rMsg, dns.RcodeNameError)
+		//aMsg.SetRcode(rMsg, dns.RcodeRefused)
+		//aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: dMsg.Question[0].Name, Rrtype: dns.TypeNone, Class: dns.ClassNONE, Ttl: 0}, A: net.ParseIP("1.1.1.1")}}
+		w.WriteMsg(aMsg)
+		fmt.Println("Other answered!")
+	}
 
 }
