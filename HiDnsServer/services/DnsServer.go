@@ -62,7 +62,7 @@ func (_self *DnsServer) StartServer() {
 			select {
 			case errc := <-errChan:
 				if errc != nil {
-					fmt.Errorf("DNS server error：", errc)
+					fmt.Errorf("DNS server error：%v", errc)
 				}
 			case <-stopChan:
 				return
