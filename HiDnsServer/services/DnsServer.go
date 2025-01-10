@@ -15,10 +15,15 @@ type DnsServer struct {
 	TcpServer *dns.Server
 	WGroup    *sync.WaitGroup
 	BindAddr  string
+	DnsClient *dns.Client
 }
 
 func (_self *DnsServer) StartServer() {
 
+	//
+	_self.DnsForwardReady()
+
+	//
 	_self.WGroup = new(sync.WaitGroup)
 
 	var (
@@ -33,7 +38,7 @@ func (_self *DnsServer) StartServer() {
 		return
 	}
 
-	logger.Debug("TCP Server on port: ", _self.BindAddr)
+	logger.Debug("TCP Server on port [", _self.BindAddr, "]")
 
 	packConn, err = net.ListenPacket("udp", _self.BindAddr)
 	if err != nil {
@@ -41,7 +46,7 @@ func (_self *DnsServer) StartServer() {
 		return
 	}
 
-	logger.Debug("UDP Server on port: ", _self.BindAddr)
+	logger.Debug("UDP Server on port [", _self.BindAddr, "]")
 
 	//
 	errChan := make(chan error, 1)
@@ -113,23 +118,65 @@ func (_self *DnsServer) startUdpServer(packConn net.PacketConn) error {
 
 func (_self *DnsServer) ProcessDnsMsg(portType string, ctx context.Context, w dns.ResponseWriter, rMsg *dns.Msg) {
 
-	fmt.Println("-------------------")
-	fmt.Println(portType)
-	fmt.Println(rMsg.String())
-	fmt.Println(rMsg.Question[0].Name)
-
-	if rMsg.Question[0].Name == "www.baidu.com." {
-		rMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: 0}, A: net.ParseIP("222.1.1.2")}}
-		w.WriteMsg(rMsg)
-		fmt.Println("Answered!")
-		return
-	} else {
+	if rMsg == nil || len(rMsg.Question) == 0 {
 		aMsg := new(dns.Msg)
-		aMsg.SetRcode(rMsg, dns.RcodeNameError)
-		//aMsg.SetRcode(rMsg, dns.RcodeRefused)
-		//aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: dMsg.Question[0].Name, Rrtype: dns.TypeNone, Class: dns.ClassNONE, Ttl: 0}, A: net.ParseIP("1.1.1.1")}}
+		aMsg.SetRcode(rMsg, dns.RcodeFormatError)
 		w.WriteMsg(aMsg)
-		fmt.Println("Other answered!")
+		return
 	}
 
+	for _, q := range rMsg.Question {
+		logger.Debug("Query Entrance: ", portType, " Question ", q.String())
+	}
+
+	if rMsg.Question[0].Name == "www.baidu.com." {
+		aMsg := new(dns.Msg)
+		//执行 SetRcode，会在 SetReply 中会自动复制 Question，
+		aMsg.SetRcode(rMsg, dns.RcodeSuccess)
+		aMsg.Authoritative = true
+		aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: 0}, A: net.ParseIP("222.1.1.2")}}
+		w.WriteMsg(aMsg)
+		logger.Debug("Answered!")
+		return
+	} else {
+
+		aMsg, err := _self.DnsForwardQuery(rMsg)
+		if err != nil {
+			//logger.Error("DnsForwardQuery error", err)
+			errMsg := new(dns.Msg)
+			//执行 SetRcode，会在 SetReply 中会自动复制 Question，
+			errMsg.SetRcode(rMsg, dns.RcodeNameError)
+			//errMsg.SetRcode(rMsg, dns.RcodeRefused)
+			w.WriteMsg(errMsg)
+			logger.Debug("Other answered!")
+			return
+		} else {
+			w.WriteMsg(aMsg)
+			logger.Debug("Forward answered!")
+		}
+
+	}
+
+}
+
+func (_self *DnsServer) DnsForwardReady() {
+	_self.DnsClient = new(dns.Client)
+}
+
+func (_self *DnsServer) DnsForwardQuery(rMsg *dns.Msg) (*dns.Msg, error) {
+
+	aMsg, rTT, err := _self.DnsClient.Exchange(rMsg, net.JoinHostPort("8.8.8.8", "53"))
+	if err != nil {
+		logger.Error("DnsForwardQuery error", err)
+		return nil, err
+	}
+
+	logger.Debug("Forward Query Rcode: ", aMsg.Rcode, " rTT: ", rTT)
+
+	//
+	for _, answer := range aMsg.Answer {
+		logger.Debug("Forward Answer: ", answer.String())
+	}
+
+	return aMsg, nil
 }
