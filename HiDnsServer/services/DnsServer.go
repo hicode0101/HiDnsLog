@@ -1,6 +1,7 @@
 package services
 
 import (
+	"HiDnsServer/logger"
 	"context"
 	"fmt"
 	"github.com/miekg/dns"
@@ -32,11 +33,15 @@ func (_self *DnsServer) StartServer() {
 		return
 	}
 
+	logger.Debug("TCP Server on port: ", _self.BindAddr)
+
 	packConn, err = net.ListenPacket("udp", _self.BindAddr)
 	if err != nil {
 		fmt.Errorf("ListenPacket: %v", err)
 		return
 	}
+
+	logger.Debug("UDP Server on port: ", _self.BindAddr)
 
 	//
 	errChan := make(chan error, 1)

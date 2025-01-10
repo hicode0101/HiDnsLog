@@ -85,11 +85,11 @@ func init() {
 
 	coreGroup := zapcore.NewTee(consoleCore, debugFileCore)
 
-	// 开启开发模式，堆栈跟踪
+	// 记录 对应源码文件及行号
 	caller := zap.AddCaller()
 
-	// 开启文件及行号
-	//development := zap.Development()
+	// 开启开发模式，会记录 DPanic-level
+	development := zap.Development()
 
 	trace := zap.AddStacktrace(zap.ErrorLevel)
 
@@ -97,8 +97,8 @@ func init() {
 	filed := zap.Fields()
 
 	// 构造日志对象
-	//zlogs = zap.New(core, caller, trace, filed, zap.AddCallerSkip(1))
-	zlogs = zap.New(coreGroup, caller, trace, filed, zap.AddCallerSkip(1))
+	//zlogs = zap.New(core, caller, trace, development, filed, zap.AddCallerSkip(1))
+	zlogs = zap.New(coreGroup, caller, trace, development, filed, zap.AddCallerSkip(1))
 
 }
 

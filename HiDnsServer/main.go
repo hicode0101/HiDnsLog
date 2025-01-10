@@ -3,28 +3,28 @@ package main
 import (
 	"HiDnsServer/logger"
 	"HiDnsServer/services"
-	"errors"
 	"fmt"
 	"sync"
 )
 
 func main() {
-	// This is a comment
-	fmt.Println("HiDns server!")
+
+	fmt.Println("-----------------------")
+	fmt.Println(logger.BrightGreen.Format("HiDnsLog	v1.0.0"))
+	fmt.Println(logger.BrightBlack.Format("[By HiCode0101]"))
+	fmt.Println("-----------------------")
 
 	defer logger.Sync()
-	
-	logger.Debug("zap_logger_demo6 constructed a logger")
-	logger.Info("zap_logger_demo6 hi boys!")
-	logger.Warn("zap_logger_demo6 constructed a logger")
-	logger.ErrorMsg("zap_logger_demo6 constructed a logger")
-	logger.Error("zap_logger_demo6 err:", errors.New("something wrong"))
+
+	logger.Debug("HiDnsLog starting ...")
 
 	wg := sync.WaitGroup{}
 	wg.Add(1)
 
 	dnsServer := &services.DnsServer{BindAddr: ":53"}
 	dnsServer.StartServer()
+
+	logger.Debug("HiDnsLog started!")
 
 	wg.Wait()
 }
