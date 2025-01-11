@@ -1,12 +1,11 @@
 package models
 
 import (
-	"gorm.io/gorm"
 	"time"
 )
 
 type SysLog struct {
-	gorm.Model
+	LogId    int64     `json:"LogId" gorm:"column:LogId;primarykey;autoIncrement;unique;comment:LogId"`
 	UserId   int64     `json:"UserId" gorm:"column:UserId"`
 	UserName string    `json:"UserName" gorm:"column:UserName"`
 	LogType  int       `json:"LogType" gorm:"column:LogType"`
