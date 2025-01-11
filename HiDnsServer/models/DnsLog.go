@@ -1,0 +1,19 @@
+package models
+
+import (
+	"time"
+)
+
+type DnsLog struct {
+	LogId        int64     `json:"LogId" gorm:"column:LogId;primarykey;autoIncrement;unique;comment:LogId"`
+	DomainName   string    `json:"DomainName" gorm:"column:DomainName"`
+	QType        int       `json:"QType" gorm:"column:QType"`
+	RemoteAddr   string    `json:"RemoteAddr" gorm:"column:RemoteAddr"`
+	LocationInfo string    `json:"LocationInfo" gorm:"column:LocationInfo"`
+	LogDesc      string    `json:"LogDesc" gorm:"column:LogDesc"`
+	LogTime      time.Time `json:"LogTime" gorm:"column:LogTime"`
+}
+
+func (DnsLog) TableName() string {
+	return "t_dns_log"
+}

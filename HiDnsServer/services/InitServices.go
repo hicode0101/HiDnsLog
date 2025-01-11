@@ -58,6 +58,6 @@ func loadOrm() {
 		return
 	}
 
-	AppOrm.AutoMigrate(&models.SysLog{})
+	AppOrm.AutoMigrate(&models.SysUser{}, &models.SysLog{})
 
 }
