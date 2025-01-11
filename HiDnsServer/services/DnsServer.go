@@ -125,8 +125,10 @@ func (_self *DnsServer) ProcessDnsMsg(portType string, ctx context.Context, w dn
 		return
 	}
 
+	rAddr := w.RemoteAddr()
+
 	for _, q := range rMsg.Question {
-		logger.Debug("Query Entrance: ", portType, " Question ", q.String())
+		logger.Debug("Query Entrance: ", portType, " Remote：", rAddr.String(), " Question ", q.String())
 	}
 
 	if rMsg.Question[0].Name == "www.baidu.com." {

@@ -1,0 +1,7 @@
+{
+  "AppName": "HiDnsLog Server",
+  "ServiceName": "dnslog",
+  "ServerAddr": ":53",
+  "ConsoleAddr": ":8053",
+  "CacheForward": false
+}
