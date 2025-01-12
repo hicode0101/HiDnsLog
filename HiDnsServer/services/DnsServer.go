@@ -2,7 +2,10 @@ package services
 
 import (
 	"HiDnsServer/logger"
+	"HiDnsServer/models"
+	"HiDnsServer/utils"
 	"context"
+	"errors"
 	"fmt"
 	"github.com/miekg/dns"
 	"net"
@@ -11,17 +14,52 @@ import (
 )
 
 type DnsServer struct {
-	UdpServer *dns.Server
-	TcpServer *dns.Server
-	WGroup    *sync.WaitGroup
-	BindAddr  string
-	DnsClient *dns.Client
+	UdpServer    *dns.Server
+	TcpServer    *dns.Server
+	WGroup       *sync.WaitGroup
+	BindAddr     string
+	DnsClient    *dns.Client
+	FServerIdx   int
+	MemDomainDns map[string]*models.DomainDns
+}
+
+func (_self *DnsServer) CheckDomainDnsNameEnd(subDomainName string) string {
+
+	return utils.Sys.If(utils.String.EndsWith(subDomainName, "."), subDomainName, subDomainName+".").(string)
+}
+
+func (_self *DnsServer) GetDomainDnsKeyName(subDomainName string, dnsType uint16) string {
+	subDomainName = _self.CheckDomainDnsNameEnd(subDomainName)
+	return fmt.Sprint(subDomainName, "-", dnsType)
+}
+
+func (_self *DnsServer) LoadDomainDnsToMem() {
+	_self.MemDomainDns = make(map[string]*models.DomainDns)
+
+	doMainDnsList := DbServicesS.ListAllDomainDns()
+	for _, domainDns := range doMainDnsList {
+		_self.MemDomainDns[_self.GetDomainDnsKeyName(domainDns.SubDomainName, domainDns.DnsType)] = domainDns
+	}
+
+	//fmt.Println(_self.MemDomainDns)
+}
+
+func (_self *DnsServer) GetDomainDnsFromMem(subDomainName string, dnsType uint16) (*models.DomainDns, error) {
+	if v, ok := _self.MemDomainDns[_self.GetDomainDnsKeyName(subDomainName, dnsType)]; ok {
+		return v, nil
+	} else {
+		return nil, errors.New("not find subDomain")
+	}
 }
 
 func (_self *DnsServer) StartServer() {
 
+	_self.FServerIdx = 0
 	//
 	_self.DnsForwardReady()
+
+	//
+	_self.LoadDomainDnsToMem()
 
 	//
 	_self.WGroup = new(sync.WaitGroup)
@@ -128,29 +166,22 @@ func (_self *DnsServer) ProcessDnsMsg(portType string, ctx context.Context, w dn
 	rAddr := w.RemoteAddr()
 
 	for _, q := range rMsg.Question {
-		logger.Debug("Query Entrance: ", portType, " Remote：", rAddr.String(), " Question ", q.String())
+		logger.Debug("Query Entrance: ", portType, " Remote：", rAddr.String(), " TQ：", len(rMsg.Question), " Question ", q.String())
 	}
 
-	if rMsg.Question[0].Name == "www.baidu.com." {
-		aMsg := new(dns.Msg)
-		//执行 SetRcode，会在 SetReply 中会自动复制 Question，
-		aMsg.SetRcode(rMsg, dns.RcodeSuccess)
-		aMsg.Authoritative = true
-		aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: 0}, A: net.ParseIP("222.1.1.2")}}
-		w.WriteMsg(aMsg)
-		logger.Debug("Answered!")
-		return
-	} else {
+	rQuery := _self.CheckDomainQueryInDbMem(w, rMsg)
+	if !rQuery {
+
+		if len(ConfigS.DnsForwardTo) == 0 {
+			//如果没有设置域名转发，则直接跳过
+			_self.NotFindDomain(w, rMsg)
+			return
+		}
 
 		aMsg, err := _self.DnsForwardQuery(rMsg)
 		if err != nil {
 			//logger.Error("DnsForwardQuery error", err)
-			errMsg := new(dns.Msg)
-			//执行 SetRcode，会在 SetReply 中会自动复制 Question，
-			errMsg.SetRcode(rMsg, dns.RcodeNameError)
-			//errMsg.SetRcode(rMsg, dns.RcodeRefused)
-			w.WriteMsg(errMsg)
-			logger.Debug("Other answered!")
+			_self.NotFindDomain(w, rMsg)
 			return
 		} else {
 			w.WriteMsg(aMsg)
@@ -161,15 +192,64 @@ func (_self *DnsServer) ProcessDnsMsg(portType string, ctx context.Context, w dn
 
 }
 
+func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.Msg) bool {
+
+	if len(rMsg.Question) == 0 {
+		return false
+	}
+
+	for _, q := range rMsg.Question {
+		domainDns, err := _self.GetDomainDnsFromMem(q.Name, q.Qtype)
+
+		if err != nil {
+			return false
+		} else {
+
+			subDomainName := _self.CheckDomainDnsNameEnd(domainDns.SubDomainName)
+			aMsg := new(dns.Msg)
+			//执行 SetRcode，会在 SetReply 中会自动复制 Question，
+			aMsg.SetRcode(rMsg, dns.RcodeSuccess)
+			aMsg.Authoritative = true
+			if q.Qtype == dns.TypeA {
+				aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: domainDns.TTL}, A: net.ParseIP(domainDns.TargetAddr)}}
+			} else if q.Qtype == dns.TypeAAAA {
+				aMsg.Answer = []dns.RR{&dns.AAAA{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeAAAA, Class: dns.ClassINET, Ttl: domainDns.TTL}, AAAA: net.ParseIP(domainDns.TargetAddr)}}
+			} else {
+				aMsg.SetRcode(rMsg, dns.RcodeNotImplemented)
+			}
+
+			w.WriteMsg(aMsg)
+			logger.Debug("Answered!")
+		}
+	}
+
+	return true
+}
+
+func (_self *DnsServer) NotFindDomain(w dns.ResponseWriter, rMsg *dns.Msg) {
+	//Non-Existent Domain
+	errMsg := new(dns.Msg)
+	//执行 SetRcode，会在 SetReply 中会自动复制 Question，
+	errMsg.SetRcode(rMsg, dns.RcodeNameError)
+	//errMsg.SetRcode(rMsg, dns.RcodeRefused)
+	w.WriteMsg(errMsg)
+	logger.Debug("NotFindDomain answered!")
+}
+
 func (_self *DnsServer) DnsForwardReady() {
 	_self.DnsClient = new(dns.Client)
 }
 
 func (_self *DnsServer) DnsForwardQuery(rMsg *dns.Msg) (*dns.Msg, error) {
 
-	aMsg, rTT, err := _self.DnsClient.Exchange(rMsg, net.JoinHostPort("8.8.8.8", "53"))
+	aMsg, rTT, err := _self.DnsClient.Exchange(rMsg, net.JoinHostPort(ConfigS.DnsForwardTo[_self.FServerIdx].DnsServer, ConfigS.DnsForwardTo[_self.FServerIdx].DnsPort))
 	if err != nil {
 		logger.Error("DnsForwardQuery error", err)
+		if _self.FServerIdx >= len(ConfigS.DnsForwardTo)-1 {
+			_self.FServerIdx = 0
+			return nil, err
+		}
+		_self.FServerIdx++
 		return nil, err
 	}
 

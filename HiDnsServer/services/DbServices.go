@@ -2,21 +2,23 @@ package services
 
 import (
 	"HiDnsServer/constants"
+	"HiDnsServer/logger"
 	"HiDnsServer/models"
+	"HiDnsServer/utils"
 	"fmt"
+	"gorm.io/gorm/clause"
 	"time"
 )
 
 type DbServices struct {
 }
 
-func (_self *DbServices) SysStartLog(logDesc string) {
+func (_self *DbServices) SystemLog(logDesc string) {
 	_self.SysLog(0, "", 0, "", logDesc)
 }
 
 func (_self *DbServices) SysLog(userId int64, userName string, logType constants.LogType, ip string, logDesc string) {
 	//0:系统日志,1:登录日志,2:操作日志
-	fmt.Println(constants.LogType(logType).String())
 	log := new(models.SysLog)
 	log.UserId = userId
 	log.UserName = userName
@@ -26,4 +28,93 @@ func (_self *DbServices) SysLog(userId int64, userName string, logType constants
 	log.LogType = int(logType)
 
 	AppOrm.Create(log)
+}
+
+func (_self *DbServices) SaveDomainDns(domainDns models.DomainDns) {
+
+	domainDns.CreateTime = time.Now()
+	domainDns.LastUpdate = time.Now()
+
+	AppOrm.Create(domainDns)
+}
+
+func (_self *DbServices) AutoUpdateByDomainDns(domainDns models.DomainDns) {
+
+	entity := _self.GetDomainDnsByName(domainDns.SubDomainName)
+	if entity == nil {
+		//新增
+		_self.SaveDomainDns(domainDns)
+	} else {
+		//更新
+		entity.DnsType = domainDns.DnsType
+		entity.TTL = domainDns.TTL
+		entity.TargetAddr = domainDns.TargetAddr
+		entity.LastUpdate = time.Now()
+
+		AppOrm.Save(entity)
+	}
+}
+
+func (_self *DbServices) GetDomainDnsByName(subDomainName string) *models.DomainDns {
+	entity := new(models.DomainDns)
+	result := AppOrm.Take(entity, "SubDomainName = ?", subDomainName)
+	if result.Error != nil {
+		logger.Error("AppOrm Error", result.Error)
+		return nil
+	}
+	return entity
+}
+
+func (_self *DbServices) GetDomainDns(subDomainName string, dnsType uint16) *models.DomainDns {
+	entity := new(models.DomainDns)
+	result := AppOrm.Take(entity, "SubDomainName = ? and DnsType = ?", subDomainName, dnsType)
+	if result.Error != nil {
+		logger.Error("AppOrm Error", result.Error)
+		return nil
+	}
+	return entity
+}
+
+func (_self *DbServices) ListDomainDnsByPage(pageParam models.PageParam, subDomainName string) *models.PageData {
+	var entities []*models.DomainDns
+
+	db := AppOrm.Model(&models.DomainDns{})
+
+	if len(subDomainName) > 0 {
+		db = db.Where("SubDomainName like ?", fmt.Sprint("%", subDomainName, "%"))
+	}
+
+	var totalRows int64
+	db.Count(&totalRows)
+
+	pages := utils.Match.Pages(totalRows, int64(pageParam.PSize))
+
+	//db.Order("signedTime desc")
+	db = db.Order(clause.OrderByColumn{Column: clause.Column{Name: pageParam.Sort}, Desc: pageParam.Direction == "DESC"})
+	db.Limit(pageParam.PSize).Offset((pageParam.PIndex - 1) * pageParam.PSize).Find(&entities)
+
+	return &models.PageData{PIndex: pageParam.PIndex, PSize: pageParam.PSize, TotalRows: totalRows, Pages: pages, Data: entities}
+
+}
+
+func (_self *DbServices) FindDomainDnsByType(dnsType uint16) []*models.DomainDns {
+	var entities []*models.DomainDns
+
+	db := AppOrm.Model(&models.DomainDns{})
+	db = db.Where("DnsType = ?", dnsType)
+	db = db.Order(clause.OrderByColumn{Column: clause.Column{Name: "LastUpdate"}, Desc: true})
+
+	db.Find(&entities)
+
+	return entities
+}
+
+func (_self *DbServices) ListAllDomainDns() []*models.DomainDns {
+	var entities []*models.DomainDns
+
+	db := AppOrm.Model(&models.DomainDns{})
+
+	db.Find(&entities)
+
+	return entities
 }

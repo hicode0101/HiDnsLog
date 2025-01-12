@@ -16,6 +16,8 @@ var (
 	ConfigS  *models.Config
 	MemCache *cache2go.CacheTable
 	AppOrm   *gorm.DB
+
+	DbServicesS *DbServices
 )
 
 func init() {
