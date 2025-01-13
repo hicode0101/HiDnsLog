@@ -1,8 +1,8 @@
 {
   "AppName": "HiDnsLog Server",
   "ServiceName": "dnslog",
-  "ServerAddr": ":53",
-  "ConsoleAddr": ":8053",
+  "DnsServerAddr": ":53",
+  "WebServerAddr": ":8053",
   "DnsForwardTo": [
     {
       "DnsServer": "8.8.8.8",

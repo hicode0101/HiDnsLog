@@ -3,8 +3,8 @@ package models
 type Config struct {
 	AppName         string       `json:"AppName"`
 	ServiceName     string       `json:"ServiceName"`
-	ServerAddr      string       `json:"ServerAddr"`
-	ConsoleAddr     string       `json:"ConsoleAddr"`
+	DnsServerAddr   string       `json:"DnsServerAddr"`
+	WebServerAddr   string       `json:"WebServerAddr"`
 	DnsForwardTo    []*DnsServer `json:"DnsForwardTo"`
 	DnsForwardCache bool         `json:"DnsForwardCache"`
 }

@@ -32,7 +32,7 @@ func (_self *AppCmd) CmdHandler(action string) error {
 		} else {
 			logger.Info("CmdHandler success!", "action", action)
 			if action == "install" {
-				logger.Info("安装成功，关联路径为：", utils.File.GetCurrentExe())
+				logger.Info("Installed path：", utils.File.GetCurrentExe())
 			}
 		}
 	}
@@ -54,11 +54,14 @@ func (_self *AppCmd) run() {
 	wg := sync.WaitGroup{}
 	wg.Add(1)
 
-	dnsServer := &services.DnsServer{BindAddr: ":53"}
+	dnsServer := &services.DnsServer{BindAddr: services.ConfigS.DnsServerAddr}
 	dnsServer.StartServer()
 
 	logger.Info("HiDnsLog		" + constants.Version)
 	logger.Info("HiDnsLog started!")
+
+	webServer := &services.WebServer{BindAddr: services.ConfigS.WebServerAddr}
+	go webServer.StartWebServer()
 
 	wg.Wait()
 }
