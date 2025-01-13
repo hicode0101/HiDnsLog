@@ -83,3 +83,15 @@ func (_self *UtilFile) FileFullName(fullPath string) string {
 func (_self *UtilFile) FileExt(fullPath string) string {
 	return path.Ext(fullPath)
 }
+
+func (_self *UtilFile) GetCurrentDir() string {
+
+	workPath, _ := os.Getwd()
+	return workPath
+}
+
+func (_self *UtilFile) GetCurrentExe() string {
+
+	fullPath, _ := os.Executable()
+	return fullPath
+}

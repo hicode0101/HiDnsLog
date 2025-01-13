@@ -9,6 +9,7 @@ var (
 	Match      = new(UtilMatch)
 	Collection = new(UtilCollection)
 	Http       = new(UtilHttp)
+	File       = new(UtilFile)
 )
 
 func init() {
