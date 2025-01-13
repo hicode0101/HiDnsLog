@@ -72,7 +72,7 @@ func (_self *DnsServer) StartServer() {
 
 	listener, err = net.Listen("tcp", _self.BindAddr)
 	if err != nil {
-		fmt.Errorf("Listen: %v", err)
+		logger.ErrorMsg("Listen: ", err.Error())
 		return
 	}
 
@@ -80,7 +80,7 @@ func (_self *DnsServer) StartServer() {
 
 	packConn, err = net.ListenPacket("udp", _self.BindAddr)
 	if err != nil {
-		fmt.Errorf("ListenPacket: %v", err)
+		logger.ErrorMsg("ListenPacket: ", err.Error())
 		return
 	}
 

@@ -7,7 +7,6 @@ import (
 	"flag"
 	"fmt"
 	"github.com/kardianos/service"
-	"log"
 	"os"
 )
 
@@ -22,7 +21,7 @@ func init() {
 	appName = services.ConfigS.AppName
 	serviceName = services.ConfigS.ServiceName
 
-	logger.Info("开始运行", serviceName)
+	logger.Info("Ready to start", serviceName)
 
 	//Service 接口的主要方法 Run、Start、Stop、Restart、Install、Uninstall
 
@@ -45,16 +44,20 @@ func init() {
 	var err error
 	AppCmdS.Serv, err = service.New(AppCmdS, serviceConfig)
 	if err != nil {
-		log.Fatal(err)
+		logger.Error("", err)
 	}
-	sLoger, err := AppCmdS.Serv.Logger(nil)
-	if err != nil {
-		logger.Error("Service.Logger error", err)
-		sLoger.Error(err)
-	}
+
+	//slogger, err := AppCmdS.Serv.Logger(nil)
+	//if err != nil {
+	//	logger.Error("Service.Logger error", err)
+	//} else {
+	//	slogger.Warning("Service init")
+	//}
 }
 
 func main() {
+
+	flag.Parse()
 
 	fmt.Println("-----------------------")
 	fmt.Println(logger.BrightGreen.Format("HiDnsLog		" + constants.Version))
@@ -65,8 +68,6 @@ func main() {
 
 	logger.Debug("HiDnsLog starting ...")
 
-	flag.Parse()
-
 	//支持的参数有 run , start ,  stop ,  restart ,  install ,  uninstall
 	//fmt.Println(flag.Args())
 
@@ -76,8 +77,6 @@ func main() {
 		action = args[0]
 	}
 
-	defer logger.Sync()
-	
 	logger.Debug("arg：", action)
 
 	//识别执行参数

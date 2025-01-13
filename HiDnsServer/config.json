@@ -1,14 +1,17 @@
 {
-  "AppName": "HiDnsLog Server",
-  "ServiceName": "dnslog",
-  "ServerAddr": ":53",
-  "ConsoleAddr": ":8053",
-  "DnsForwardTo": [{
-    "DnsServer": "223.5.5.5",
-    "DnsPort": "53"
-  },{
-    "DnsServer": "8.8.8.8",
-    "DnsPort": "53"
-  }],
-  "DnsForwardCache": false
+	"AppName": "HiDnsLog Server",
+	"ServiceName": "dnslog",
+	"ServerAddr": ":53",
+	"ConsoleAddr": ":8053",
+	"DnsForwardTo": [
+		{
+			"DnsServer": "223.5.5.5",
+			"DnsPort": "53"
+		},
+		{
+			"DnsServer": "8.8.8.8",
+			"DnsPort": "53"
+		}
+	],
+	"DnsForwardCache": false
 }

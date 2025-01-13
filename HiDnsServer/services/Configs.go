@@ -23,6 +23,24 @@ func loadConfig() {
 	//fmt.Println(AppConfigS.AppName)
 }
 
+func storesConfig() {
+	//保存配置文件
+	workPath, _ := os.Getwd()
+
+	jsonStrs, err := utils.Json.ToPrettyJson(ConfigS)
+	if err != nil {
+		logger.Error("ToPrettyJson config File err:", err)
+		return
+	}
+
+	err = os.WriteFile(fmt.Sprint(workPath, "/config.json"), jsonStrs, os.ModePerm)
+	if err != nil {
+		logger.Error("Write config File err:", err)
+		return
+	}
+
+}
+
 func ReLoadConfig() {
 	loadConfig()
 	logger.Debug(utils.Json.ToPrettyJsonString(ConfigS))
