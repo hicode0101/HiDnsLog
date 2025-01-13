@@ -249,7 +249,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			}
 
 			w.WriteMsg(aMsg)
-			logger.Info("Answered Domain：", subDomainName, " DnsType：", dns.Type(domainDns.DnsType).String())
+			logger.Info("Answered Domain：", subDomainName, " TTL：", domainDns.TTL, " DnsType：", dns.Type(domainDns.DnsType).String())
 		}
 	}
 
@@ -284,7 +284,7 @@ func (_self *DnsServer) DnsForwardQuery(rMsg *dns.Msg) (*dns.Msg, error) {
 		return nil, err
 	}
 
-	logger.Debug("Forward Query Rcode: ", aMsg.Rcode, " rTT: ", rTT)
+	logger.Debug("Forward Query Rcode: ", aMsg.Rcode, " rTT: ", rTT, " AC：", len(aMsg.Answer))
 
 	//
 	for _, answer := range aMsg.Answer {
