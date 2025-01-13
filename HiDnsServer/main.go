@@ -1,9 +1,9 @@
 package main
 
 import (
+	"HiDnsServer/constants"
 	"HiDnsServer/logger"
 	"HiDnsServer/services"
-	"HiDnsServer/utils"
 	"flag"
 	"fmt"
 	"github.com/kardianos/service"
@@ -57,7 +57,7 @@ func init() {
 func main() {
 
 	fmt.Println("-----------------------")
-	fmt.Println(logger.BrightGreen.Format("HiDnsLog	v1.0.5"))
+	fmt.Println(logger.BrightGreen.Format("HiDnsLog		" + constants.Version))
 	fmt.Println(logger.BrightBlack.Format("[By HiCode0101]"))
 	fmt.Println("-----------------------")
 
@@ -68,7 +68,7 @@ func main() {
 	flag.Parse()
 
 	//支持的参数有 run , start ,  stop ,  restart ,  install ,  uninstall
-	fmt.Println(flag.Args())
+	//fmt.Println(flag.Args())
 
 	action := "run"
 	args := flag.Args()
@@ -77,9 +77,7 @@ func main() {
 	}
 
 	defer logger.Sync()
-
-	fmt.Println("----------", utils.Date.GetCurrentTime(), "----------")
-
+	
 	logger.Debug("arg：", action)
 
 	//识别执行参数

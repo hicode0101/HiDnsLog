@@ -274,7 +274,8 @@ func (_self *DnsServer) DnsForwardQuery(rMsg *dns.Msg) (*dns.Msg, error) {
 
 	aMsg, rTT, err := _self.DnsClient.Exchange(rMsg, net.JoinHostPort(ConfigS.DnsForwardTo[_self.FServerIdx].DnsServer, ConfigS.DnsForwardTo[_self.FServerIdx].DnsPort))
 	if err != nil {
-		logger.Error("DnsForwardQuery error", err)
+		//logger.Error("DnsForwardQuery error", err)
+		logger.ErrorMsg("DnsForwardQuery error", err.Error())
 		if _self.FServerIdx >= len(ConfigS.DnsForwardTo)-1 {
 			_self.FServerIdx = 0
 			return nil, err
