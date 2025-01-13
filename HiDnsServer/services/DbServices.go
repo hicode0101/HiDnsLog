@@ -30,7 +30,7 @@ func (_self *DbServices) SysLog(userId int64, userName string, logType constants
 	AppOrm.Create(log)
 }
 
-func (_self *DbServices) SaveDomainDns(domainDns models.DomainDns) {
+func (_self *DbServices) SaveDomainDns(domainDns *models.DomainDns) {
 
 	domainDns.CreateTime = time.Now()
 	domainDns.LastUpdate = time.Now()
@@ -38,7 +38,7 @@ func (_self *DbServices) SaveDomainDns(domainDns models.DomainDns) {
 	AppOrm.Create(domainDns)
 }
 
-func (_self *DbServices) AutoUpdateByDomainDns(domainDns models.DomainDns) {
+func (_self *DbServices) AutoUpdateByDomainDns(domainDns *models.DomainDns) {
 
 	entity := _self.GetDomainDnsByName(domainDns.SubDomainName)
 	if entity == nil {
@@ -117,4 +117,53 @@ func (_self *DbServices) ListAllDomainDns() []*models.DomainDns {
 	db.Find(&entities)
 
 	return entities
+}
+
+func (_self *DbServices) SaveDnsLog(domainName string, qType uint16, remoteAddr string, logDesc string) {
+	//
+	log := new(models.DnsLog)
+	log.DomainName = domainName
+	log.QType = qType
+	log.RemoteAddr = remoteAddr
+	log.LocationInfo = ""
+	log.LogDesc = logDesc
+	log.LogTime = time.Now()
+
+	AppOrm.Create(log)
+}
+
+func (_self *DbServices) ListDnsLogByTop(domainName string, topN int) []*models.DnsLog {
+	var entities []*models.DnsLog
+
+	db := AppOrm.Model(&models.DnsLog{})
+
+	db = db.Where("DomainName = ?", domainName)
+
+	db = db.Order(clause.OrderByColumn{Column: clause.Column{Name: "LogId"}, Desc: true})
+	db.Limit(topN).Offset(0).Find(&entities)
+
+	return entities
+
+}
+
+func (_self *DbServices) ListDnsLogByPage(pageParam models.PageParam, domainName string) *models.PageData {
+	var entities []*models.DnsLog
+
+	db := AppOrm.Model(&models.DnsLog{})
+
+	if len(domainName) > 0 {
+		db = db.Where("DomainName = ?", domainName)
+	}
+
+	var totalRows int64
+	db.Count(&totalRows)
+
+	pages := utils.Match.Pages(totalRows, int64(pageParam.PSize))
+
+	//db.Order("signedTime desc")
+	db = db.Order(clause.OrderByColumn{Column: clause.Column{Name: pageParam.Sort}, Desc: pageParam.Direction == "DESC"})
+	db.Limit(pageParam.PSize).Offset((pageParam.PIndex - 1) * pageParam.PSize).Find(&entities)
+
+	return &models.PageData{PIndex: pageParam.PIndex, PSize: pageParam.PSize, TotalRows: totalRows, Pages: pages, Data: entities}
+
 }

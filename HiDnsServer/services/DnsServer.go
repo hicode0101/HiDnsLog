@@ -139,7 +139,7 @@ func (_self *DnsServer) startTcpServer(listener net.Listener) error {
 		},
 		Handler: dns.HandlerFunc(func(w dns.ResponseWriter, r *dns.Msg) {
 			ctx := context.WithValue(context.Background(), LoopKey{}, 0)
-			_self.ProcessDnsMsg("TCP", ctx, w, r)
+			_self.ProcessDnsMsg(ctx, w, r)
 		})}
 
 	return _self.TcpServer.ActivateAndServe()
@@ -148,13 +148,29 @@ func (_self *DnsServer) startTcpServer(listener net.Listener) error {
 func (_self *DnsServer) startUdpServer(packConn net.PacketConn) error {
 	_self.UdpServer = &dns.Server{PacketConn: packConn, Net: "udp", Handler: dns.HandlerFunc(func(w dns.ResponseWriter, r *dns.Msg) {
 		ctx := context.WithValue(context.Background(), LoopKey{}, 0)
-		_self.ProcessDnsMsg("UDP", ctx, w, r)
+		_self.ProcessDnsMsg(ctx, w, r)
 	}), TsigSecret: make(map[string]string)}
 
 	return _self.UdpServer.ActivateAndServe()
 }
 
-func (_self *DnsServer) ProcessDnsMsg(portType string, ctx context.Context, w dns.ResponseWriter, rMsg *dns.Msg) {
+func (_self *DnsServer) GetIPAndPort(addr net.Addr) (string, int, error) {
+	switch v := addr.(type) {
+	case *net.IPAddr:
+		return v.IP.String(), 0, nil
+	case *net.TCPAddr:
+		return v.IP.String(), v.Port, nil
+	case *net.UDPAddr:
+		return v.IP.String(), v.Port, nil
+	case *net.UnixAddr:
+		// UnixAddr没有IP，直接返回错误
+		return "", 0, errors.New("UnixAddr does not contain IP address")
+	default:
+		return addr.String(), 0, nil
+	}
+}
+
+func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter, rMsg *dns.Msg) {
 
 	if rMsg == nil || len(rMsg.Question) == 0 {
 		aMsg := new(dns.Msg)
@@ -164,9 +180,9 @@ func (_self *DnsServer) ProcessDnsMsg(portType string, ctx context.Context, w dn
 	}
 
 	rAddr := w.RemoteAddr()
-
+	
 	for _, q := range rMsg.Question {
-		logger.Debug("Query Entrance: ", portType, " Remote：", rAddr.String(), " TQ：", len(rMsg.Question), " Question ", q.String())
+		logger.Debug("Query Entrance: ", rAddr.Network(), " Remote：", rAddr.String(), " TQ：", len(rMsg.Question), " Question ", q.String())
 	}
 
 	rQuery := _self.CheckDomainQueryInDbMem(w, rMsg)
@@ -204,8 +220,17 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 		if err != nil {
 			return false
 		} else {
-
+			//在本地数据库中找到解析配置
 			subDomainName := _self.CheckDomainDnsNameEnd(domainDns.SubDomainName)
+			//优先记录到日志中
+			rAddr := w.RemoteAddr()
+			ipAddr, _, errAddr := _self.GetIPAndPort(rAddr)
+			if errAddr != nil {
+				logger.Error("GetIPAndPort error", errAddr)
+				ipAddr = rAddr.String()
+			}
+			DbServicesS.SaveDnsLog(subDomainName, q.Qtype, ipAddr, "")
+			//
 			aMsg := new(dns.Msg)
 			//执行 SetRcode，会在 SetReply 中会自动复制 Question，
 			aMsg.SetRcode(rMsg, dns.RcodeSuccess)
@@ -219,7 +244,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			}
 
 			w.WriteMsg(aMsg)
-			logger.Debug("Answered!")
+			logger.Info("Answered Domain：", subDomainName, " DnsType：", dns.Type(domainDns.DnsType).String())
 		}
 	}
 

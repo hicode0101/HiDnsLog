@@ -1,6 +1,7 @@
 package services
 
 import (
+	"HiDnsServer/models"
 	"fmt"
 	"github.com/miekg/dns"
 	"log"
@@ -39,4 +40,24 @@ nameserver 1.1.1.1
 	for _, a := range r.Answer {
 		fmt.Printf("%v\n", a)
 	}
+}
+
+func Test_Insert_Subdomain_demo(t *testing.T) {
+
+	domainDns := new(models.DomainDns)
+	domainDns.SubDomainName = "test1.hicode.top"
+	domainDns.DnsType = dns.TypeA
+	domainDns.TTL = 3600
+	domainDns.TargetAddr = "127.0.0.1"
+	DbServicesS.SaveDomainDns(domainDns)
+}
+
+func Test_Insert_Subdomain_demo2(t *testing.T) {
+
+	domainDns := new(models.DomainDns)
+	domainDns.SubDomainName = "test2.hicode.top"
+	domainDns.DnsType = dns.TypeA
+	domainDns.TTL = 0
+	domainDns.TargetAddr = "127.0.0.1"
+	DbServicesS.SaveDomainDns(domainDns)
 }

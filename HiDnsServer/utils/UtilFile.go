@@ -1,7 +1,6 @@
 package utils
 
 import (
-	"io/ioutil"
 	"os"
 	"path"
 )
@@ -28,7 +27,7 @@ func (_self *UtilFile) FileOpenMod(name string, flag int, perm os.FileMode) (*os
 }
 
 func (_self *UtilFile) FileRead(name string) ([]byte, error) {
-	return ioutil.ReadFile(name)
+	return os.ReadFile(name)
 }
 
 func (_self *UtilFile) MakeDir(path string, perm os.FileMode) error {
