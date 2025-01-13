@@ -16,7 +16,7 @@ func Test_client_demo(t *testing.T) {
 	resolv_content := `
 nameserver 8.8.8.8
 nameserver 1.1.1.1
-
+nameserver 223.5.5.5
 `
 	config, _ := dns.ClientConfigFromReader(strings.NewReader(resolv_content))
 

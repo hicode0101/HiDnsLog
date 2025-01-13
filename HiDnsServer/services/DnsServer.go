@@ -180,7 +180,7 @@ func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter,
 	}
 
 	rAddr := w.RemoteAddr()
-	
+
 	for _, q := range rMsg.Question {
 		logger.Debug("Query Entrance: ", rAddr.Network(), " Remote：", rAddr.String(), " TQ：", len(rMsg.Question), " Question ", q.String())
 	}
@@ -191,6 +191,11 @@ func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter,
 		if len(ConfigS.DnsForwardTo) == 0 {
 			//如果没有设置域名转发，则直接跳过
 			_self.NotFindDomain(w, rMsg)
+			return
+		}
+
+		rQueryCache := _self.CheckDnsForwardInCache(w, rMsg)
+		if rQueryCache {
 			return
 		}
 
@@ -283,7 +288,41 @@ func (_self *DnsServer) DnsForwardQuery(rMsg *dns.Msg) (*dns.Msg, error) {
 	//
 	for _, answer := range aMsg.Answer {
 		logger.Debug("Forward Answer: ", answer.String())
+
+	}
+
+	if ConfigS.DnsForwardCache {
+		MemCache.Add(_self.GetDomainDnsKeyName(aMsg.Question[0].Name, aMsg.Question[0].Qtype), 600*time.Second, aMsg)
 	}
 
 	return aMsg, nil
+}
+
+func (_self *DnsServer) CheckDnsForwardInCache(w dns.ResponseWriter, rMsg *dns.Msg) bool {
+	if !ConfigS.DnsForwardCache {
+		//缓存开关未开启
+		return false
+	}
+
+	if len(rMsg.Question) == 0 {
+		return false
+	}
+
+	for _, q := range rMsg.Question {
+		//从缓存中查找
+		cacItem, err := MemCache.Value(_self.GetDomainDnsKeyName(q.Name, q.Qtype))
+		if err != nil {
+			return false
+		} else {
+			if cacItem == nil {
+				return false
+			}
+			aMsg := cacItem.Data().(*dns.Msg)
+
+			w.WriteMsg(aMsg)
+			logger.Info("Cache Answer Domain：", q.Name, " DnsType：", dns.Type(q.Qtype).String())
+		}
+	}
+
+	return true
 }
