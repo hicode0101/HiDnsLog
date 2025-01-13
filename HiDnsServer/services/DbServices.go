@@ -32,6 +32,10 @@ func (_self *DbServices) SysLog(userId int64, userName string, logType constants
 
 func (_self *DbServices) SaveDomainDns(domainDns *models.DomainDns) {
 
+	if !utils.String.EndsWith(domainDns.SubDomainName, ".") {
+		domainDns.SubDomainName = domainDns.SubDomainName + "."
+	}
+
 	domainDns.CreateTime = time.Now()
 	domainDns.LastUpdate = time.Now()
 

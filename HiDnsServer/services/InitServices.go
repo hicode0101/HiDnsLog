@@ -30,7 +30,7 @@ func init() {
 
 func loadOrm() {
 	var err error
-	AppOrm, err = gorm.Open(sqlite.Open("./data/data.db"), &gorm.Config{})
+	AppOrm, err = gorm.Open(sqlite.Open("./data/hidns.db"), &gorm.Config{})
 
 	if err != nil {
 		logger.Error("loadOrm error", err)

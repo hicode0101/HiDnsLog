@@ -76,7 +76,7 @@ func (_self *DnsServer) StartServer() {
 		return
 	}
 
-	logger.Debug("TCP Server on port [", _self.BindAddr, "]")
+	logger.Info("TCP Server on port [", _self.BindAddr, "]")
 
 	packConn, err = net.ListenPacket("udp", _self.BindAddr)
 	if err != nil {
@@ -84,7 +84,7 @@ func (_self *DnsServer) StartServer() {
 		return
 	}
 
-	logger.Debug("UDP Server on port [", _self.BindAddr, "]")
+	logger.Info("UDP Server on port [", _self.BindAddr, "]")
 
 	//
 	errChan := make(chan error, 1)

@@ -18,6 +18,22 @@ func (_self *UtilDate) GetTimeNow() time.Time {
 	return time.Now()
 }
 
+func (_self *UtilDate) GetTimeNowBySH() time.Time {
+	return _self.GetTimeNowByLoc("Asia/Shanghai")
+}
+
+func (_self *UtilDate) GetTimeNowByLoc(locName string) time.Time {
+	// Local, UTC, Asia/Shanghai, America/New_York, America/Los_Angeles
+	//建议使用 timedatectl 命令在服务器上设置时区，最好不要使用代码强制转换获取
+	loc, _ := time.LoadLocation(locName)
+	return time.Now().In(loc)
+}
+
+func (_self *UtilDate) GetTimeNowByUTC8() time.Time {
+	loc := time.FixedZone("UTC+8", 8*60*60)
+	return time.Now().In(loc)
+}
+
 func (_self *UtilDate) GoBirthday() time.Time {
 	return _self.GetTime("2006-01-02 15:04:05")
 }

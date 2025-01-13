@@ -1,6 +1,7 @@
 package main
 
 import (
+	"HiDnsServer/constants"
 	"HiDnsServer/logger"
 	"HiDnsServer/services"
 	"HiDnsServer/utils"
@@ -56,7 +57,8 @@ func (_self *AppCmd) run() {
 	dnsServer := &services.DnsServer{BindAddr: ":53"}
 	dnsServer.StartServer()
 
-	logger.Debug("HiDnsLog started!")
+	logger.Info("HiDnsLog		" + constants.Version)
+	logger.Info("HiDnsLog started!")
 
 	wg.Wait()
 }

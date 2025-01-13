@@ -55,6 +55,15 @@ func init() {
 	//}
 }
 
+/*
+部署服务时，建议设置服务器的时区
+
+设置时区
+# sudo timedatectl set-timezone Asia/Shanghai
+
+查看当前系统设置的时区（一般默认为 UTC）
+# cat /etc/timezone
+*/
 func main() {
 
 	flag.Parse()
@@ -66,7 +75,7 @@ func main() {
 
 	defer logger.Sync()
 
-	logger.Debug("HiDnsLog starting ...")
+	logger.Info("HiDnsLog starting ...")
 
 	//支持的参数有 run , start ,  stop ,  restart ,  install ,  uninstall
 	//fmt.Println(flag.Args())
