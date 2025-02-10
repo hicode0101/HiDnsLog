@@ -20,6 +20,22 @@
         <div class="main-content">
           <!-- DNS日志页面 -->
           <div v-if="currentPage === 'dns-log'">
+
+            <!-- 表单区域 -->
+            <n-form inline :model="formData">
+              <n-form-item label="域名">
+                <n-input v-model:value="formData.domain" placeholder="请输入域名" />
+              </n-form-item>
+              <n-form-item label="类型">
+                <n-select v-model:value="formData.type" placeholder="请选择类型" :options="dnsTypeOptions" :style="{ width: '100px',margin: '0 5px' }" >
+                </n-select>
+              </n-form-item>
+              <n-form-item>
+                <n-button type="success" @click="handleSearch">搜索</n-button>
+              </n-form-item>
+            </n-form>
+
+
             <n-card title="DNS日志列表">
               <n-data-table
                 :columns="columns"
@@ -42,7 +58,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed } from 'vue'
 import {
   NLayout,
@@ -53,6 +69,15 @@ import {
   NDataTable,
   NH1
 } from 'naive-ui'
+
+import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
+
+let dnsTypeOptions = ['A', 'AAAA', 'CNAME', 'MX'].map(
+        v => ({
+          label: v.toUpperCase(),
+          value: v
+        })
+      );
 
 // 菜单配置
 const menuItems = [
@@ -99,7 +124,7 @@ const currentPageMap = {
 }
 
 // 处理菜单选择
-const handleMenuSelect = (key) => {
+const handleMenuSelect = (key: string) => {
   currentPage.value = key
 }
 
@@ -141,10 +166,10 @@ const generateMockData = () => {
 }
 
 // 表格相关状态
-const loading = ref(false)
-const page = ref(1)
-const pageSize = ref(10)
-const mockData = generateMockData()
+const loading = ref<boolean>(false);
+const page = ref<number>(1);
+const pageSize = ref<number>(10);
+const mockData = generateMockData();
 
 // 分页配置
 const pagination = computed(() => ({
@@ -162,7 +187,7 @@ const tableData = computed(() => {
 })
 
 // 处理分页变化
-const handlePageChange = (newPage) => {
+const handlePageChange = (newPage: number) => {
   loading.value = true
   page.value = newPage
   // 模拟异步加载
@@ -170,6 +195,18 @@ const handlePageChange = (newPage) => {
     loading.value = false
   }, 300)
 }
+
+// 表单数据
+const formData = ref<{ domain: string; type: string }>({
+  domain: '',
+  type: 'A'
+});
+// 处理搜索按钮点击事件
+const handleSearch = () => {
+  console.log('搜索条件：', formData.value);
+  // 这里可以添加根据表单数据过滤表格数据的逻辑
+};
+
 </script>
 
 <style scoped>
