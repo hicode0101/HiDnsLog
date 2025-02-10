@@ -4,6 +4,8 @@
       <!-- 顶部导航栏 -->
       <n-layout-header bordered position="absolute" class="header">
         <div class="nav-container">
+          <!-- 添加 logo 图片 -->
+          <img src="@/assets/logo.png" alt="Logo" class="logo" />
           <n-menu
             v-model:value="selectedKey"
             mode="horizontal"
@@ -193,6 +195,14 @@ const handlePageChange = (newPage) => {
   margin: 0 auto;
   padding: 0 24px;
   height: 100%;
+  display: flex; /* 让 logo 和菜单水平排列 */
+  align-items: center; /* 垂直居中 */
+}
+
+/* logo 样式 */
+.logo {
+  height: 40px; /* 根据实际情况调整 logo 高度 */
+  margin-right: 20px; /* logo 与菜单之间的间距 */
 }
 
 /* 内容区域 */
