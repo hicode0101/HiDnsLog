@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"HiDnsServer/services"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
@@ -15,5 +16,7 @@ func (_self *AuthCtrl) RegisteRouter(router *gin.Engine) {
 
 func (_self *AuthCtrl) AuthLogin(c *gin.Context) {
 
-	c.JSON(http.StatusOK, gin.H{"code": 0, "msg": "", "data": nil})
+	token := services.JwtAuthS.GenToken("admin")
+
+	c.JSON(http.StatusOK, gin.H{"code": 0, "msg": "success", "token": token})
 }

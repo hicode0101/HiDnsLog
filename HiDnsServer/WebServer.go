@@ -1,4 +1,4 @@
-package services
+package main
 
 import (
 	"HiDnsServer/controller"
@@ -6,8 +6,7 @@ import (
 	"HiDnsServer/models"
 	"encoding/gob"
 	"fmt"
-	"github.com/gin-contrib/sessions"
-	"github.com/gin-contrib/sessions/cookie"
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/natefinch/lumberjack"
 	"go.uber.org/zap/zapcore"
@@ -46,10 +45,15 @@ func (_self *WebServer) StartWebServer() {
 	router.LoadHTMLGlob("./templates/**/*")
 	router.Static("/static", "./static")
 
-	sessionStore := cookie.NewStore([]byte("zG7hMe1B"))
-	//router.Use(ShowRequestInfo(), ShowDebugMode())
-	//router.Use(sessions.Sessions("auth-user", sessionStore), ShowDebugMode())
-	router.Use(sessions.Sessions("auth-user", sessionStore))
+	// 配置 CORS 中间件
+	config := cors.DefaultConfig()
+	config.AllowAllOrigins = true // 允许所有来源，与 AllowOrigins 二选一
+	//config.AllowOrigins = []string{"http://localhost:3000", "https://yourdomain.com"} // 允许的源列表
+	config.AllowMethods = []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"}
+	config.AllowHeaders = []string{"Origin", "Content-Length", "Content-Type", "Authorization"}
+	config.AllowCredentials = true
+	config.MaxAge = 30 * time.Minute
+	router.Use(cors.New(config))
 
 	_self.RegisteRouter(router)
 	logger.Debug("---------------------------------")
@@ -60,7 +64,8 @@ func (_self *WebServer) StartWebServer() {
 
 func (_self *WebServer) RegisteRouter(router *gin.Engine) {
 	new(controller.DefaultCtrl).RegisteRouter(router)
-
+	new(controller.AuthCtrl).RegisteRouter(router)
+	new(controller.ApiCtrl).RegisteRouter(router)
 }
 
 func (_self *WebServer) formatAsDate(t time.Time) string {

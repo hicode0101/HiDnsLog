@@ -7,7 +7,7 @@ const getToken = () => localStorage.getItem('jwtToken');
 
 // 创建 Axios 实例
 const axiosInstance: AxiosInstance = axios.create({
-  baseURL: 'http://127.0.0.1:8080',
+  baseURL: 'http://127.0.0.1:8053',
   headers: {
     'Content-Type': 'application/json',
   },

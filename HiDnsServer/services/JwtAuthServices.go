@@ -93,38 +93,42 @@ func (_self JwtAuthServices) GenToken(userName string) string {
 	//
 	jwtToken, err := token.SignedString(_self.SecretKey)
 
-	fmt.Println(jwtToken, err)
+	if err != nil {
+		logger.Error("GenToken SignedString", err)
+
+	}
+
 	return jwtToken
 }
 
-func (_self JwtAuthServices) CheckToken(jwtToken string) bool {
+func (_self JwtAuthServices) CheckToken(jwtToken string) (bool, jwt.MapClaims) {
 
-	// Parse takes the token string and a function for looking up the key. The latter is especially
-	// useful if you use multiple keys for your application.  The standard is to use 'kid' in the
-	// head of the token to identify which key to use, but the parsed token (head and claims) is provided
-	// to the callback, providing flexibility.
+	//jwt.Parse 方法会对token进行多项校验，比如 exp nbf iat aud iss sub 等
+	//如果token被篡改过，或者token过期，或者token的签名不正确，都会返回错误
+	//除了 jwt.Parse 方法，还可以使用 jwt.ParseWithClaims 方法，
+	//https://golang-jwt.github.io/jwt/usage/parse/
 	token, err := jwt.Parse(jwtToken, func(token *jwt.Token) (interface{}, error) {
 		// Don't forget to validate the alg is what you expect:
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("Unexpected signing method: %v", token.Header["alg"])
 		}
 
-		// hmacSampleSecret is a []byte containing your secret, e.g. []byte("my_secret_key")
+		// SecretKey is a []byte containing your secret, e.g. []byte("my_secret_key")
 		return _self.SecretKey, nil
 	})
 
 	if err != nil {
 		logger.Error(jwtToken, err)
-		return false
+		return false, nil
 	}
 
 	if claims, ok := token.Claims.(jwt.MapClaims); ok {
-		fmt.Println(claims["foo"], claims["nbf"])
-		return true
+		fmt.Println(claims["exp"], claims["sub"])
+		return true, claims
 	} else {
 		logger.Error(jwtToken, err)
 
 	}
 
-	return false
+	return false, nil
 }

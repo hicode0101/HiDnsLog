@@ -1,7 +1,11 @@
 package controller
 
 import (
+	"HiDnsServer/logger"
+	"HiDnsServer/services"
+	"HiDnsServer/utils"
 	"github.com/gin-gonic/gin"
+	"net/http"
 )
 
 type ApiCtrl struct {
@@ -19,6 +23,34 @@ func (_self *ApiCtrl) RegisteRouter(router *gin.Engine) {
 func (_self *ApiCtrl) AuthIntercepter() gin.HandlerFunc {
 	return func(context *gin.Context) {
 
+		// 从请求头中获取 Authorization 字段
+		authHeader := context.GetHeader("Authorization")
+		if authHeader == "" {
+			logger.ErrorMsg("Authorization header is missing")
+			context.JSON(http.StatusUnauthorized, gin.H{"code": http.StatusUnauthorized, "msg": "Authorization header is missing"})
+			context.Abort()
+			return
+		}
+		// 检查 Authorization 字段格式是否为 "Bearer <token>"
+		parts := utils.String.Split(authHeader, " ")
+		if len(parts) != 2 || parts[0] != "Bearer" {
+			logger.ErrorMsg("invalid authorization header format")
+			context.JSON(http.StatusUnauthorized, gin.H{"code": http.StatusUnauthorized, "msg": "invalid authorization header format"})
+			context.Abort()
+			return
+		}
+
+		token := parts[1]
+		valid, claims := services.JwtAuthS.CheckToken(token)
+		if !valid {
+			logger.ErrorMsg("invalid token：", token)
+			context.JSON(http.StatusUnauthorized, gin.H{"code": http.StatusUnauthorized, "msg": "invalid token"})
+			context.Abort()
+			return
+		}
+
+		// 将用户名存储到上下文，方便后续处理使用
+		context.Set("username", claims["sub"])
 		context.Next()
 	}
 }

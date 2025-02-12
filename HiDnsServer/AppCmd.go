@@ -60,7 +60,7 @@ func (_self *AppCmd) run() {
 	logger.Info("HiDnsLog		" + constants.Version)
 	logger.Info("HiDnsLog started!")
 
-	webServer := &services.WebServer{BindAddr: services.ConfigS.WebServerAddr}
+	webServer := &WebServer{BindAddr: services.ConfigS.WebServerAddr}
 	go webServer.StartWebServer()
 
 	wg.Wait()
