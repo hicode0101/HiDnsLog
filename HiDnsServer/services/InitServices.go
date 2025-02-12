@@ -3,6 +3,7 @@ package services
 import (
 	"HiDnsServer/logger"
 	"HiDnsServer/models"
+	"fmt"
 	"github.com/muesli/cache2go"
 	//"gorm.io/driver/sqlite"
 	"github.com/glebarez/sqlite"
@@ -15,6 +16,7 @@ var (
 	AppOrm   *gorm.DB
 
 	DbServicesS *DbServices
+	JwtAuthS    *JwtAuthServices
 )
 
 func init() {
@@ -26,6 +28,10 @@ func init() {
 
 	loadOrm()
 
+	DbServicesS = new(DbServices)
+	JwtAuthS = new(JwtAuthServices)
+
+	loadJwt()
 }
 
 func loadOrm() {
@@ -39,4 +45,14 @@ func loadOrm() {
 
 	AppOrm.AutoMigrate(&models.SysUser{}, &models.SysLog{}, &models.DomainDns{}, &models.DnsLog{})
 
+}
+
+func loadJwt() {
+
+	//每次启动服务，都使用新的随机密钥
+	JwtAuthS.SecretKey = JwtAuthS.RandomSafeNewKey()
+
+	token := JwtAuthS.GenToken("admin")
+	valid := JwtAuthS.CheckToken(token)
+	fmt.Println(valid)
 }

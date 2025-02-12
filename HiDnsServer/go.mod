@@ -6,6 +6,7 @@ require (
 	github.com/gin-contrib/sessions v1.0.2
 	github.com/gin-gonic/gin v1.10.0
 	github.com/glebarez/sqlite v1.11.0
+	github.com/golang-jwt/jwt/v5 v5.2.1
 	github.com/kardianos/service v1.2.2
 	github.com/miekg/dns v1.1.62
 	github.com/muesli/cache2go v0.0.0-20221011235721-518229cd8021

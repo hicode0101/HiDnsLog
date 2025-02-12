@@ -72,6 +72,8 @@ import {
 
 import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
 
+import axiosInstance from '../utils/axiosInstance';
+
 let dnsTypeOptions = ['A', 'AAAA', 'CNAME', 'MX'].map(
         v => ({
           label: v.toUpperCase(),
@@ -206,6 +208,19 @@ const handleSearch = () => {
   console.log('搜索条件：', formData.value);
   // 这里可以添加根据表单数据过滤表格数据的逻辑
 };
+
+
+const data = ref<any>(null);
+const fetchData = async () => {
+  try {
+    const response = await axiosInstance.get('/api/dnslog');
+    data.value = response.data;
+  } catch (error) {
+    console.error('请求出错:', error);
+  }
+};
+
+fetchData();
 
 </script>
 
