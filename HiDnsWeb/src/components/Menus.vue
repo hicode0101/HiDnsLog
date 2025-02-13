@@ -72,7 +72,7 @@ import {
 
 import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
 
-import axiosInstance from '../utils/axiosInstance';
+import {authLogin, fetchDnsLogs} from '../utils/api.ts';
 
 let dnsTypeOptions = ['A', 'AAAA', 'CNAME', 'MX'].map(
         v => ({
@@ -210,34 +210,9 @@ const handleSearch = () => {
 };
 
 
-// axiosInstance.post('/authLogin').then(response => {
-//   console.log(response.data);
-//   console.log(response.data.token);
-//   localStorage.setItem('jwtToken', response.data.token);
-// });
-
-const authLogin = async () => {
-  try {
-    const response = await axiosInstance.post('/authLogin');
-    localStorage.setItem('jwtToken', response.data.token);
-  } catch (error) {
-    console.error('请求出错:', error);
-  }
-};
-
-const data = ref<any>(null);
-const fetchData = async () => {
-  try {
-    const response = await axiosInstance.post('/api/FindDnsLogs');
-    data.value = response.data;
-  } catch (error) {
-    console.error('请求出错:', error);
-  }
-};
-
 authLogin();
 
-fetchData();
+fetchDnsLogs();
 
 
 

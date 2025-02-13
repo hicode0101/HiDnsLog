@@ -1,0 +1,66 @@
+
+import axiosInstance from './axiosInstance.ts';
+import type {AxiosResponse} from "axios";
+import {ref} from "vue";
+
+
+// axiosInstance.post('/authLogin').then(response => {
+//   console.log(response.data);
+//   console.log(response.data.token);
+//   localStorage.setItem('jwtToken', response.data.token);
+// });
+
+
+// const authLogin = async () => {
+//     try {
+//         const response = await axiosInstance.post('/authLogin');
+//         localStorage.setItem('jwtToken', response.data.token);
+//     } catch (error) {
+//         console.error('请求出错:', error);
+//     }
+// };
+
+// const data = ref<any>(null);
+// const fetchData = async () => {
+//     try {
+//         const response = await axiosInstance.post('/api/FindDnsLogs');
+//         data.value = response.data;
+//     } catch (error) {
+//         console.error('请求出错:', error);
+//     }
+// };
+
+export async function authLogin() {
+    try {
+        const response = await axiosInstance.post('/authLogin');
+        localStorage.setItem('jwtToken', response.data.token);
+    } catch (error) {
+        console.error('请求出错:', error);
+    }
+}
+
+export interface DnsLogData {
+    // 根据接口返回的数据结构定义类型
+    // 示例字段
+    id: number;
+    domain: string;
+    // 其他字段...
+}
+
+export async function fetchDnsLogs(
+    page: number,
+    pageSize: number,
+    domain?: string
+): Promise<DnsLogData[]> {
+    try {
+        const params: { [key: string]: any } = { page, pageSize };
+        if (domain) {
+            params.domain = domain;
+        }
+        const response: AxiosResponse = await axiosInstance.post('/api/FindDnsLogs', { params });
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching DNS logs:', error);
+        return [];
+    }
+}

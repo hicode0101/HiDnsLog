@@ -1,7 +1,7 @@
 // src/utils/axiosInstance.ts
 
 import axios from 'axios';
-import type { AxiosInstance } from 'axios';
+import type { AxiosInstance, AxiosResponse } from 'axios';
 // 获取 JWT Token，这里假设你已经将 Token 存储在本地存储中
 const getToken = () => localStorage.getItem('jwtToken');
 

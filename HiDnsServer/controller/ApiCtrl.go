@@ -2,6 +2,7 @@ package controller
 
 import (
 	"HiDnsServer/logger"
+	"HiDnsServer/models"
 	"HiDnsServer/services"
 	"HiDnsServer/utils"
 	"github.com/gin-gonic/gin"
@@ -57,6 +58,15 @@ func (_self *ApiCtrl) AuthIntercepter() gin.HandlerFunc {
 
 func (_self *ApiCtrl) FindDnsLogs(c *gin.Context) {
 
-	c.String(200, "pong")
+	pageData := services.DbServicesS.ListDnsLogByPage(models.PageParam{
+		PIndex: 1,
+		PSize:  10,
+	}, "")
+
+	c.IndentedJSON(200, gin.H{
+		"code":     0,
+		"msg":      "success",
+		"pageData": pageData,
+	})
 
 }

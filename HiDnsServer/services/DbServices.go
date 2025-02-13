@@ -94,7 +94,10 @@ func (_self *DbServices) ListDomainDnsByPage(pageParam models.PageParam, subDoma
 	pages := utils.Match.Pages(totalRows, int64(pageParam.PSize))
 
 	//db.Order("signedTime desc")
-	db = db.Order(clause.OrderByColumn{Column: clause.Column{Name: pageParam.Sort}, Desc: pageParam.Direction == "DESC"})
+	if len(pageParam.Sort) > 0 {
+		db = db.Order(clause.OrderByColumn{Column: clause.Column{Name: pageParam.Sort}, Desc: pageParam.Direction == "DESC"})
+	}
+
 	db.Limit(pageParam.PSize).Offset((pageParam.PIndex - 1) * pageParam.PSize).Find(&entities)
 
 	return &models.PageData{PIndex: pageParam.PIndex, PSize: pageParam.PSize, TotalRows: totalRows, Pages: pages, Data: entities}
@@ -165,7 +168,9 @@ func (_self *DbServices) ListDnsLogByPage(pageParam models.PageParam, domainName
 	pages := utils.Match.Pages(totalRows, int64(pageParam.PSize))
 
 	//db.Order("signedTime desc")
-	db = db.Order(clause.OrderByColumn{Column: clause.Column{Name: pageParam.Sort}, Desc: pageParam.Direction == "DESC"})
+	if len(pageParam.Sort) > 0 {
+		db = db.Order(clause.OrderByColumn{Column: clause.Column{Name: pageParam.Sort}, Desc: pageParam.Direction == "DESC"})
+	}
 	db.Limit(pageParam.PSize).Offset((pageParam.PIndex - 1) * pageParam.PSize).Find(&entities)
 
 	return &models.PageData{PIndex: pageParam.PIndex, PSize: pageParam.PSize, TotalRows: totalRows, Pages: pages, Data: entities}
