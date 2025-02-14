@@ -34,7 +34,11 @@
   
   <script setup lang="ts">
   import { ref, watch } from 'vue';
-  
+  import { useRouter } from 'vue-router';
+  import {authLogin} from '../utils/api.ts';
+
+  const router = useRouter();
+
   // 表单数据
   const formData = ref({
     username: '',
@@ -69,16 +73,34 @@
   };
   
   // 登录方法
+
   const login = async () => {
     isSubmitting.value = true;
     if (!validateUsername() ||!validatePassword()) {
       isSubmitting.value = false;
       return;
     }
+
+
+    const result = await authLogin(formData.value.username.trim(),formData.value.password.trim());
+    console.log(result);
+    if(result.code == 0){
+      // 登录成功，跳转到首页
+      console.log('登录成功，跳转到首页');
+      router.push('/main');
+      //window.open('https://www.baidu.com', '_blank');
+    }else{
+      // 登录失败，显示错误信息
+      passwordError.value = result.msg;
+    }
+
     // 这里可以添加实际调用登录 API 的逻辑，假设是一个模拟的异步操作
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    //await new Promise((resolve) => setTimeout(resolve, 1500));
     console.log('登录请求', formData.value);
     isSubmitting.value = false;
+
+
+
   };
   
   // 监听表单数据变化，清除错误信息

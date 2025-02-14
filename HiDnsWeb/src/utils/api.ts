@@ -30,13 +30,20 @@ import {ref} from "vue";
 //     }
 // };
 
-export async function authLogin() {
+export async function authLogin(userName: string,passWord: string): Promise<any> {
     try {
-        const response = await axiosInstance.post('/authLogin');
-        localStorage.setItem('jwtToken', response.data.token);
+        const params: { [key: string]: any } = { userName, passWord };
+        const response = await axiosInstance.post('/authLogin', params);
+
+        if (response.data.code === 0) {
+            localStorage.setItem('jwtToken', response.data.token);
+        }
+
+        return response.data;
     } catch (error) {
         console.error('请求出错:', error);
     }
+    return {"code":-1, "msg":"error"};
 }
 
 export interface DnsLogData {
@@ -51,7 +58,7 @@ export async function fetchDnsLogs(
     page: number,
     pageSize: number,
     domain?: string
-): Promise<DnsLogData[]> {
+): Promise<any> {
     try {
         const params: { [key: string]: any } = { page, pageSize };
         if (domain) {

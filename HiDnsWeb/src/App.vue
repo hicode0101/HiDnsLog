@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import DnsLogs from './components/DnsLogs.vue';
-import DomainList from './components/DomainList.vue';
-import Menus from './components/Menus.vue';
-import Login from './components/Login.vue';
+
+import { useRouter } from 'vue-router';
+const router = useRouter();
+
+router.push('/login');
 
 </script>
 
 <template>
-    
-    <!-- <Login /> -->
 
-    <Menus />
+    <router-view></router-view>
 
 </template>
 

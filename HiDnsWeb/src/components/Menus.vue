@@ -289,11 +289,11 @@ fetchDnsLogs();
   .container {
     padding: 0 20px;
   }
-  
+
   .nav-container {
     padding: 0 20px;
   }
-  
+
   .content {
     padding: 88px 20px 20px;
   }
@@ -303,11 +303,11 @@ fetchDnsLogs();
   .container {
     padding: 0 16px;
   }
-  
+
   .nav-container {
     padding: 0 16px;
   }
-  
+
   .n-card {
     margin: 0 8px;
   }
@@ -317,7 +317,7 @@ fetchDnsLogs();
   .nav-container {
     padding: 0 12px;
   }
-  
+
   .content {
     padding: 88px 12px 12px;
   }
