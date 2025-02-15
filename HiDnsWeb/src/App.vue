@@ -3,7 +3,14 @@
 import { useRouter } from 'vue-router';
 const router = useRouter();
 
-router.push('/login');
+//
+const jwtToken = localStorage.getItem('jwtToken');
+if (jwtToken && jwtToken.length > 0) {
+  console.log('jwtToken 是有效值');
+} else {
+  console.log('jwtToken 无效或不存在');
+  router.push('/login');
+}
 
 </script>
 

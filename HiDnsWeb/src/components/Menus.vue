@@ -210,9 +210,9 @@ const handleSearch = () => {
 };
 
 
-authLogin();
+authLogin("","");
 
-fetchDnsLogs();
+fetchDnsLogs(1, 10);
 
 
 

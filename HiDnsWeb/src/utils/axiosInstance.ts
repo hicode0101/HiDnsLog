@@ -28,4 +28,59 @@ axiosInstance.interceptors.request.use(
   }
 );
 
+
+// 添加响应拦截器
+axiosInstance.interceptors.response.use(
+    // 成功响应的回调函数
+    (response) => {
+        // 这里可以对响应数据进行处理，例如统一处理返回的数据结构
+        // 假设后端返回的数据结构为 { code: 200, message: '成功', data: {... } }
+
+        //console.log(response.status);
+        //.log(response);
+        if (response.status === 200) {
+            // 业务逻辑处理成功，返回数据部分
+            return response;
+        } else {
+
+            // 业务逻辑处理失败，抛出错误
+            throw new Error(response.data.msg);
+        }
+    },
+    // 错误响应的回调函数
+    (error) => {
+        // 这里可以对错误进行统一处理，例如根据不同的状态码进行不同的处理
+        console.log('请求出错:', error);
+        if (error.response) {
+            // 请求已发送，服务器返回了非 2xx 的状态码
+            const { status } = error.response;
+            switch (status) {
+                case 401:
+                    // 未授权，可能需要跳转到登录页面
+                    console.log('未授权，请登录');
+                    window.open('/login', '_self');
+                    break;
+                case 404:
+                    // 请求的资源不存在
+                    console.log('请求的资源不存在');
+                    break;
+                case 500:
+                    // 服务器内部错误
+                    console.log('服务器内部错误');
+                    break;
+                default:
+                    console.log(`请求出错，状态码: `, status);
+            }
+        } else if (error.request) {
+            // 请求已发送，但没有收到响应
+            console.log('没有收到服务器的响应');
+        } else {
+            // 在设置请求时发生了错误
+            console.log('请求设置出错:', error.message);
+        }
+        // 返回一个被拒绝的 Promise，以便后续的错误处理
+        return Promise.reject(error);
+    }
+);
+
 export default axiosInstance;

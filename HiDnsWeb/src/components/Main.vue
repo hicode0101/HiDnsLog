@@ -202,6 +202,8 @@ const formData = ref<{ domain: string; type: string }>({
   domain: '',
   type: 'A'
 });
+
+
 // 处理搜索按钮点击事件
 const handleSearch = () => {
   console.log('搜索条件：', formData.value);

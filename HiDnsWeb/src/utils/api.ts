@@ -65,9 +65,10 @@ export async function fetchDnsLogs(
             params.domain = domain;
         }
         const response: AxiosResponse = await axiosInstance.post('/api/FindDnsLogs', { params });
+        //console.log(response);
         return response.data;
     } catch (error) {
         console.error('Error fetching DNS logs:', error);
-        return [];
+        return {code:-1, msg:"error"};
     }
 }
