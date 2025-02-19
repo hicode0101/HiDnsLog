@@ -30,6 +30,21 @@ func (_self *DbServices) SysLog(userId int64, userName string, logType constants
 	AppOrm.Create(log)
 }
 
+func (_self *DbServices) GetSysUserByUserName(userName string) *models.SysUser {
+	sysUser := new(models.SysUser)
+	result := AppOrm.Take(sysUser, "UserName = ?", userName)
+	if result.Error != nil {
+		logger.Error("AppOrm Error", result.Error)
+	}
+	return sysUser
+}
+
+func (_self *DbServices) CountSuperUser() int64 {
+	var count int64
+	AppOrm.Model(&models.SysUser{}).Where("SuperUser = ?", true).Count(&count)
+	return count
+}
+
 func (_self *DbServices) SaveDomainDns(domainDns *models.DomainDns) {
 
 	if !utils.String.EndsWith(domainDns.SubDomainName, ".") {

@@ -48,7 +48,7 @@ func loadOrm() {
 
 func loadJwt() {
 
-	//每次启动服务，都使用新的随机密钥
-	JwtAuthS.SecretKey = JwtAuthS.RandomSafeNewKey()
+	//JWT服务，初始化
+	JwtAuthS.InitReady()
 
 }

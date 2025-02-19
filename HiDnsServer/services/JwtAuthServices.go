@@ -43,9 +43,16 @@ import (
 */
 type JwtAuthServices struct {
 	SecretKey []byte
+	BlackList map[string]bool
 }
 
-func (_self JwtAuthServices) RandomNewKey() []byte {
+func (_self *JwtAuthServices) InitReady() {
+	_self.BlackList = make(map[string]bool)
+	//每次启动服务，都使用新的随机密钥
+	_self.SecretKey = _self.RandomSafeNewKey()
+}
+
+func (_self *JwtAuthServices) RandomNewKey() []byte {
 	//伪随机数生成方式（PRNG），有时间可预测性
 	const length = 16
 
@@ -63,7 +70,7 @@ func (_self JwtAuthServices) RandomNewKey() []byte {
 	return result
 }
 
-func (_self JwtAuthServices) RandomSafeNewKey() []byte {
+func (_self *JwtAuthServices) RandomSafeNewKey() []byte {
 	//安全的随机方式
 
 	const length = 16
@@ -81,7 +88,7 @@ func (_self JwtAuthServices) RandomSafeNewKey() []byte {
 	return result
 }
 
-func (_self JwtAuthServices) GenToken(userName string) string {
+func (_self *JwtAuthServices) GenToken(userName string) string {
 	expirDuration := time.Hour * time.Duration(24)
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"exp":      time.Now().Add(expirDuration).Unix(), //过期时间（Expiration Time）
@@ -101,7 +108,11 @@ func (_self JwtAuthServices) GenToken(userName string) string {
 	return jwtToken
 }
 
-func (_self JwtAuthServices) CheckToken(jwtToken string) (bool, jwt.MapClaims) {
+func (_self *JwtAuthServices) CheckToken(jwtToken string) (bool, jwt.MapClaims) {
+	if _self.IsExpireToken(jwtToken) {
+		logger.Warn("IsExpireToken", jwtToken)
+		return false, nil
+	}
 
 	//jwt.Parse 方法会对token进行多项校验，比如 exp nbf iat aud iss sub 等
 	//如果token被篡改过，或者token过期，或者token的签名不正确，都会返回错误
@@ -131,4 +142,18 @@ func (_self JwtAuthServices) CheckToken(jwtToken string) (bool, jwt.MapClaims) {
 	}
 
 	return false, nil
+}
+
+func (_self *JwtAuthServices) ExpireToken(jwtToken string) bool {
+	//主动失效的token 加入黑名单
+	_self.BlackList[jwtToken] = true
+	return true
+}
+
+func (_self *JwtAuthServices) IsExpireToken(jwtToken string) bool {
+	if _, ok := _self.BlackList[jwtToken]; ok {
+		return true
+	} else {
+		return false
+	}
 }

@@ -46,6 +46,24 @@ export async function authLogin(userName: string,passWord: string): Promise<any>
     return {"code":-1, "msg":"error"};
 }
 
+export async function logOut(): Promise<boolean> {
+    try {
+        const token = localStorage.getItem('jwtToken') || '';
+        const params: { [key: string]: any } = { token };
+        const response = await axiosInstance.post('/api/Logout', params);
+
+        if (response.data.code === 0) {
+            localStorage.setItem('jwtToken', "");
+            return true;
+        }
+
+        return false;
+    } catch (error) {
+        console.error('请求出错:', error);
+    }
+    return false;
+}
+
 export interface DnsLogData {
     // 根据接口返回的数据结构定义类型
     // 示例字段

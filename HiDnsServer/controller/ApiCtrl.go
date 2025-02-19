@@ -6,6 +6,7 @@ import (
 	"HiDnsServer/services"
 	"HiDnsServer/utils"
 	"github.com/gin-gonic/gin"
+	"io"
 	"net/http"
 )
 
@@ -18,7 +19,9 @@ func (_self *ApiCtrl) RegisteRouter(router *gin.Engine) {
 
 	apiGroup.Use(_self.AuthIntercepter())
 
+	apiGroup.POST("/Logout", _self.Logout)
 	apiGroup.POST("/FindDnsLogs", _self.FindDnsLogs)
+
 }
 
 func (_self *ApiCtrl) AuthIntercepter() gin.HandlerFunc {
@@ -54,6 +57,36 @@ func (_self *ApiCtrl) AuthIntercepter() gin.HandlerFunc {
 		context.Set("username", claims["sub"])
 		context.Next()
 	}
+}
+
+func (_self *ApiCtrl) Logout(c *gin.Context) {
+	body := c.Request.Body
+	bodyBytes, err := io.ReadAll(body)
+	if err != nil {
+		logger.Warn("Request Body empty.")
+	} else {
+		logger.Debug("Request Body：", string(bodyBytes))
+	}
+
+	var logoutForm models.LogoutForm
+	err = utils.Json.FromJson(bodyBytes, &logoutForm)
+	if err != nil {
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "请求数据非法",
+		})
+		return
+	}
+
+	token := logoutForm.Token
+	services.JwtAuthS.ExpireToken(token)
+	logger.Debug("退出登录，token：", token)
+
+	c.IndentedJSON(200, gin.H{
+		"code": 0,
+		"msg":  "success",
+	})
+
 }
 
 func (_self *ApiCtrl) FindDnsLogs(c *gin.Context) {

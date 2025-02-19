@@ -12,12 +12,14 @@ const (
 	Sys = iota
 	Login
 	UserOperation
+	LoginFailed
 )
 
 var LogTypeToString = map[int]string{
 	Sys:           "Sys",
 	Login:         "Login",
 	UserOperation: "UserOperation",
+	LoginFailed:   "LoginFailed",
 }
 
 func (_self LogType) String() string {

@@ -72,7 +72,7 @@ import {
 
 import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
 
-import {authLogin, fetchDnsLogs} from '../utils/api.ts';
+import {authLogin, logOut, fetchDnsLogs} from '../utils/api.ts';
 
 let dnsTypeOptions = ['A', 'AAAA', 'CNAME', 'MX'].map(
     v => ({
@@ -108,6 +108,10 @@ const menuItems = [
   {
     label: '关于我们',
     key: 'about'
+  },
+  {
+    label: '退出系统',
+    key: 'logout'
   }
 ]
 
@@ -127,7 +131,18 @@ const currentPageMap = {
 
 // 处理菜单选择
 const handleMenuSelect = (key: string) => {
-  currentPage.value = key
+  if (key === 'logout'){
+    //退出登录
+    logOut().then((result) => {
+      console.log(result);
+      window.open('/login', '_self');
+    });
+
+    //
+  }else{
+    currentPage.value = key
+  }
+
 }
 
 // 表格列配置
