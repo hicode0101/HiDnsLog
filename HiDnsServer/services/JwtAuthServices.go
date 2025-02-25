@@ -134,7 +134,9 @@ func (_self *JwtAuthServices) CheckToken(jwtToken string) (bool, jwt.MapClaims) 
 	}
 
 	if claims, ok := token.Claims.(jwt.MapClaims); ok {
-		fmt.Println(claims["exp"], claims["sub"])
+		//token有效
+		//fmt.Println(claims["exp"], claims["sub"])
+		//
 		return true, claims
 	} else {
 		logger.Error(jwtToken, err)

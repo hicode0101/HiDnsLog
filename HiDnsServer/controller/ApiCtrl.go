@@ -17,7 +17,7 @@ func (_self *ApiCtrl) RegisteRouter(router *gin.Engine) {
 
 	apiGroup := router.Group("/api")
 
-	apiGroup.Use(_self.AuthIntercepter())
+	//apiGroup.Use(_self.AuthIntercepter())
 
 	apiGroup.POST("/Logout", _self.Logout)
 	apiGroup.POST("/FindDnsLogs", _self.FindDnsLogs)
@@ -89,12 +89,35 @@ func (_self *ApiCtrl) Logout(c *gin.Context) {
 
 }
 
+func (_self *ApiCtrl) BindReqParam(c *gin.Context, reqForm interface{}) error {
+	body := c.Request.Body
+	bodyBytes, err := io.ReadAll(body)
+	if err != nil {
+		return err
+	}
+
+	err = utils.Json.FromJson(bodyBytes, reqForm)
+
+	return err
+}
 func (_self *ApiCtrl) FindDnsLogs(c *gin.Context) {
 
+	var reqForm models.FindDnsLogsForm
+	err := _self.BindReqParam(c, &reqForm)
+	if err != nil {
+		logger.Error("登录请求数据非法：", err)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "登录请求数据非法",
+		})
+		return
+	}
+
+	domain := reqForm.Domain
 	pageData := services.DbServicesS.ListDnsLogByPage(models.PageParam{
-		PIndex: 1,
-		PSize:  10,
-	}, "")
+		PIndex: reqForm.Page,
+		PSize:  reqForm.PageSize,
+	}, domain)
 
 	c.IndentedJSON(200, gin.H{
 		"code":     0,

@@ -174,7 +174,8 @@ func (_self *DbServices) ListDnsLogByPage(pageParam models.PageParam, domainName
 	db := AppOrm.Model(&models.DnsLog{})
 
 	if len(domainName) > 0 {
-		db = db.Where("DomainName = ?", domainName)
+		//db = db.Where("DomainName = ?", domainName)
+		db = db.Where("DomainName like ?", fmt.Sprint("%", domainName, "%"))
 	}
 
 	var totalRows int64

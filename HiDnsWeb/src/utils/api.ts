@@ -78,11 +78,12 @@ export async function fetchDnsLogs(
     domain?: string
 ): Promise<any> {
     try {
+        //const params = {page:page, pageSize:pageSize, domain:domain };
         const params: { [key: string]: any } = { page, pageSize };
         if (domain) {
             params.domain = domain;
         }
-        const response: AxiosResponse = await axiosInstance.post('/api/FindDnsLogs', { params });
+        const response: AxiosResponse = await axiosInstance.post('/api/FindDnsLogs', params);
         //console.log(response);
         return response.data;
     } catch (error) {

@@ -41,6 +41,7 @@
                   :columns="columns"
                   :data="tableData"
                   :pagination="pagination"
+                  :remote="true"
                   @update:page="handlePageChange"
                   style="width: 100%"
               />
@@ -197,8 +198,8 @@ const totalRows = ref<number>(0);
 // 分页配置
 const pagination = ref({
   page: 1,
-  pageSize: 20,
-  total: 50
+  pageSize: 10,
+  itemCount: 0
 });
 
 // const tableData = computed(() => {
@@ -209,7 +210,7 @@ const pagination = ref({
 // 处理页码变化
 const handlePageChange = (newPage: number) => {
   pagination.value.page = newPage;
-  //fetchData();
+  query();
 };
 
 // 表单数据
@@ -226,7 +227,7 @@ const handleSearch = () => {
 };
 
 const query = async () => {
-  fetchDnsLogs(1,20).then((fetchResp) => {
+  fetchDnsLogs(pagination.value.page,pagination.value.pageSize, formData.value.domain).then((fetchResp) => {
     console.log(fetchResp);
     //
     //page.value = fetchResp.pageData.PIndex;
@@ -235,7 +236,7 @@ const query = async () => {
     tableData.value = fetchResp.pageData.Data;
     //totalRows.value = fetchResp.pageData.TotalRows
 
-    pagination.value.total = fetchResp.pageData.TotalRows;
+    pagination.value.itemCount = fetchResp.pageData.TotalRows;
     console.log(pagination.value);
 
   });
