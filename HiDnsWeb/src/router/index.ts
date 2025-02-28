@@ -1,7 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import Login from '../components/Login.vue';
 import Main from '../components/Main.vue';
-import Menus from '../components/Menus.vue';
+import DnsLogs from '../components/DnsLogs.vue';
+import DomainList from '../components/DomainList.vue';
+import Configs from '../components/Configs.vue';
+import About from '../components/About.vue';
 
 const routes = [
     {
@@ -13,8 +16,20 @@ const routes = [
         component: Main
     },
     {
-        path: '/menus',
-        component: Menus
+        path: '/DnsLogs',
+        component: DnsLogs
+    },
+    {
+        path: '/DomainList',
+        component: DomainList
+    },
+    {
+        path: '/Configs',
+        component: Configs
+    },
+    {
+        path: '/About',
+        component: About
     }
 ];
 

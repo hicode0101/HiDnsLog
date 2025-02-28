@@ -9,3 +9,8 @@ type FindDnsLogsForm struct {
 	PageForm
 	Domain string `json:"domain"`
 }
+
+type FindDDomainForm struct {
+	PageForm
+	Domain string `json:"domain"`
+}

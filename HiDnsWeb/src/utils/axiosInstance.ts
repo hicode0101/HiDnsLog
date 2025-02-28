@@ -56,6 +56,7 @@ axiosInstance.interceptors.response.use(
             const { status } = error.response;
             switch (status) {
                 case 401:
+                    localStorage.setItem('jwtToken', "");
                     // 未授权，可能需要跳转到登录页面
                     console.log('未授权，请登录');
                     window.open('/login', '_self');

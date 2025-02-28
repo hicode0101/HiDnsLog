@@ -3,6 +3,48 @@ import axiosInstance from './axiosInstance.ts';
 import type {AxiosResponse} from "axios";
 import {ref} from "vue";
 
+export interface MenuItem {
+    label: string;
+    key: string;
+    children?: MenuItem[];
+}
+export function getMenus(): MenuItem[] {
+    // 菜单配置
+    const menuItems = [
+        {
+            label: 'DNS日志',
+            key: 'dns-log'
+        },
+        {
+            label: '域名解析',
+            key: 'domain-list'
+        },
+        {
+            label: '系统配置',
+            key: 'configs',
+            children: [
+                {
+                    label: '核心配置',
+                    key: 'sys-config'
+                },
+                {
+                    label: '用户配置',
+                    key: 'user-config'
+                }
+            ]
+        },
+        {
+            label: '关于我们',
+            key: 'about'
+        },
+        {
+            label: '退出系统',
+            key: 'logout'
+        }
+    ];
+
+    return menuItems;
+}
 
 // axiosInstance.post('/authLogin').then(response => {
 //   console.log(response.data);
@@ -84,6 +126,27 @@ export async function fetchDnsLogs(
             params.domain = domain;
         }
         const response: AxiosResponse = await axiosInstance.post('/api/FindDnsLogs', params);
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching DNS logs:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
+
+export async function fetchDomainList(
+    page: number,
+    pageSize: number,
+    domain?: string
+): Promise<any> {
+    try {
+        //const params = {page:page, pageSize:pageSize, domain:domain };
+        const params: { [key: string]: any } = { page, pageSize };
+        if (domain) {
+            params.domain = domain;
+        }
+        const response: AxiosResponse = await axiosInstance.post('/api/FindDomainList', params);
         //console.log(response);
         return response.data;
     } catch (error) {

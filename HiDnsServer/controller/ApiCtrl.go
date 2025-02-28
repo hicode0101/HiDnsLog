@@ -17,10 +17,11 @@ func (_self *ApiCtrl) RegisteRouter(router *gin.Engine) {
 
 	apiGroup := router.Group("/api")
 
-	//apiGroup.Use(_self.AuthIntercepter())
+	apiGroup.Use(_self.AuthIntercepter())
 
 	apiGroup.POST("/Logout", _self.Logout)
 	apiGroup.POST("/FindDnsLogs", _self.FindDnsLogs)
+	apiGroup.POST("/FindDomainList", _self.FindDomainList)
 
 }
 
@@ -105,16 +106,43 @@ func (_self *ApiCtrl) FindDnsLogs(c *gin.Context) {
 	var reqForm models.FindDnsLogsForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
-		logger.Error("登录请求数据非法：", err)
+		logger.Error("查询请求参数非法：", err)
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
-			"msg":  "登录请求数据非法",
+			"msg":  "查询请求参数非法",
 		})
 		return
 	}
 
 	domain := reqForm.Domain
 	pageData := services.DbServicesS.ListDnsLogByPage(models.PageParam{
+		PIndex: reqForm.Page,
+		PSize:  reqForm.PageSize,
+	}, domain)
+
+	c.IndentedJSON(200, gin.H{
+		"code":     0,
+		"msg":      "success",
+		"pageData": pageData,
+	})
+
+}
+
+func (_self *ApiCtrl) FindDomainList(c *gin.Context) {
+
+	var reqForm models.FindDDomainForm
+	err := _self.BindReqParam(c, &reqForm)
+	if err != nil {
+		logger.Error("查询请求参数非法：", err)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "查询请求参数非法",
+		})
+		return
+	}
+
+	domain := reqForm.Domain
+	pageData := services.DbServicesS.ListDomainDnsByPage(models.PageParam{
 		PIndex: reqForm.Page,
 		PSize:  reqForm.PageSize,
 	}, domain)
