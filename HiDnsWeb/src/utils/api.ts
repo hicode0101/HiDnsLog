@@ -34,7 +34,7 @@ export function getMenus(): MenuItem[] {
             ]
         },
         {
-            label: '关于我们',
+            label: '关于',
             key: 'about'
         },
         {

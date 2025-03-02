@@ -5,7 +5,7 @@
       <!-- 顶部导航栏 -->
       <n-layout-header bordered position="absolute" class="header">
 
-        <Menus />
+        <Menus menuSelected="dns-log"/>
 
       </n-layout-header>
 
@@ -26,10 +26,16 @@
             <n-form-item>
               <n-button type="success" @click="handleSearch">搜索</n-button>
             </n-form-item>
+            <n-form-item>
+              <n-button type="error" @click="clearDnsLogs">
+                清空日志
+              </n-button>
+            </n-form-item>
+
           </n-form>
 
 
-          <n-card title="DNS日志列表">
+          <n-card title="DNS解析日志">
             <n-data-table
                 :columns="columns"
                 :data="tableData"
@@ -150,10 +156,15 @@ const formData = ref<{ domain: string; type: string }>({
 });
 
 
-// 处理搜索按钮点击事件
+//
+const clearDnsLogs = () => {
+  console.log('清空现有日志');
+  query();
+};
+
 const handleSearch = () => {
   console.log('搜索条件：', formData.value);
-  query();
+
 };
 
 const query = async () => {

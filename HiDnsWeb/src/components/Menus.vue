@@ -1,8 +1,9 @@
 <template>
 
   <div class="nav-container">
-    <!-- 添加 logo 图片 -->
+    <!-- 添加 logo 图片 {{menuSelected}} -->
     <img src="@/assets/logo.png" alt="Logo" class="logo" />
+
     <n-menu
         v-model:value="selectedKey"
         mode="horizontal"
@@ -33,6 +34,11 @@ const selectedKey = ref('main')
 const message = useMessage()
 const dialog = useDialog()
 
+const props = defineProps<{
+  menuSelected: string
+}>()
+
+selectedKey.value = props.menuSelected;
 // 处理菜单选择
 const handleMenuSelect = (key: string) => {
   console.log('Selected menu:', key);

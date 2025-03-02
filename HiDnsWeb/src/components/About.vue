@@ -3,7 +3,7 @@
     <n-layout>
       <!-- 顶部导航栏 -->
       <n-layout-header bordered position="absolute" class="header">
-        <Menus />
+        <Menus menuSelected="about"/>
       </n-layout-header>
 
       <!-- 内容区域 -->
@@ -24,7 +24,7 @@
                 <td>v1.0.0</td>
               </tr>
               <tr>
-                <td style="text-align: right;">作者：</td>
+                <td style="text-align: right;">作者微信：</td>
                 <td>hicode0101</td>
               </tr>
 

@@ -3,7 +3,7 @@
     <n-layout>
       <!-- 顶部导航栏 -->
       <n-layout-header bordered position="absolute" class="header">
-        <Menus />
+        <Menus menuSelected="sys-config"/>
       </n-layout-header>
 
       <!-- 内容区域 -->

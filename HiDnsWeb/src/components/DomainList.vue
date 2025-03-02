@@ -3,14 +3,12 @@
     <n-layout>
       <!-- 顶部导航栏 -->
       <n-layout-header bordered position="absolute" class="header">
-        <Menus />
+        <Menus menuSelected="domain-list"/>
       </n-layout-header>
 
       <!-- 内容区域 -->
       <n-layout-content class="content">
         <div class="main-content">
-          <!-- DNS日志页面 -->
-
           <!-- 表单区域 -->
           <n-form inline :model="formData">
             <n-form-item label="域名">
@@ -26,7 +24,7 @@
           </n-form>
 
 
-          <n-card title="DNS日志列表">
+          <n-card title="域名解析配置">
             <n-data-table
                 :columns="columns"
                 :data="tableData"
@@ -45,14 +43,14 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-
+import { defineComponent, h } from 'vue'
 import {
   NLayout,
   NLayoutHeader,
   NLayoutContent,
   NCard,
   NDataTable,
-  NH1
+  NButton
 } from 'naive-ui'
 
 import Menus from './Menus.vue';
@@ -80,7 +78,7 @@ const columns = [
   {
     title: '类型',
     key: 'DnsType',
-    width: 180,
+    width: 100,
     render: (row) => {
       const qTypeMap = {
         1: 'A',
@@ -96,18 +94,27 @@ const columns = [
   {
     title: '解析目标',
     key: 'TargetAddr',
-    width: 180
+    width: 200
   },
   {
     title: 'TTL',
-    key: 'TTL'
+    key: 'TTL',
+    width: 100
   },
   {
     title: '配置时间',
     key: 'LastUpdate',
-    render: (row) => {
+    render: (row :any) => {
       return dayjs(row.LastUpdate).format('YYYY-MM-DD HH:mm:ss');
     }
+  },
+  {
+    title: '操作',
+    key: 'oprations',
+    render: (record :any) => [
+      h(NButton, { size: 'small',onClick: () => editData(record) }, '编辑'),
+      h(NButton, { size: 'small',onClick: () => delData(record) }, '删除')
+    ]
   }
 ]
 
@@ -160,7 +167,13 @@ const query = async () => {
 }
 
 
+const editData = (row:any) => {
+  console.log(row);
+}
 
+const delData = (row:any) => {
+  console.log(row);
+}
 
 // 组件挂载时获取数据
 onMounted(() => {
