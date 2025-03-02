@@ -16,7 +16,8 @@
 <script setup lang="ts">
 
 import {NMenu} from "naive-ui";
-import { ref} from 'vue'
+import { ref} from 'vue';
+import { useDialog, useMessage } from 'naive-ui';
 
 import {getMenus, logOut} from '../utils/api.ts';
 
@@ -28,6 +29,9 @@ const router = useRouter();
 const menuItems = getMenus();
 // 当前选中菜单
 const selectedKey = ref('main')
+
+const message = useMessage()
+const dialog = useDialog()
 
 // 处理菜单选择
 const handleMenuSelect = (key: string) => {
@@ -49,11 +53,29 @@ const handleMenuSelect = (key: string) => {
     router.push('/DomainList');
     //
   }else if (key === 'sys-config'){
-    router.push('/Configs');
+    //router.push('/Configs');
     //
+    dialog.success({
+      title: '提示',
+      content: '功能在完善中...',
+      positiveText: '确定',
+      onPositiveClick: () => {
+        //message.success('Got it！')
+      }
+    });
+
   }else if (key === 'user-config'){
-    router.push('/Configs');
+    //router.push('/Configs');
     //
+    dialog.info({
+      title: '提示',
+      content: '功能在完善中...',
+      positiveText: '确定',
+      onPositiveClick: () => {
+        //message.success('Got it！')
+      }
+    });
+
   }else if (key === 'about'){
     router.push('/About');
     //

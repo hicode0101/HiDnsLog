@@ -9,7 +9,28 @@
       <!-- 内容区域 -->
       <n-layout-content class="content">
         <div class="main-content">
-          关于
+          <n-space vertical>
+            <n-table striped>
+              <tbody>
+              <tr text="xxxxx">
+                <td style="text-align: right;">项目地址：</td>
+                <td>
+                  <a target="_blank"
+                     href="https://github.com/hicode0101/HiTools">https://github.com/hicode0101/HiTools</a>
+                </td>
+              </tr>
+              <tr>
+                <td style="text-align: right;">版本：</td>
+                <td>v1.0.0</td>
+              </tr>
+              <tr>
+                <td style="text-align: right;">作者：</td>
+                <td>hicode0101</td>
+              </tr>
+
+              </tbody>
+            </n-table>
+          </n-space>
         </div>
       </n-layout-content>
     </n-layout>
@@ -124,4 +145,5 @@ import Menus from './Menus.vue';
     padding: 88px 12px 12px;
   }
 }
+
 </style>

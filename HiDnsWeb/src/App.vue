@@ -1,5 +1,5 @@
 <script setup lang="ts">
-
+import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 const router = useRouter();
 
@@ -13,11 +13,19 @@ if (jwtToken && jwtToken.length > 0) {
   router.push('/login');
 }
 
+onMounted(() => {
+  document.title = 'HiDnsLog';
+});
+
 </script>
 
 <template>
 
-    <router-view></router-view>
+  <n-message-provider>
+    <n-dialog-provider>
+      <router-view></router-view>
+    </n-dialog-provider>
+  </n-message-provider>
 
 </template>
 

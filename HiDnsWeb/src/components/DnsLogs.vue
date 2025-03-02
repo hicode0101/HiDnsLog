@@ -1,9 +1,12 @@
 <template>
+
   <div class="container">
     <n-layout>
       <!-- 顶部导航栏 -->
       <n-layout-header bordered position="absolute" class="header">
+
         <Menus />
+
       </n-layout-header>
 
       <!-- 内容区域 -->
@@ -41,6 +44,7 @@
       </n-layout-content>
     </n-layout>
   </div>
+
 </template>
 
 <script setup lang="ts">
