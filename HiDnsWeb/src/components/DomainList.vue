@@ -21,6 +21,9 @@
             <n-form-item>
               <n-button type="success" @click="handleSearch">搜索</n-button>
             </n-form-item>
+            <n-form-item>
+              <n-button type="warning" round @click="handleSearch">添加</n-button>
+            </n-form-item>
           </n-form>
 
 
