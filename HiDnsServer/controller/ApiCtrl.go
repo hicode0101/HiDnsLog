@@ -144,10 +144,11 @@ func (_self *ApiCtrl) FindDomainList(c *gin.Context) {
 	}
 
 	domain := reqForm.Domain
+	dnsType := reqForm.DnsType
 	pageData := services.DbServicesS.ListDomainDnsByPage(models.PageParam{
 		PIndex: reqForm.Page,
 		PSize:  reqForm.PageSize,
-	}, domain)
+	}, domain, dnsType)
 
 	c.IndentedJSON(200, gin.H{
 		"code":     0,

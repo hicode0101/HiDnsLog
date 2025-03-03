@@ -106,13 +106,17 @@ func (_self *DbServices) DelDomainDns(subDomainName string) bool {
 	return true
 }
 
-func (_self *DbServices) ListDomainDnsByPage(pageParam models.PageParam, subDomainName string) *models.PageData {
+func (_self *DbServices) ListDomainDnsByPage(pageParam models.PageParam, subDomainName string, dnsType int) *models.PageData {
 	var entities []*models.DomainDns
 
 	db := AppOrm.Model(&models.DomainDns{})
 
 	if len(subDomainName) > 0 {
 		db = db.Where("SubDomainName like ?", fmt.Sprint("%", subDomainName, "%"))
+	}
+
+	if dnsType > 0 {
+		db = db.Where("dnsType = ?", dnsType)
 	}
 
 	var totalRows int64

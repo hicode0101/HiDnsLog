@@ -15,7 +15,7 @@
               <n-input v-model:value="formData.domain" placeholder="请输入域名" />
             </n-form-item>
             <n-form-item label="类型">
-              <n-select v-model:value="formData.type" placeholder="请选择类型" :options="dnsTypeOptions" :style="{ width: '100px',margin: '0 5px' }" >
+              <n-select v-model:value="formData.dnsType" placeholder="请选择类型" :options="dnsTypeOptionsQuery" :style="{ width: '100px',margin: '0 5px' }" >
               </n-select>
             </n-form-item>
             <n-form-item>
@@ -149,12 +149,27 @@ let detailItem = ref({});
 let isEdit = ref(false);
 
 
-let dnsTypeOptions2 = ['-ALL-','A', 'AAAA', 'CNAME', 'MX'].map(
-    v => ({
-      label: v.toUpperCase(),
-      value: v
-    })
-);
+let dnsTypeOptionsQuery = [
+  {
+    label: "ALL",
+    value: 0
+  },{
+    label: "A",
+    value: 1
+  },{
+    label: "AAAA",
+    value: 28
+  },{
+    label: "CNAME",
+    value: 5
+  },{
+    label: "MX",
+    value: 15
+  },{
+    label: "TXT",
+    value: 16
+  }
+];
 
 let dnsTypeOptions = [
     {
@@ -246,9 +261,9 @@ const handlePageChange = (newPage: number) => {
 };
 
 // 表单数据
-const formData = ref<{ domain: string; type: string }>({
+const formData = ref<{ domain: string; dnsType: string }>({
   domain: '',
-  type: 'A'
+  dnsType: 0
 });
 
 
@@ -259,7 +274,7 @@ const handleSearch = () => {
 };
 
 const query = async () => {
-  fetchDomainList(pagination.value.page,pagination.value.pageSize, formData.value.domain).then((fetchResp) => {
+  fetchDomainList(pagination.value.page,pagination.value.pageSize, formData.value.domain, formData.value.dnsType).then((fetchResp) => {
     console.log(fetchResp);
     //
     //page.value = fetchResp.pageData.PIndex;
