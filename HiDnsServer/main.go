@@ -13,7 +13,7 @@ import (
 var (
 	appName     = ""
 	serviceName = ""
-	////go:embed dist/*
+	////go:embed dist
 	//distFiles embed.FS
 	AppCmdS = new(AppCmd)
 )

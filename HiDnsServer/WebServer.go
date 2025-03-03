@@ -43,14 +43,13 @@ func (_self *WebServer) StartWebServer() {
 		"GetMapVal":    _self.GetMapVal,
 	})
 	router.LoadHTMLGlob("./templates/**/*")
-	router.Static("/static", "./static")
+	//router.Static("/static", "./static")
+	//router.StaticFS("/web", http.FS(distFiles))
 
 	//fileServer := http.FileServer(http.FS(distFiles))
+	
 	//router.NoRoute(func(c *gin.Context) {
-	//	fileServer.ServeHTTP(c.Writer, c.Request)
-	//})
-
-	//router.GET("/", func(c *gin.Context) {
+	//	c.Request.URL.Path = "/dist" + c.Request.URL.Path
 	//	fileServer.ServeHTTP(c.Writer, c.Request)
 	//})
 

@@ -214,7 +214,7 @@ const columns = [
       interface TypeMap {
         [key: number]: number | string;
       }
-      //_key = row.QType;
+
       const qTypeMap :TypeMap = {
         1: 'A',
         2: 'NS',
@@ -223,7 +223,7 @@ const columns = [
         16: 'TXT',
         28: 'AAAA'
       }
-      return qTypeMap[row.QType] || '未知'
+      return qTypeMap[row.DnsType] || '未知'
     }
   },
   {
