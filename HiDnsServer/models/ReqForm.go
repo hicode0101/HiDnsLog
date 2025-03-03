@@ -19,3 +19,7 @@ type FindDomainForm struct {
 type DelDomainDnsForm struct {
 	SubDomainName string `json:"SubDomainName"`
 }
+
+type DelDnsLogForm struct {
+	DomainNameKeyWord string `json:"DomainNameKeyWord"`
+}

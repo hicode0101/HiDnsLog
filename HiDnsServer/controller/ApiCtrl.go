@@ -17,6 +17,7 @@ func (_self *ApiCtrl) RegisteRouter(router *gin.Engine) {
 
 	apiGroup := router.Group("/api")
 
+	//JWT统一验证和拦截
 	apiGroup.Use(_self.AuthIntercepter())
 
 	apiGroup.POST("/Logout", _self.Logout)
@@ -24,6 +25,10 @@ func (_self *ApiCtrl) RegisteRouter(router *gin.Engine) {
 	apiGroup.POST("/FindDomainList", _self.FindDomainList)
 	apiGroup.POST("/UpdateDomain", _self.UpdateDomain)
 	apiGroup.POST("/DeleteDomain", _self.DeleteDomain)
+
+	apiGroup.POST("/DelDnsLog", _self.DelDnsLog)
+	apiGroup.POST("/ClearAllDnsLog", _self.ClearAllDnsLog)
+	apiGroup.POST("/CountDnsLog", _self.CountDnsLog)
 
 }
 
@@ -203,4 +208,55 @@ func (_self *ApiCtrl) UpdateDomain(c *gin.Context) {
 		"entity": entity,
 	})
 
+}
+
+func (_self *ApiCtrl) DelDnsLog(c *gin.Context) {
+	var reqForm models.DelDnsLogForm
+	err := _self.BindReqParam(c, &reqForm)
+	if err != nil {
+		logger.Error("请求参数非法：", err)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "请求参数非法",
+		})
+		return
+	}
+
+	if utils.String.IsEmpty(reqForm.DomainNameKeyWord) {
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "请输入删除数据的过滤条件",
+		})
+		return
+	}
+
+	result := services.DbServicesS.DelDnsLog(reqForm.DomainNameKeyWord)
+
+	c.IndentedJSON(200, gin.H{
+		"code":   0,
+		"msg":    "success",
+		"result": result,
+	})
+}
+
+func (_self *ApiCtrl) ClearAllDnsLog(c *gin.Context) {
+
+	result := services.DbServicesS.ClearAllDnsLog()
+
+	c.IndentedJSON(200, gin.H{
+		"code":   0,
+		"msg":    "success",
+		"result": result,
+	})
+}
+
+func (_self *ApiCtrl) CountDnsLog(c *gin.Context) {
+
+	result := services.DbServicesS.CountDnsLog()
+
+	c.IndentedJSON(200, gin.H{
+		"code":   0,
+		"msg":    "success",
+		"result": result,
+	})
 }

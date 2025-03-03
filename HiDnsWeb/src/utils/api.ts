@@ -20,16 +20,20 @@ export function getMenus(): MenuItem[] {
             key: 'domain-list'
         },
         {
-            label: '系统配置',
-            key: 'configs',
+            label: '其它功能',
+            key: 'others'
+        },
+        {
+            label: '心灵鸡汤',
+            key: 'jitang',
             children: [
                 {
-                    label: '核心配置',
-                    key: 'sys-config'
+                    label: '鸡汤1',
+                    key: 'jitang-1'
                 },
                 {
-                    label: '用户配置',
-                    key: 'user-config'
+                    label: '鸡汤2',
+                    key: 'jitang-2'
                 }
             ]
         },
@@ -179,6 +183,45 @@ export async function updateDomain(
     try {
 
         const response: AxiosResponse = await axiosInstance.post('/api/UpdateDomain', domainData);
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
+
+export async function doClearDnsLogs(
+    DomainNameKeyWord: string
+): Promise<any> {
+    try {
+
+        const response: AxiosResponse = await axiosInstance.post('/api/DeleteDomain', {DomainNameKeyWord:DomainNameKeyWord});
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
+export async function doClearAllDnsLog(): Promise<any> {
+    try {
+
+        const response: AxiosResponse = await axiosInstance.post('/api/ClearAllDnsLog', {Rnd: Math.random()});
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
+export async function doCountDnsLog(): Promise<any> {
+    try {
+
+        const response: AxiosResponse = await axiosInstance.post('/api/CountDnsLog', {Rnd: Math.random()});
         //console.log(response);
         return response.data;
     } catch (error) {

@@ -4,6 +4,7 @@ import Main from '../components/Main.vue';
 import DnsLogs from '../components/DnsLogs.vue';
 import DomainList from '../components/DomainList.vue';
 import Configs from '../components/Configs.vue';
+import Others from '../components/Others.vue';
 import About from '../components/About.vue';
 
 const routes = [
@@ -26,6 +27,10 @@ const routes = [
     {
         path: '/Configs',
         component: Configs
+    },
+    {
+        path: '/Others',
+        component: Others
     },
     {
         path: '/About',

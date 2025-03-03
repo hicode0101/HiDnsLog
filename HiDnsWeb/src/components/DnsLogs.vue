@@ -17,11 +17,7 @@
           <!-- 表单区域 -->
           <n-form inline :model="formData">
             <n-form-item label="域名">
-              <n-input v-model:value="formData.domain" placeholder="请输入域名" />
-            </n-form-item>
-            <n-form-item label="类型">
-              <n-select v-model:value="formData.type" placeholder="请选择类型" :options="dnsTypeOptions" :style="{ width: '100px',margin: '0 5px' }" >
-              </n-select>
+              <n-input v-model:value="formData.domain" placeholder="请输入域名关键字" />
             </n-form-item>
             <n-form-item>
               <n-button type="success" @click="handleSearch">搜索</n-button>
@@ -68,7 +64,7 @@ import {
 import Menus from './Menus.vue';
 import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
 
-import {fetchDnsLogs} from '../utils/api.ts';
+import {doClearDnsLogs, fetchDnsLogs} from '../utils/api.ts';
 import dayjs from "dayjs";
 
 let dnsTypeOptions = ['A', 'AAAA', 'CNAME', 'MX'].map(
@@ -150,15 +146,16 @@ const handlePageChange = (newPage: number) => {
 };
 
 // 表单数据
-const formData = ref<{ domain: string; type: string }>({
+const formData = ref<{ domain: string; dnsType: number }>({
   domain: '',
-  type: 'A'
+  dnsType: 0
 });
 
 
 //
 const clearDnsLogs = () => {
   console.log('清空现有日志');
+  doClearDnsLogs(formData.value.domain);
   query();
 };
 
@@ -199,7 +196,7 @@ onMounted(() => {
 .container {
   max-width: 1900px;
   margin: 0 auto;
-  width: 1000px;
+  width: 1200px;
   min-height: 100vh;
 }
 

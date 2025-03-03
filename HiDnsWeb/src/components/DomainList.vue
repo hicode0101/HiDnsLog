@@ -103,6 +103,12 @@
             <n-input-number :show-button="false" v-model:value="detailItem.TTL" placeholder="请输入TTL值，范围为：0~N" />
           </td>
         </tr>
+        <tr>
+          <td style="text-align: right;">记录请求日志：</td>
+          <td>
+            <n-switch v-model:value="detailItem.NeedLog" />
+          </td>
+        </tr>
         </tbody>
       </n-table>
 
@@ -135,7 +141,7 @@ import {
   NLayoutContent,
   NCard,
   NDataTable,
-  NButton
+  NButton,NTag
 } from 'naive-ui'
 import { CheckmarkCircle } from '@vicons/ionicons5'
 import Menus from './Menus.vue';
@@ -225,6 +231,18 @@ const columns = [
     width: 100
   },
   {
+    title: '记录日志',
+    key: 'NeedLog',
+    width: 100,
+    render: (row) => {
+      if(row.NeedLog === true){
+        return h(NTag, { size: 'tiny', type: 'success', round: true}, '是');
+      }else{
+        return h(NTag, { size: 'tiny', type: 'default', round: true}, '否');
+      }
+    }
+  },
+  {
     title: '配置时间',
     key: 'LastUpdate',
     render: (row :any) => {
@@ -261,7 +279,7 @@ const handlePageChange = (newPage: number) => {
 };
 
 // 表单数据
-const formData = ref<{ domain: string; dnsType: string }>({
+const formData = ref<{ domain: string; dnsType: number }>({
   domain: '',
   dnsType: 0
 });
@@ -298,6 +316,7 @@ const addData = () => {
   detailItem.value = {};
   //detailItem.value.TargetAddr = "";
   detailItem.value.DnsType = 1;
+  detailItem.value.NeedLog = false;
   //detailItem.value.TTL = 0;
 
 }
@@ -342,7 +361,7 @@ onMounted(() => {
 .container {
   max-width: 1900px;
   margin: 0 auto;
-  width: 1000px;
+  width: 1200px;
   min-height: 100vh;
 }
 

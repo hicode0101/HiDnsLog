@@ -234,7 +234,10 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 				logger.Error("GetIPAndPort error", errAddr)
 				ipAddr = rAddr.String()
 			}
-			DbServicesS.SaveDnsLog(subDomainName, q.Qtype, ipAddr, "")
+			if domainDns.NeedLog {
+				DbServicesS.SaveDnsLog(subDomainName, q.Qtype, ipAddr, "")
+			}
+			
 			//
 			aMsg := new(dns.Msg)
 			//执行 SetRcode，会在 SetReply 中会自动复制 Question，

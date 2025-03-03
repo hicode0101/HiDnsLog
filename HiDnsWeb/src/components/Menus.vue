@@ -58,25 +58,28 @@ const handleMenuSelect = (key: string) => {
   }else if (key === 'domain-list'){
     router.push('/DomainList');
     //
-  }else if (key === 'sys-config'){
+  }else if (key === 'others'){
+    router.push('/Others');
+    //
+  }else if (key === 'jitang-1'){
     //router.push('/Configs');
     //
     dialog.success({
       title: '提示',
-      content: '功能在完善中...',
-      positiveText: '确定',
+      content: '坚信有输入的地方就有漏洞！',
+      positiveText: '我知道了',
       onPositiveClick: () => {
         //message.success('Got it！')
       }
     });
 
-  }else if (key === 'user-config'){
+  }else if (key === 'jitang-2'){
     //router.push('/Configs');
     //
-    dialog.info({
+    dialog.success({
       title: '提示',
-      content: '功能在完善中...',
-      positiveText: '确定',
+      content: '当你做白帽子时，请切换到“坏”人模式',
+      positiveText: '我知道了',
       onPositiveClick: () => {
         //message.success('Got it！')
       }

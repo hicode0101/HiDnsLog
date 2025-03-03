@@ -26,7 +26,7 @@ import Menus from './Menus.vue';
 .container {
   max-width: 1900px;
   margin: 0 auto;
-  width: 1000px;
+  width: 1200px;
   min-height: 100vh;
 }
 

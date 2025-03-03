@@ -68,6 +68,7 @@ func (_self *DbServices) AutoUpdateByDomainDns(domainDns *models.DomainDns) *mod
 		entity.DnsType = domainDns.DnsType
 		entity.TTL = domainDns.TTL
 		entity.TargetAddr = domainDns.TargetAddr
+		entity.NeedLog = domainDns.NeedLog
 		entity.LastUpdate = time.Now()
 
 		AppOrm.Save(entity)
@@ -168,6 +169,36 @@ func (_self *DbServices) SaveDnsLog(domainName string, qType uint16, remoteAddr 
 	log.LogTime = time.Now()
 
 	AppOrm.Create(log)
+}
+
+func (_self *DbServices) DelDnsLog(domainName string) bool {
+	entity := new(models.DnsLog)
+	result := AppOrm.Delete(entity, "DomainName like ?", fmt.Sprint("%", domainName, "%"))
+
+	if result.Error != nil {
+		logger.Error("AppOrm Error", result.Error)
+		return false
+	}
+	return true
+}
+
+func (_self *DbServices) ClearAllDnsLog() bool {
+	//
+	result := AppOrm.Exec("DELETE FROM t_dns_log")
+	if result.Error != nil {
+		logger.Error("AppOrm Error", result.Error)
+		return false
+	}
+	return true
+}
+
+func (_self *DbServices) CountDnsLog() int64 {
+	//
+	db := AppOrm.Model(&models.DnsLog{})
+	var totalRows int64
+	db.Count(&totalRows)
+
+	return totalRows
 }
 
 func (_self *DbServices) ListDnsLogByTop(domainName string, topN int) []*models.DnsLog {
