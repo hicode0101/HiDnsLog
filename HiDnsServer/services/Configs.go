@@ -11,16 +11,21 @@ import (
 func loadConfig() {
 	//加载配置文件
 	workPath, _ := os.Getwd()
-
+	logger.Debug("Config Path：", workPath)
 	configData, configErr := os.ReadFile(fmt.Sprint(workPath, "/config.json"))
 	if configErr != nil {
 		logger.Error("Read config File err:", configErr)
 		return
 	}
 
+	//logger.Debug("Json content：", string(configData))
+
 	ConfigS = new(models.Config)
-	utils.Json.FromJson(configData, ConfigS)
-	//fmt.Println(AppConfigS.AppName)
+	utils.Json.FromJson(configData, &ConfigS)
+
+	//logger.Debug("ConfigS.AppName：", ConfigS.AppName)
+	//logger.Debug("ConfigS.DnsServerAddr：", ConfigS.DnsServerAddr)
+	//logger.Debug("ConfigS.WebServerAddr：", ConfigS.WebServerAddr)
 }
 
 func storesConfig() {

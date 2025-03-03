@@ -54,7 +54,10 @@ func (_self *AppCmd) run() {
 	wg := sync.WaitGroup{}
 	wg.Add(1)
 
-	//dnsServer := &services.DnsServer{BindAddr: services.ConfigS.DnsServerAddr}
+	//logger.Debug("Config DnsServerAddr：", services.ConfigS.DnsServerAddr)
+	//logger.Debug("Config WebServerAddr：", services.ConfigS.WebServerAddr)
+
+	services.DnsServerS.BindAddr = services.ConfigS.DnsServerAddr
 	services.DnsServerS.StartServer()
 
 	logger.Info("HiDnsLog		" + constants.Version)

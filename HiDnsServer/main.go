@@ -13,7 +13,9 @@ import (
 var (
 	appName     = ""
 	serviceName = ""
-	AppCmdS     = new(AppCmd)
+	////go:embed dist/*
+	//distFiles embed.FS
+	AppCmdS = new(AppCmd)
 )
 
 func init() {

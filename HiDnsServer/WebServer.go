@@ -45,6 +45,15 @@ func (_self *WebServer) StartWebServer() {
 	router.LoadHTMLGlob("./templates/**/*")
 	router.Static("/static", "./static")
 
+	//fileServer := http.FileServer(http.FS(distFiles))
+	//router.NoRoute(func(c *gin.Context) {
+	//	fileServer.ServeHTTP(c.Writer, c.Request)
+	//})
+
+	//router.GET("/", func(c *gin.Context) {
+	//	fileServer.ServeHTTP(c.Writer, c.Request)
+	//})
+
 	// 配置 CORS 中间件
 	config := cors.DefaultConfig()
 	config.AllowAllOrigins = true // 允许所有来源，与 AllowOrigins 二选一

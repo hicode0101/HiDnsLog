@@ -141,17 +141,19 @@ import {
   NLayoutContent,
   NCard,
   NDataTable,
-  NButton,NTag
+  NButton, NTag, useDialog
 } from 'naive-ui'
 import { CheckmarkCircle } from '@vicons/ionicons5'
 import Menus from './Menus.vue';
 import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
 
-import {deleteDomain, fetchDomainList, updateDomain} from '../utils/api.ts';
+import {deleteDomain, doClearAllDnsLog, fetchDomainList, updateDomain} from '../utils/api.ts';
 import dayjs from 'dayjs';
+const dialog = useDialog()
 
 let showModal = ref(false);
-let detailItem = ref({});
+let detailItem = ref<{ DnsType: number; NeedLog: boolean, SubDomainName: string, TTL: number, TargetAddr: string }>({DnsType: 1, NeedLog: false, SubDomainName: "", TTL: 0, TargetAddr: ""});
+
 let isEdit = ref(false);
 
 
@@ -208,8 +210,12 @@ const columns = [
     title: '类型',
     key: 'DnsType',
     width: 100,
-    render: (row) => {
-      const qTypeMap = {
+    render: (row :any) => {
+      interface TypeMap {
+        [key: number]: number | string;
+      }
+      //_key = row.QType;
+      const qTypeMap :TypeMap = {
         1: 'A',
         2: 'NS',
         5: 'CNAME',
@@ -217,7 +223,7 @@ const columns = [
         16: 'TXT',
         28: 'AAAA'
       }
-      return qTypeMap[row.DnsType] || '未知'
+      return qTypeMap[row.QType] || '未知'
     }
   },
   {
@@ -234,7 +240,7 @@ const columns = [
     title: '记录日志',
     key: 'NeedLog',
     width: 100,
-    render: (row) => {
+    render: (row :any) => {
       if(row.NeedLog === true){
         return h(NTag, { size: 'tiny', type: 'success', round: true}, '是');
       }else{
@@ -252,9 +258,9 @@ const columns = [
   {
     title: '操作',
     key: 'oprations',
-    render: (record :any) => [
-      h(NButton, { size: 'tiny', type: 'default', onClick: () => editData(record) }, '编辑'),
-      h(NButton, { size: 'tiny', type: 'default',onClick: () => delData(record) }, '删除')
+    render: (row :any) => [
+      h(NButton, { size: 'tiny', type: 'default', onClick: () => editData(row) }, '编辑'),
+      h(NButton, { size: 'tiny', type: 'default',onClick: () => delData(row) }, '删除')
     ]
   }
 ]
@@ -313,11 +319,8 @@ const addData = () => {
   showModal.value = true;
   isEdit.value = false;
 
-  detailItem.value = {};
-  //detailItem.value.TargetAddr = "";
-  detailItem.value.DnsType = 1;
-  detailItem.value.NeedLog = false;
-  //detailItem.value.TTL = 0;
+  detailItem.value = {SubDomainName: "", DnsType: 1, NeedLog: false, TargetAddr: "", TTL: 0};
+
 
 }
 
@@ -331,21 +334,34 @@ const editData = (row : any) => {
 
 const delData = (row:any) => {
   console.log(row);
-  deleteDomain(row.SubDomainName);
-  query();
+
+  dialog.warning({
+    title: '提示',
+    content: '您确定要删除 '+row.SubDomainName+' 吗？',
+    positiveText: '确定',
+    onPositiveClick: () => {
+      deleteDomain(row.SubDomainName).then((resp) => {
+        query();
+      });
+    }
+  });
+
+
 }
 
 const saveData = () => {
   console.log(detailItem);
 
-  updateDomain(detailItem.value);
+  updateDomain(detailItem.value).then((resp) => {
+    //重置各种数据状态
+    showModal.value = false;
+    isEdit.value = false;
+    detailItem.value = {SubDomainName: "", DnsType: 1, NeedLog: false, TargetAddr: "", TTL: 0};
 
-  //重置各种数据状态
-  showModal.value = false;
-  isEdit.value = false;
-  detailItem.value = {};
+    query();
+  });
 
-  query();
+
 }
 
 // 组件挂载时获取数据

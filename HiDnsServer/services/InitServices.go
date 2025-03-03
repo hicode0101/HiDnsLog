@@ -34,7 +34,8 @@ func init() {
 
 	loadJwt()
 
-	DnsServerS = &DnsServer{BindAddr: ConfigS.DnsServerAddr}
+	DnsServerS = new(DnsServer)
+
 }
 
 func loadOrm() {

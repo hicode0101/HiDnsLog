@@ -24,7 +24,7 @@
             </n-form-item>
             <n-form-item>
               <n-button type="error" @click="clearDnsLogs">
-                清空日志
+                删除日志
               </n-button>
             </n-form-item>
 
@@ -58,14 +58,17 @@ import {
   NLayoutContent,
   NCard,
   NDataTable,
-  NH1
+  NH1, useDialog,useMessage
 } from 'naive-ui'
 
 import Menus from './Menus.vue';
 import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
 
-import {doClearDnsLogs, fetchDnsLogs} from '../utils/api.ts';
+import {deleteDomain, doClearDnsLogs, fetchDnsLogs} from '../utils/api.ts';
 import dayjs from "dayjs";
+
+const message = useMessage()
+const dialog = useDialog()
 
 let dnsTypeOptions = ['A', 'AAAA', 'CNAME', 'MX'].map(
     v => ({
@@ -86,8 +89,12 @@ const columns = [
     title: '类型',
     key: 'QType',
     width: 180,
-    render: (row) => {
-      const qTypeMap = {
+    render: (row :any) => {
+      interface TypeMap {
+        [key: number]: number | string;
+      }
+      //_key = row.QType;
+      const qTypeMap :TypeMap = {
         1: 'A',
         2: 'NS',
         5: 'CNAME',
@@ -106,7 +113,7 @@ const columns = [
   {
     title: '记录时间',
     key: 'LogTime',
-    render: (row) => {
+    render: (row :any) => {
       return dayjs(row.LogTime).format('YYYY-MM-DD HH:mm:ss');
     }
   }
@@ -155,8 +162,27 @@ const formData = ref<{ domain: string; dnsType: number }>({
 //
 const clearDnsLogs = () => {
   console.log('清空现有日志');
-  doClearDnsLogs(formData.value.domain);
-  query();
+
+  if(formData.value.domain.length == 0){
+    message.error("请输入过滤的条件进行删除");
+    return;
+  }
+
+  dialog.warning({
+    title: '提示',
+    content: '您确定要删除含 '+ formData.value.domain +' 的日志吗？',
+    positiveText: '确定',
+    onPositiveClick: () => {
+      doClearDnsLogs(formData.value.domain).then((resp) => {
+        if(resp.code == 0){
+          query();
+        }else{
+          message.error(resp.msg);
+        }
+
+      });
+    }
+  });
 };
 
 const handleSearch = () => {

@@ -2,13 +2,14 @@
 import axiosInstance from './axiosInstance.ts';
 import type {AxiosResponse} from "axios";
 import {ref} from "vue";
+import type {MenuMixedOption} from "naive-ui/es/menu/src/interface";
 
 export interface MenuItem {
     label: string;
     key: string;
     children?: MenuItem[];
 }
-export function getMenus(): MenuItem[] {
+export function getMenus(): MenuMixedOption[] {
     // 菜单配置
     const menuItems = [
         {
@@ -143,7 +144,7 @@ export async function fetchDomainList(
     page: number,
     pageSize: number,
     domain?: string,
-    DnsType?: string
+    DnsType?: number
 ): Promise<any> {
     try {
         //const params = {page:page, pageSize:pageSize, domain:domain };
@@ -197,7 +198,7 @@ export async function doClearDnsLogs(
 ): Promise<any> {
     try {
 
-        const response: AxiosResponse = await axiosInstance.post('/api/DeleteDomain', {DomainNameKeyWord:DomainNameKeyWord});
+        const response: AxiosResponse = await axiosInstance.post('/api/DelDnsLog', {DomainNameKeyWord:DomainNameKeyWord});
         //console.log(response);
         return response.data;
     } catch (error) {
