@@ -16,6 +16,8 @@ var (
 
 	DbServicesS *DbServices
 	JwtAuthS    *JwtAuthServices
+
+	DnsServerS *DnsServer
 )
 
 func init() {
@@ -31,6 +33,8 @@ func init() {
 	JwtAuthS = new(JwtAuthServices)
 
 	loadJwt()
+
+	DnsServerS = &DnsServer{BindAddr: ConfigS.DnsServerAddr}
 }
 
 func loadOrm() {

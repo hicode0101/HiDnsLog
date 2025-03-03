@@ -129,7 +129,7 @@ export async function fetchDnsLogs(
         //console.log(response);
         return response.data;
     } catch (error) {
-        console.error('Error fetching DNS logs:', error);
+        console.error('Error fetching data:', error);
         return {code:-1, msg:"error"};
     }
 }
@@ -138,7 +138,8 @@ export async function fetchDnsLogs(
 export async function fetchDomainList(
     page: number,
     pageSize: number,
-    domain?: string
+    domain?: string,
+    DnsType?: string
 ): Promise<any> {
     try {
         //const params = {page:page, pageSize:pageSize, domain:domain };
@@ -146,11 +147,42 @@ export async function fetchDomainList(
         if (domain) {
             params.domain = domain;
         }
+        if (DnsType) {
+            params.DnsType = DnsType;
+        }
         const response: AxiosResponse = await axiosInstance.post('/api/FindDomainList', params);
         //console.log(response);
         return response.data;
     } catch (error) {
-        console.error('Error fetching DNS logs:', error);
+        console.error('Error fetching data:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
+export async function deleteDomain(
+    SubDomainName: string
+): Promise<any> {
+    try {
+
+        const response: AxiosResponse = await axiosInstance.post('/api/DeleteDomain', {SubDomainName:SubDomainName});
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
+export async function updateDomain(
+    domainData: any
+): Promise<any> {
+    try {
+
+        const response: AxiosResponse = await axiosInstance.post('/api/UpdateDomain', domainData);
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching data:', error);
         return {code:-1, msg:"error"};
     }
 }

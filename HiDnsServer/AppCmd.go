@@ -54,8 +54,8 @@ func (_self *AppCmd) run() {
 	wg := sync.WaitGroup{}
 	wg.Add(1)
 
-	dnsServer := &services.DnsServer{BindAddr: services.ConfigS.DnsServerAddr}
-	dnsServer.StartServer()
+	//dnsServer := &services.DnsServer{BindAddr: services.ConfigS.DnsServerAddr}
+	services.DnsServerS.StartServer()
 
 	logger.Info("HiDnsLog		" + constants.Version)
 	logger.Info("HiDnsLog started!")

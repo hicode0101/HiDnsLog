@@ -22,7 +22,7 @@
               <n-button type="success" @click="handleSearch">搜索</n-button>
             </n-form-item>
             <n-form-item>
-              <n-button type="warning" round @click="handleSearch">添加</n-button>
+              <n-button type="warning" round @click="addData">添加</n-button>
             </n-form-item>
           </n-form>
 
@@ -42,6 +42,88 @@
       </n-layout-content>
     </n-layout>
   </div>
+
+
+
+
+  <n-modal v-model:show="showModal" preset="card" style="width: 600px; height: 550px;">
+    <template #header>
+      <div>
+
+        <n-tag v-if="isEdit" round :bordered="false" type="info">
+          修改
+          <template #icon>
+            <n-icon :component="CheckmarkCircle" />
+          </template>
+        </n-tag>
+        <n-tag v-else round :bordered="false" type="success">
+          新增
+          <template #icon>
+            <n-icon :component="CheckmarkCircle" />
+          </template>
+        </n-tag>
+
+      </div>
+    </template>
+    <div>
+
+      <n-table>
+        <tbody>
+        <tr>
+          <td colspan="2">
+            <n-alert type="info">
+              提示信息
+            </n-alert>
+          </td>
+
+        </tr>
+
+        <tr>
+          <td style="text-align: right;">域名：</td>
+          <td>
+            <n-input v-model:value="detailItem.SubDomainName" placeholder="请输入完整的域名，例如：nice.qq.com" />
+          </td>
+        </tr>
+        <tr>
+          <td style="text-align: right;">DnsType：</td>
+          <td>
+
+            <n-select v-model:value="detailItem.DnsType" :style="{ width: '120px',margin: '0 5px' }" :options="dnsTypeOptions" />
+          </td>
+        </tr>
+        <tr>
+          <td style="text-align: right;">TargetAddr：</td>
+          <td>
+            <n-input v-model:value="detailItem.TargetAddr" placeholder="请输入要解析到目标的地址信息" />
+          </td>
+        </tr>
+        <tr>
+          <td style="text-align: right;">TTL：</td>
+          <td>
+            <n-input-number :show-button="false" v-model:value="detailItem.TTL" placeholder="请输入TTL值，范围为：0~N" />
+          </td>
+        </tr>
+        </tbody>
+      </n-table>
+
+    </div>
+    <template #action>
+      <div>
+
+        <n-popover trigger="hover">
+          <template #trigger>
+            <n-button strong round type="success" @click="saveData">
+              保存
+            </n-button>
+          </template>
+          <span>点击可保存DNS的解析配置</span>
+        </n-popover>
+      </div>
+    </template>
+  </n-modal>
+
+
+
 </template>
 
 <script setup lang="ts">
@@ -55,20 +137,43 @@ import {
   NDataTable,
   NButton
 } from 'naive-ui'
-
+import { CheckmarkCircle } from '@vicons/ionicons5'
 import Menus from './Menus.vue';
 import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
 
-import {fetchDomainList} from '../utils/api.ts';
+import {deleteDomain, fetchDomainList, updateDomain} from '../utils/api.ts';
 import dayjs from 'dayjs';
 
+let showModal = ref(false);
+let detailItem = ref({});
+let isEdit = ref(false);
 
-let dnsTypeOptions = ['-ALL-','A', 'AAAA', 'CNAME', 'MX'].map(
+
+let dnsTypeOptions2 = ['-ALL-','A', 'AAAA', 'CNAME', 'MX'].map(
     v => ({
       label: v.toUpperCase(),
       value: v
     })
 );
+
+let dnsTypeOptions = [
+    {
+      label: "A",
+      value: 1
+    },{
+      label: "AAAA",
+      value: 28
+    },{
+    label: "CNAME",
+    value: 5
+  },{
+    label: "MX",
+    value: 15
+  },{
+    label: "TXT",
+    value: 16
+  }
+];
 
 
 // 表格列配置
@@ -115,8 +220,8 @@ const columns = [
     title: '操作',
     key: 'oprations',
     render: (record :any) => [
-      h(NButton, { size: 'small',onClick: () => editData(record) }, '编辑'),
-      h(NButton, { size: 'small',onClick: () => delData(record) }, '删除')
+      h(NButton, { size: 'tiny', type: 'default', onClick: () => editData(record) }, '编辑'),
+      h(NButton, { size: 'tiny', type: 'default',onClick: () => delData(record) }, '删除')
     ]
   }
 ]
@@ -170,12 +275,43 @@ const query = async () => {
 }
 
 
-const editData = (row:any) => {
+const addData = () => {
+  console.log(detailItem);
+  showModal.value = true;
+  isEdit.value = false;
+
+  detailItem.value = {};
+  //detailItem.value.TargetAddr = "";
+  detailItem.value.DnsType = 1;
+  //detailItem.value.TTL = 0;
+
+}
+
+const editData = (row : any) => {
   console.log(row);
+  isEdit.value = true;
+  showModal.value = true;
+
+  detailItem.value = row;
 }
 
 const delData = (row:any) => {
   console.log(row);
+  deleteDomain(row.SubDomainName);
+  query();
+}
+
+const saveData = () => {
+  console.log(detailItem);
+
+  updateDomain(detailItem.value);
+
+  //重置各种数据状态
+  showModal.value = false;
+  isEdit.value = false;
+  detailItem.value = {};
+
+  query();
 }
 
 // 组件挂载时获取数据

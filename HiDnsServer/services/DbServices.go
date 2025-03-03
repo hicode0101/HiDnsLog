@@ -57,7 +57,7 @@ func (_self *DbServices) SaveDomainDns(domainDns *models.DomainDns) {
 	AppOrm.Create(domainDns)
 }
 
-func (_self *DbServices) AutoUpdateByDomainDns(domainDns *models.DomainDns) {
+func (_self *DbServices) AutoUpdateByDomainDns(domainDns *models.DomainDns) *models.DomainDns {
 
 	entity := _self.GetDomainDnsByName(domainDns.SubDomainName)
 	if entity == nil {
@@ -72,6 +72,8 @@ func (_self *DbServices) AutoUpdateByDomainDns(domainDns *models.DomainDns) {
 
 		AppOrm.Save(entity)
 	}
+
+	return entity
 }
 
 func (_self *DbServices) GetDomainDnsByName(subDomainName string) *models.DomainDns {
@@ -92,6 +94,16 @@ func (_self *DbServices) GetDomainDns(subDomainName string, dnsType uint16) *mod
 		return nil
 	}
 	return entity
+}
+
+func (_self *DbServices) DelDomainDns(subDomainName string) bool {
+	entity := new(models.DomainDns)
+	result := AppOrm.Delete(entity, "SubDomainName = ?", subDomainName)
+	if result.Error != nil {
+		logger.Error("AppOrm Error", result.Error)
+		return false
+	}
+	return true
 }
 
 func (_self *DbServices) ListDomainDnsByPage(pageParam models.PageParam, subDomainName string) *models.PageData {
