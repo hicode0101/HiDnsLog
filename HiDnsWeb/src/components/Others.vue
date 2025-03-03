@@ -41,9 +41,10 @@
 import Menus from './Menus.vue';
 
 import {doClearAllDnsLog, doCountDnsLog, fetchDnsLogs} from '../utils/api.ts';
-import {useDialog} from "naive-ui";
+import {useDialog, useMessage} from "naive-ui";
 import {ref} from "vue";
 
+const message = useMessage()
 const dialog = useDialog()
 
 const totalDnsLogs = ref<number>(0);
@@ -56,9 +57,15 @@ const clearDnsLogs = () => {
     content: '您确定要清空所有DNS的请求日志吗？',
     positiveText: '确定',
     onPositiveClick: () => {
-      doClearAllDnsLog();
-      //message.success('Got it！')
-      queryCount();
+      doClearAllDnsLog().then((resp) => {
+        if(resp.result){
+          queryCount();
+          message.info("清除成功！");
+        }else{
+          message.error("清除失败！");
+        }
+      });
+
     }
   });
 

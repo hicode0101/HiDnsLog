@@ -123,8 +123,10 @@ func (_self *ApiCtrl) FindDnsLogs(c *gin.Context) {
 
 	domain := reqForm.Domain
 	pageData := services.DbServicesS.ListDnsLogByPage(models.PageParam{
-		PIndex: reqForm.Page,
-		PSize:  reqForm.PageSize,
+		PIndex:    reqForm.Page,
+		PSize:     reqForm.PageSize,
+		Sort:      "LogTime",
+		Direction: "DESC",
 	}, domain)
 
 	c.IndentedJSON(200, gin.H{
@@ -151,8 +153,10 @@ func (_self *ApiCtrl) FindDomainList(c *gin.Context) {
 	domain := reqForm.Domain
 	dnsType := reqForm.DnsType
 	pageData := services.DbServicesS.ListDomainDnsByPage(models.PageParam{
-		PIndex: reqForm.Page,
-		PSize:  reqForm.PageSize,
+		PIndex:    reqForm.Page,
+		PSize:     reqForm.PageSize,
+		Sort:      "LastUpdate",
+		Direction: "DESC",
 	}, domain, dnsType)
 
 	c.IndentedJSON(200, gin.H{

@@ -187,7 +187,7 @@ const clearDnsLogs = () => {
 
 const handleSearch = () => {
   console.log('搜索条件：', formData.value);
-
+  query();
 };
 
 const query = async () => {
@@ -212,6 +212,7 @@ const query = async () => {
 // 组件挂载时获取数据
 onMounted(() => {
   query();
+  const intervalId = setInterval(query, 2000);
 });
 
 
