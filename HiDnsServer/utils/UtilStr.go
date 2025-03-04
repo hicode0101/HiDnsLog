@@ -83,6 +83,18 @@ func (_self *UtilStr) IsNotEmpty(str string) bool {
 	return !_self.IsEmpty(str)
 }
 
+func (_self *UtilStr) IsEmptyStr(str string) bool {
+
+	trimmedStr := strings.TrimSpace(str)
+	// 检查去除空格后的字符串长度是否为 0
+	return len(trimmedStr) == 0
+}
+
+func (_self *UtilStr) TrimSpace(str string) string {
+	//去掉首尾的空格
+	return strings.TrimSpace(str)
+}
+
 func (_self *UtilStr) Replace(str string, find string, to string) string {
 
 	return strings.Replace(str, find, to, 1)

@@ -240,7 +240,22 @@ export async function doChangeDnsForward(
         //console.log(response);
         return response.data;
     } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error('Error:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
+export async function doChangePwd(
+    CurrPassword: string,
+    NewPassword: string
+): Promise<any> {
+    try {
+
+        const response: AxiosResponse = await axiosInstance.post('/api/ChangePwd', {CurrPassword:CurrPassword,NewPassword:NewPassword});
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error:', error);
         return {code:-1, msg:"error"};
     }
 }

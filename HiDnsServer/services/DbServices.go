@@ -45,6 +45,13 @@ func (_self *DbServices) CountSuperUser() int64 {
 	return count
 }
 
+func (_self *DbServices) ChangePwdByUserName(userName, newPassword string) error {
+
+	result := AppOrm.Model(&models.SysUser{}).Where("UserName = ?", userName).Update("PassWord", newPassword)
+	
+	return result.Error
+}
+
 func (_self *DbServices) SaveDomainDns(domainDns *models.DomainDns) {
 
 	if !utils.String.EndsWith(domainDns.SubDomainName, ".") {

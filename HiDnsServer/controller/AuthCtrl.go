@@ -48,7 +48,7 @@ func (_self *AuthCtrl) AuthLogin(c *gin.Context) {
 
 	logger.Debug("请求登录，userName：", userName, " ip：", c.ClientIP())
 
-	if utils.String.IsEmpty(userName) {
+	if utils.String.IsEmptyStr(userName) {
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "用户名不能为空",
@@ -56,7 +56,7 @@ func (_self *AuthCtrl) AuthLogin(c *gin.Context) {
 		return
 	}
 
-	if utils.String.IsEmpty(passWord) {
+	if utils.String.IsEmptyStr(passWord) {
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "密码不能为空",

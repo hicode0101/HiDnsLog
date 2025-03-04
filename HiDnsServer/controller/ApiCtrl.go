@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"HiDnsServer/constants"
 	"HiDnsServer/logger"
 	"HiDnsServer/models"
 	"HiDnsServer/services"
@@ -23,6 +24,7 @@ func (_self *ApiCtrl) RegisteRouter(router *gin.Engine) {
 	apiGroup.Use(_self.AuthIntercepter())
 
 	apiGroup.POST("/Logout", _self.Logout)
+	apiGroup.POST("/ChangePwd", _self.ChangePwd)
 	apiGroup.POST("/FindDnsLogs", _self.FindDnsLogs)
 	apiGroup.POST("/FindDomainList", _self.FindDomainList)
 	apiGroup.POST("/UpdateDomain", _self.UpdateDomain)
@@ -65,7 +67,7 @@ func (_self *ApiCtrl) AuthIntercepter() gin.HandlerFunc {
 		}
 
 		// 将用户名存储到上下文，方便后续处理使用
-		context.Set("username", claims["sub"])
+		context.Set("userName", claims["sub"])
 		context.Next()
 	}
 }
@@ -111,6 +113,84 @@ func (_self *ApiCtrl) BindReqParam(c *gin.Context, reqForm interface{}) error {
 
 	return err
 }
+
+func (_self *ApiCtrl) ChangePwd(c *gin.Context) {
+	var reqForm models.ChangePwdForm
+	err := _self.BindReqParam(c, &reqForm)
+	if err != nil {
+		logger.Error("请求参数非法：", err)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "请求参数非法",
+		})
+		return
+	}
+
+	//从当前上下文中取用户名
+	userName, exist := c.Get("userName")
+	if !exist {
+		logger.Error("获取用户名失败：", err)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "获取用户名失败",
+		})
+		return
+	}
+
+	if utils.String.IsEmptyStr(reqForm.CurrPassword) {
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "原密码不能为空",
+		})
+		return
+	}
+
+	if utils.String.IsEmptyStr(reqForm.NewPassword) {
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "新密码不能为空",
+		})
+		return
+	}
+
+	_CurrPasswordMd5 := utils.Crypto.GetMd5(reqForm.CurrPassword)
+	_NewPasswordMd5 := utils.Crypto.GetMd5(reqForm.NewPassword)
+
+	sysUser := services.DbServicesS.GetSysUserByUserName(userName.(string))
+	if sysUser == nil || sysUser.UserId == 0 {
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "当前用户数据异常",
+		})
+		return
+	}
+
+	if sysUser.PassWord != _CurrPasswordMd5 {
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "原密码错误",
+		})
+		return
+	}
+
+	err = services.DbServicesS.ChangePwdByUserName(sysUser.UserName, _NewPasswordMd5)
+	if err != nil {
+		logger.Error("修改密码失败：", err)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "修改密码失败",
+		})
+		return
+	}
+
+	services.DbServicesS.SysLog(sysUser.UserId, sysUser.UserName, constants.UserOperation, c.ClientIP(), "修改密码")
+
+	c.IndentedJSON(200, gin.H{
+		"code": 0,
+		"msg":  "success",
+	})
+}
+
 func (_self *ApiCtrl) FindDnsLogs(c *gin.Context) {
 
 	var reqForm models.FindDnsLogsForm
@@ -278,7 +358,7 @@ func (_self *ApiCtrl) DelDnsLog(c *gin.Context) {
 		return
 	}
 
-	if utils.String.IsEmpty(reqForm.DomainNameKeyWord) {
+	if utils.String.IsEmptyStr(reqForm.DomainNameKeyWord) {
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "请输入删除数据的过滤条件",

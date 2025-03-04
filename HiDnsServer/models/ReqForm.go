@@ -27,3 +27,8 @@ type DelDnsLogForm struct {
 type ChangeDnsForwardForm struct {
 	NeedDnsForward bool `json:"NeedDnsForward"`
 }
+
+type ChangePwdForm struct {
+	CurrPassword string `json:"CurrPassword"`
+	NewPassword  string `json:"NewPassword"`
+}
