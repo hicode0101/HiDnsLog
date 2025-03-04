@@ -250,8 +250,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			//
 			aMsg := new(dns.Msg)
 			//执行 SetRcode，会在 SetReply 中会自动复制 Question，
-			//aMsg.SetRcode(rMsg, dns.RcodeSuccess)
-			aMsg.SetReply(rMsg)
+			aMsg.SetRcode(rMsg, dns.RcodeSuccess)
 			aMsg.Compress = false
 			aMsg.Authoritative = true
 			if q.Qtype == dns.TypeA {
@@ -262,7 +261,6 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 				aMsg.Answer = []dns.RR{&dns.CNAME{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeCNAME, Class: dns.ClassINET, Ttl: domainDns.TTL}, Target: _self.CheckDomainDnsNameEnd(domainDns.TargetAddr)}}
 			} else if q.Qtype == dns.TypeMX {
 				aMsg.Answer = []dns.RR{&dns.MX{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeMX, Class: dns.ClassINET, Ttl: domainDns.TTL}, Preference: 10, Mx: _self.CheckDomainDnsNameEnd(domainDns.TargetAddr)}}
-
 			} else if q.Qtype == dns.TypeTXT {
 				aMsg.Answer = []dns.RR{&dns.TXT{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeTXT, Class: dns.ClassINET, Ttl: domainDns.TTL}, Txt: []string{domainDns.TargetAddr}}}
 			} else {

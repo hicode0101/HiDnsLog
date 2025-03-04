@@ -1,7 +1,9 @@
 package controller
 
 import (
+	"HiDnsServer/logger"
 	"github.com/gin-gonic/gin"
+	"io/ioutil"
 	"time"
 )
 
@@ -10,9 +12,11 @@ type DefaultCtrl struct {
 
 func (_self *DefaultCtrl) RegisteRouter(router *gin.Engine) {
 
+	router.GET("/", _self.SimpleHello)
 	router.GET("/ping", _self.Ping)
 	router.GET("/health", _self.Health)
 	router.GET("/ShowInfo", _self.ShowInfo)
+	router.GET("/FormParam", _self.FormParam)
 }
 
 func (_self *DefaultCtrl) Ping(c *gin.Context) {
@@ -34,5 +38,70 @@ func (_self *DefaultCtrl) ShowInfo(c *gin.Context) {
 		"msg":        "Hello,Baby!",
 		"serverTime": time.Now(),
 		"timeLoc":    time.Local.String(),
+	})
+}
+
+func (_self *DefaultCtrl) SimpleHello(context *gin.Context) {
+	logger.Debug("========================================")
+
+	logger.Info("请求Host：", context.Request.Host, " 请求路径：", context.FullPath(), " Method：", context.Request.Method, " Ip：", context.ClientIP())
+	logger.Debug("User-Agent：", context.Request.Header["User-Agent"])
+
+	logger.Debug("========================================")
+
+	context.IndentedJSON(200, gin.H{
+		"code":       0,
+		"msg":        "Hello,Baby!",
+		"serverTime": time.Now(),
+	})
+}
+
+func (_self *DefaultCtrl) FormParam(context *gin.Context) {
+	logger.Debug("========================================")
+
+	logger.Info("请求路径：", context.FullPath(), " Method：", context.Request.Method, " Ip：", context.ClientIP())
+
+	logger.Debug("--------- Request Header Begin ---------")
+	logger.Debug("Request Header：")
+	for k, v := range context.Request.Header {
+		logger.Info(k, ": ", v)
+	}
+
+	logger.Debug("--------- Request Query Begin ---------")
+	logger.Debug("Request Query：")
+	for k, v := range context.Request.URL.Query() {
+		logger.Debug(k, " = ", v)
+	}
+
+	logger.Debug("--------- Request Context Keys Begin ---------")
+	logger.Debug("Request Context Keys：")
+	for k, v := range context.Keys {
+		logger.Debug(k, " = ", v)
+	}
+
+	logger.Debug("--------- Request Form Begin ---------")
+	//Request.Form 默认放到了 Request.Body
+	logger.Debug("Request Form：")
+	//从body加载到Form对象
+	context.Request.ParseForm()
+	for k, v := range context.Request.PostForm {
+		logger.Debug(k, " = ", v)
+	}
+
+	logger.Debug("--------- Request Body Begin ---------")
+	//这里会对上传文件和post body,  post form有影响
+	//这里读取了，后面的逻辑就取不了值了
+	body := context.Request.Body
+	bodyBytes, err := ioutil.ReadAll(body)
+	if err != nil {
+		logger.Warn("Request Body empty.")
+	} else {
+		logger.Debug("Request Body：", string(bodyBytes))
+	}
+
+	context.IndentedJSON(200, gin.H{
+		"code":       0,
+		"msg":        "Hello,Baby!",
+		"serverTime": time.Now(),
 	})
 }
