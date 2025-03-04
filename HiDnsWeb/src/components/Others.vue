@@ -26,6 +26,12 @@
                   </n-button>
                 </td>
               </tr>
+              <tr>
+                <td style="text-align: right;">转发DNS给上游服务器：</td>
+                <td>
+                  <n-switch v-model:value="needDnsForward" @update:value="onChangeNeedDnsForward" />
+                </td>
+              </tr>
 
 
               </tbody>
@@ -40,14 +46,15 @@
 <script setup lang="ts">
 import Menus from './Menus.vue';
 
-import {doClearAllDnsLog, doCountDnsLog, fetchDnsLogs} from '../utils/api.ts';
+import {doChangeDnsForward, doClearAllDnsLog, doLoadOthersData, fetchDnsLogs} from '../utils/api.ts';
 import {useDialog, useMessage} from "naive-ui";
-import {ref} from "vue";
+import {ref,onMounted} from "vue";
 
 const message = useMessage()
 const dialog = useDialog()
 
 const totalDnsLogs = ref<number>(0);
+const needDnsForward = ref<boolean>(true);
 
 const clearDnsLogs = () => {
   console.log('清空所有DNS日志');
@@ -59,7 +66,7 @@ const clearDnsLogs = () => {
     onPositiveClick: () => {
       doClearAllDnsLog().then((resp) => {
         if(resp.result){
-          queryCount();
+          queryData();
           message.info("清除成功！");
         }else{
           message.error("清除失败！");
@@ -72,17 +79,34 @@ const clearDnsLogs = () => {
 
 };
 
-const queryCount = async () => {
-  doCountDnsLog().then((fetchResp) => {
+const queryData = async () => {
+  doLoadOthersData().then((fetchResp) => {
     console.log(fetchResp);
 
-    totalDnsLogs.value = fetchResp.result;
-
+    totalDnsLogs.value = fetchResp.CountDnsLog;
+    needDnsForward.value = fetchResp.NeedDnsForward;
 
   });
 }
 
-queryCount();
+function onChangeNeedDnsForward(value: boolean){
+  console.log(value);
+  needDnsForward.value = value;
+  doChangeDnsForward(value).then((resp) => {
+    if(resp.code==0){
+      message.info("操作成功！");
+    }else{
+      message.error("操作失败！");
+    }
+  });
+
+}
+
+// 组件挂载时获取数据
+onMounted(() => {
+  queryData();
+});
+
 
 </script>
 

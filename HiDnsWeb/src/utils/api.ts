@@ -219,10 +219,24 @@ export async function doClearAllDnsLog(): Promise<any> {
     }
 }
 
-export async function doCountDnsLog(): Promise<any> {
+export async function doLoadOthersData(): Promise<any> {
     try {
 
-        const response: AxiosResponse = await axiosInstance.post('/api/CountDnsLog', {Rnd: Math.random()});
+        const response: AxiosResponse = await axiosInstance.post('/api/LoadOthersData', {Rnd: Math.random()});
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
+export async function doChangeDnsForward(
+    NeedDnsForward: boolean
+): Promise<any> {
+    try {
+
+        const response: AxiosResponse = await axiosInstance.post('/api/ChangeDnsForward', {NeedDnsForward:NeedDnsForward});
         //console.log(response);
         return response.data;
     } catch (error) {

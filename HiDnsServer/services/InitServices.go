@@ -25,7 +25,7 @@ func init() {
 
 	MemCache = cache2go.Cache("appCache")
 
-	loadConfig()
+	LoadConfig()
 
 	loadOrm()
 

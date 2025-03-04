@@ -3,6 +3,7 @@ package utils
 import (
 	"bytes"
 	"fmt"
+	"net"
 	"regexp"
 	"strconv"
 	"strings"
@@ -220,6 +221,27 @@ func (_self *UtilStr) IsNumber(input string) bool {
 func (_self *UtilStr) IsIP(input string) bool {
 
 	match, _ := regexp.MatchString("^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$", input)
+	return match
+}
+
+// IsIPv4 判断是否为 IPv4 地址
+func (_self *UtilStr) IsIPv4(ip string) bool {
+	parsedIP := net.ParseIP(ip)
+	return parsedIP != nil && parsedIP.To4() != nil
+}
+
+// IsIPv6 判断是否为 IPv6 地址
+func (_self *UtilStr) IsIPv6(ip string) bool {
+	parsedIP := net.ParseIP(ip)
+	return parsedIP != nil && parsedIP.To4() == nil
+}
+
+// IsDomain 判断是否为域名格式
+func (_self *UtilStr) IsDomain(domain string) bool {
+	// 域名的正则表达式
+	regex := `^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$`
+	//regex := `^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$`
+	match, _ := regexp.MatchString(regex, domain)
 	return match
 }
 

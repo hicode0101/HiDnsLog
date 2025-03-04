@@ -23,3 +23,7 @@ type DelDomainDnsForm struct {
 type DelDnsLogForm struct {
 	DomainNameKeyWord string `json:"DomainNameKeyWord"`
 }
+
+type ChangeDnsForwardForm struct {
+	NeedDnsForward bool `json:"NeedDnsForward"`
+}

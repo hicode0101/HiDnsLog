@@ -8,7 +8,7 @@ import (
 	"os"
 )
 
-func loadConfig() {
+func LoadConfig() {
 	//加载配置文件
 	workPath, _ := os.Getwd()
 	logger.Debug("Config Path：", workPath)
@@ -28,7 +28,7 @@ func loadConfig() {
 	//logger.Debug("ConfigS.WebServerAddr：", ConfigS.WebServerAddr)
 }
 
-func storesConfig() {
+func StoresConfig() {
 	//保存配置文件
 	workPath, _ := os.Getwd()
 
@@ -47,6 +47,6 @@ func storesConfig() {
 }
 
 func ReLoadConfig() {
-	loadConfig()
+	LoadConfig()
 	logger.Debug(utils.Json.ToPrettyJsonString(ConfigS))
 }

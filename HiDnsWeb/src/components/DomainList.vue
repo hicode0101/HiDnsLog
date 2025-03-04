@@ -72,7 +72,7 @@
         <tr>
           <td colspan="2">
             <n-alert type="info">
-              提示信息
+              域名解析服务，如需公网全用户生效，需将域名NS记录指向本服务器。
             </n-alert>
           </td>
 
@@ -85,14 +85,14 @@
           </td>
         </tr>
         <tr>
-          <td style="text-align: right;">DnsType：</td>
+          <td style="text-align: right;">解析类型：</td>
           <td>
 
             <n-select v-model:value="detailItem.DnsType" :style="{ width: '120px',margin: '0 5px' }" :options="dnsTypeOptions" />
           </td>
         </tr>
         <tr>
-          <td style="text-align: right;">TargetAddr：</td>
+          <td style="text-align: right;">解析目标：</td>
           <td>
             <n-input v-model:value="detailItem.TargetAddr" placeholder="请输入要解析到目标的地址信息" />
           </td>
@@ -141,7 +141,7 @@ import {
   NLayoutContent,
   NCard,
   NDataTable,
-  NButton, NTag, useDialog
+  NButton, NTag, useDialog, useMessage
 } from 'naive-ui'
 import { CheckmarkCircle } from '@vicons/ionicons5'
 import Menus from './Menus.vue';
@@ -149,6 +149,8 @@ import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
 
 import {deleteDomain, doClearAllDnsLog, fetchDomainList, updateDomain} from '../utils/api.ts';
 import dayjs from 'dayjs';
+
+const message = useMessage()
 const dialog = useDialog()
 
 let showModal = ref(false);
@@ -341,7 +343,13 @@ const delData = (row:any) => {
     positiveText: '确定',
     onPositiveClick: () => {
       deleteDomain(row.SubDomainName).then((resp) => {
-        query();
+        if(resp.code == 0){
+          message.info("删除成功！");
+          query();
+        }else{
+          message.error("删除失败！" + resp.msg);
+        }
+
       });
     }
   });
@@ -353,12 +361,21 @@ const saveData = () => {
   console.log(detailItem);
 
   updateDomain(detailItem.value).then((resp) => {
-    //重置各种数据状态
-    showModal.value = false;
-    isEdit.value = false;
-    detailItem.value = {SubDomainName: "", DnsType: 1, NeedLog: false, TargetAddr: "", TTL: 0};
 
-    query();
+    if(resp.code == 0){
+
+      message.info("保存成功！");
+
+      //重置各种数据状态
+      showModal.value = false;
+      isEdit.value = false;
+      detailItem.value = {SubDomainName: "", DnsType: 1, NeedLog: false, TargetAddr: "", TTL: 0};
+      //刷新列表
+      query();
+    }else{
+      message.error("保存失败！" + resp.msg);
+    }
+
   });
 
 

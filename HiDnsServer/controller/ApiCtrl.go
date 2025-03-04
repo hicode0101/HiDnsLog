@@ -5,7 +5,9 @@ import (
 	"HiDnsServer/models"
 	"HiDnsServer/services"
 	"HiDnsServer/utils"
+	"errors"
 	"github.com/gin-gonic/gin"
+	"github.com/miekg/dns"
 	"io"
 	"net/http"
 )
@@ -28,7 +30,8 @@ func (_self *ApiCtrl) RegisteRouter(router *gin.Engine) {
 
 	apiGroup.POST("/DelDnsLog", _self.DelDnsLog)
 	apiGroup.POST("/ClearAllDnsLog", _self.ClearAllDnsLog)
-	apiGroup.POST("/CountDnsLog", _self.CountDnsLog)
+	apiGroup.POST("/LoadOthersData", _self.LoadOthersData)
+	apiGroup.POST("/ChangeDnsForward", _self.ChangeDnsForward)
 
 }
 
@@ -55,7 +58,7 @@ func (_self *ApiCtrl) AuthIntercepter() gin.HandlerFunc {
 		token := parts[1]
 		valid, claims := services.JwtAuthS.CheckToken(token)
 		if !valid {
-			logger.ErrorMsg("invalid token：", token)
+			logger.Warn("invalid token：", token)
 			context.JSON(http.StatusUnauthorized, gin.H{"code": http.StatusUnauthorized, "msg": "invalid token"})
 			context.Abort()
 			return
@@ -180,6 +183,14 @@ func (_self *ApiCtrl) DeleteDomain(c *gin.Context) {
 	}
 
 	result := services.DbServicesS.DelDomainDns(reqForm.SubDomainName)
+	if result == false {
+		logger.Debug("删除返回结果：", result)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "删除失败",
+		})
+	}
+
 	//重新刷新缓存
 	services.DnsServerS.LoadDomainDnsToMem()
 
@@ -202,6 +213,15 @@ func (_self *ApiCtrl) UpdateDomain(c *gin.Context) {
 		return
 	}
 
+	if err = _self.CheckDomainForm(&reqForm); err != nil {
+		logger.Error("请求参数非法：", err)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  err.Error(),
+		})
+		return
+	}
+
 	entity := services.DbServicesS.AutoUpdateByDomainDns(&reqForm)
 	//重新刷新缓存
 	services.DnsServerS.LoadDomainDnsToMem()
@@ -212,6 +232,38 @@ func (_self *ApiCtrl) UpdateDomain(c *gin.Context) {
 		"entity": entity,
 	})
 
+}
+
+func (_self *ApiCtrl) CheckDomainForm(reqForm *models.DomainDns) error {
+
+	if !utils.String.IsDomain(reqForm.SubDomainName) {
+		return errors.New("子域名格式不符合要求")
+	}
+
+	switch reqForm.DnsType {
+	case dns.TypeA:
+		if !utils.String.IsIPv4(reqForm.TargetAddr) {
+			return errors.New("A记录目标应该要为IPv4格式")
+		}
+	case dns.TypeAAAA:
+		if !utils.String.IsIPv6(reqForm.TargetAddr) {
+			return errors.New("AAAA记录目标应该要为IPv6格式")
+		}
+	case dns.TypeCNAME:
+		if !utils.String.IsDomain(reqForm.TargetAddr) {
+			return errors.New("CNAME记录目标应该要为域名格式")
+		}
+	case dns.TypeMX:
+		if !utils.String.IsDomain(reqForm.TargetAddr) {
+			return errors.New("MX记录目标应该要为域名格式")
+		}
+	case dns.TypeTXT:
+		return nil
+	default:
+		return errors.New("不支持的记录类型")
+	}
+
+	return nil
 }
 
 func (_self *ApiCtrl) DelDnsLog(c *gin.Context) {
@@ -254,13 +306,36 @@ func (_self *ApiCtrl) ClearAllDnsLog(c *gin.Context) {
 	})
 }
 
-func (_self *ApiCtrl) CountDnsLog(c *gin.Context) {
+func (_self *ApiCtrl) LoadOthersData(c *gin.Context) {
 
-	result := services.DbServicesS.CountDnsLog()
+	countDnsLog := services.DbServicesS.CountDnsLog()
 
 	c.IndentedJSON(200, gin.H{
-		"code":   0,
-		"msg":    "success",
-		"result": result,
+		"code":           0,
+		"msg":            "success",
+		"CountDnsLog":    countDnsLog,
+		"NeedDnsForward": services.ConfigS.NeedDnsForward,
+	})
+}
+
+func (_self *ApiCtrl) ChangeDnsForward(c *gin.Context) {
+	var reqForm models.ChangeDnsForwardForm
+	err := _self.BindReqParam(c, &reqForm)
+	if err != nil {
+		logger.Error("请求参数非法：", err)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "请求参数非法",
+		})
+		return
+	}
+
+	services.ConfigS.NeedDnsForward = reqForm.NeedDnsForward
+	services.StoresConfig()
+
+	c.IndentedJSON(200, gin.H{
+		"code":           0,
+		"msg":            "success",
+		"NeedDnsForward": services.ConfigS.NeedDnsForward,
 	})
 }

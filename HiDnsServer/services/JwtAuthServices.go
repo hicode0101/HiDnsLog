@@ -129,7 +129,7 @@ func (_self *JwtAuthServices) CheckToken(jwtToken string) (bool, jwt.MapClaims) 
 	})
 
 	if err != nil {
-		logger.Error(jwtToken, err)
+		logger.Warn(jwtToken, err)
 		return false, nil
 	}
 

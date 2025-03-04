@@ -5,6 +5,7 @@ type Config struct {
 	ServiceName     string       `json:"ServiceName"`
 	DnsServerAddr   string       `json:"DnsServerAddr"`
 	WebServerAddr   string       `json:"WebServerAddr"`
+	NeedDnsForward  bool         `json:"NeedDnsForward"`
 	DnsForwardTo    []*DnsServer `json:"DnsForwardTo"`
 	DnsForwardCache bool         `json:"DnsForwardCache"`
 }

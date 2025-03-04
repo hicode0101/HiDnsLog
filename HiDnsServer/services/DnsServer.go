@@ -188,8 +188,14 @@ func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter,
 	rQuery := _self.CheckDomainQueryInDbMem(w, rMsg)
 	if !rQuery {
 
+		if !ConfigS.NeedDnsForward {
+			//如果域名转发开关为关闭状态，则直接跳过
+			_self.NotFindDomain(w, rMsg)
+			return
+		}
+
 		if len(ConfigS.DnsForwardTo) == 0 {
-			//如果没有设置域名转发，则直接跳过
+			//如果没有设置上游DNS Server，则直接跳过
 			_self.NotFindDomain(w, rMsg)
 			return
 		}
@@ -223,6 +229,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 		domainDns, err := _self.GetDomainDnsFromMem(q.Name, q.Qtype)
 
 		if err != nil {
+			//本地配置中没有找到解析配置
 			return false
 		} else {
 			//在本地数据库中找到解析配置

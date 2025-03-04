@@ -175,6 +175,7 @@ const clearDnsLogs = () => {
     onPositiveClick: () => {
       doClearDnsLogs(formData.value.domain).then((resp) => {
         if(resp.code == 0){
+          message.info("删除成功！");
           query();
         }else{
           message.error(resp.msg);
