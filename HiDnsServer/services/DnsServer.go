@@ -28,9 +28,10 @@ func (_self *DnsServer) CheckDomainDnsNameEnd(subDomainName string) string {
 	return utils.Sys.If(utils.String.EndsWith(subDomainName, "."), subDomainName, subDomainName+".").(string)
 }
 
-func (_self *DnsServer) GetDomainDnsKeyName(subDomainName string, dnsType uint16) string {
+func (_self *DnsServer) GetDomainDnsKeyName(subDomainName string) string {
 	subDomainName = _self.CheckDomainDnsNameEnd(subDomainName)
-	return fmt.Sprint(subDomainName, "-", dnsType)
+	//return fmt.Sprint(subDomainName, "-", dnsType)
+	return subDomainName
 }
 
 func (_self *DnsServer) LoadDomainDnsToMem() {
@@ -38,14 +39,15 @@ func (_self *DnsServer) LoadDomainDnsToMem() {
 
 	doMainDnsList := DbServicesS.ListAllDomainDns()
 	for _, domainDns := range doMainDnsList {
-		_self.MemDomainDns[_self.GetDomainDnsKeyName(domainDns.SubDomainName, domainDns.DnsType)] = domainDns
+		//_self.MemDomainDns[_self.GetDomainDnsKeyName(domainDns.SubDomainName, domainDns.DnsType)] = domainDns
+		_self.MemDomainDns[_self.GetDomainDnsKeyName(domainDns.SubDomainName)] = domainDns
 	}
 
 	//fmt.Println(_self.MemDomainDns)
 }
 
-func (_self *DnsServer) GetDomainDnsFromMem(subDomainName string, dnsType uint16) (*models.DomainDns, error) {
-	if v, ok := _self.MemDomainDns[_self.GetDomainDnsKeyName(subDomainName, dnsType)]; ok {
+func (_self *DnsServer) GetDomainDnsFromMem(subDomainName string) (*models.DomainDns, error) {
+	if v, ok := _self.MemDomainDns[_self.GetDomainDnsKeyName(subDomainName)]; ok {
 		return v, nil
 	} else {
 		return nil, errors.New("not find subDomain")
@@ -226,7 +228,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 	}
 
 	for _, q := range rMsg.Question {
-		domainDns, err := _self.GetDomainDnsFromMem(q.Name, q.Qtype)
+		domainDns, err := _self.GetDomainDnsFromMem(q.Name)
 
 		if err != nil {
 			//本地配置中没有找到解析配置
@@ -248,16 +250,19 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			//
 			aMsg := new(dns.Msg)
 			//执行 SetRcode，会在 SetReply 中会自动复制 Question，
-			aMsg.SetRcode(rMsg, dns.RcodeSuccess)
-			aMsg.Authoritative = true
+			//aMsg.SetRcode(rMsg, dns.RcodeSuccess)
+			aMsg.SetReply(rMsg)
+			aMsg.Compress = false
+			//aMsg.Authoritative = true
 			if q.Qtype == dns.TypeA {
 				aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: domainDns.TTL}, A: net.ParseIP(domainDns.TargetAddr)}}
 			} else if q.Qtype == dns.TypeAAAA {
 				aMsg.Answer = []dns.RR{&dns.AAAA{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeAAAA, Class: dns.ClassINET, Ttl: domainDns.TTL}, AAAA: net.ParseIP(domainDns.TargetAddr)}}
 			} else if q.Qtype == dns.TypeCNAME {
-				aMsg.Answer = []dns.RR{&dns.CNAME{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeCNAME, Class: dns.ClassINET, Ttl: domainDns.TTL}, Target: domainDns.TargetAddr}}
+				aMsg.Answer = []dns.RR{&dns.CNAME{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeCNAME, Class: dns.ClassINET, Ttl: domainDns.TTL}, Target: _self.CheckDomainDnsNameEnd(domainDns.TargetAddr)}}
 			} else if q.Qtype == dns.TypeMX {
-				aMsg.Answer = []dns.RR{&dns.MX{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeMX, Class: dns.ClassINET, Ttl: domainDns.TTL}, Preference: 10, Mx: domainDns.TargetAddr}}
+				aMsg.Answer = []dns.RR{&dns.MX{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeMX, Class: dns.ClassINET, Ttl: domainDns.TTL}, Preference: 10, Mx: _self.CheckDomainDnsNameEnd(domainDns.TargetAddr)}}
+
 			} else if q.Qtype == dns.TypeTXT {
 				aMsg.Answer = []dns.RR{&dns.TXT{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeTXT, Class: dns.ClassINET, Ttl: domainDns.TTL}, Txt: []string{domainDns.TargetAddr}}}
 			} else {
@@ -309,7 +314,7 @@ func (_self *DnsServer) DnsForwardQuery(rMsg *dns.Msg) (*dns.Msg, error) {
 	}
 
 	if ConfigS.DnsForwardCache {
-		MemCache.Add(_self.GetDomainDnsKeyName(aMsg.Question[0].Name, aMsg.Question[0].Qtype), 600*time.Second, aMsg)
+		MemCache.Add(_self.GetDomainDnsKeyName(aMsg.Question[0].Name), 600*time.Second, aMsg)
 	}
 
 	return aMsg, nil
@@ -327,7 +332,7 @@ func (_self *DnsServer) CheckDnsForwardInCache(w dns.ResponseWriter, rMsg *dns.M
 
 	for _, q := range rMsg.Question {
 		//从缓存中查找
-		cacItem, err := MemCache.Value(_self.GetDomainDnsKeyName(q.Name, q.Qtype))
+		cacItem, err := MemCache.Value(_self.GetDomainDnsKeyName(q.Name))
 		if err != nil {
 			return false
 		} else {
