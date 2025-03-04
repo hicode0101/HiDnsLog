@@ -243,8 +243,8 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 				logger.Error("GetIPAndPort error", errAddr)
 				ipAddr = rAddr.String()
 			}
-			if domainDns.NeedLog {
-				DbServicesS.SaveDnsLog(subDomainName, q.Qtype, ipAddr, "")
+			if domainDns.NeedLog && q.Qtype == domainDns.DnsType {
+				DbServicesS.SaveDnsLog(subDomainName, q.Qtype, ipAddr, domainDns.TargetAddr)
 			}
 
 			//
