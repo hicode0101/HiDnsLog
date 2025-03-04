@@ -18,10 +18,18 @@
             <n-table striped>
               <tbody>
               <tr>
+                <td style="text-align: right;">后端服务版本：</td>
+                <td>
+                  {{ apiServerVersion }}
+                </td>
+                <td></td>
+              </tr>
+              <tr>
                 <td style="text-align: right;">当前DNS日志数：</td>
                 <td>
                   {{ totalDnsLogs }}
                 </td>
+                <td></td>
               </tr>
               <tr>
                 <td style="text-align: right;">清理所有DNS日志：</td>
@@ -30,12 +38,14 @@
                     清空所有日志
                   </n-button>
                 </td>
+                <td></td>
               </tr>
               <tr>
                 <td style="text-align: right;">转发DNS给上游服务器：</td>
                 <td>
                   <n-switch v-model:value="needDnsForward" @update:value="onChangeNeedDnsForward" />
                 </td>
+                <td></td>
               </tr>
 
 
@@ -53,20 +63,21 @@
               <tr>
                 <td style="text-align: right;">原密码：</td>
                 <td>
-                  <n-input type="password" show-password-on="mousedown" placeholder="密码" :maxlength="32" v-model:value="curPassword" />
+                  <n-input type="password" show-password-on="mousedown" placeholder="请输入原密码" :maxlength="32" v-model:value="curPassword" />
                 </td>
               </tr>
               <tr>
                 <td style="text-align: right;">新密码：</td>
                 <td>
-                  <n-input type="password" show-password-on="mousedown" placeholder="密码" :maxlength="32" v-model:value="newPassword" />
+                  <n-input type="password" show-password-on="mousedown" placeholder="请输入新的密码" :maxlength="32" v-model:value="newPassword" />
                 </td>
+                <td></td>
               </tr>
               <tr>
                 <td style="text-align: right;">确认新密码：</td>
                 <td>
 
-                  <n-input type="password" show-password-on="mousedown" placeholder="密码" :maxlength="32" v-model:value="newPassword2" />
+                  <n-input type="password" show-password-on="mousedown" placeholder="请再次输入新的密码" :maxlength="32" v-model:value="newPassword2" />
                 </td>
               </tr>
               <tr>
@@ -75,6 +86,7 @@
                     修改密码
                   </n-button>
                 </td>
+                <td></td>
               </tr>
 
 
@@ -97,6 +109,7 @@ import {ref,onMounted} from "vue";
 const message = useMessage()
 const dialog = useDialog()
 
+const apiServerVersion = ref<string>("v1.0.5");
 const totalDnsLogs = ref<number>(0);
 const needDnsForward = ref<boolean>(true);
 
@@ -131,6 +144,7 @@ const queryData = async () => {
   doLoadOthersData().then((fetchResp) => {
     console.log(fetchResp);
 
+    apiServerVersion.value = fetchResp.ApiServerVersion;
     totalDnsLogs.value = fetchResp.CountDnsLog;
     needDnsForward.value = fetchResp.NeedDnsForward;
 

@@ -47,7 +47,7 @@ func (_self *WebServer) StartWebServer() {
 	//router.StaticFS("/web", http.FS(distFiles))
 
 	//fileServer := http.FileServer(http.FS(distFiles))
-	
+
 	//router.NoRoute(func(c *gin.Context) {
 	//	c.Request.URL.Path = "/dist" + c.Request.URL.Path
 	//	fileServer.ServeHTTP(c.Writer, c.Request)
@@ -59,7 +59,8 @@ func (_self *WebServer) StartWebServer() {
 	//config.AllowOrigins = []string{"http://localhost:3000", "https://yourdomain.com"} // 允许的源列表
 	config.AllowMethods = []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"}
 	config.AllowHeaders = []string{"Origin", "Content-Length", "Content-Type", "Authorization"}
-	config.AllowCredentials = true
+	//是否允许带cookies
+	//config.AllowCredentials = true
 	config.MaxAge = 30 * time.Minute
 	router.Use(cors.New(config))
 

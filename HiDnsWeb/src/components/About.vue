@@ -20,8 +20,8 @@
                 </td>
               </tr>
               <tr>
-                <td style="text-align: right;">版本：</td>
-                <td>v1.0.0</td>
+                <td style="text-align: right;">前端版本：</td>
+                <td>v1.0.2</td>
               </tr>
               <tr>
                 <td style="text-align: right;">作者微信：</td>

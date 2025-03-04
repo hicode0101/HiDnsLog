@@ -116,6 +116,11 @@ const columns = [
     render: (row :any) => {
       return dayjs(row.LogTime).format('YYYY-MM-DD HH:mm:ss');
     }
+  },
+  {
+    title: '备注信息',
+    key: 'LogDesc',
+    width: 180
   }
 ]
 

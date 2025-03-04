@@ -391,10 +391,11 @@ func (_self *ApiCtrl) LoadOthersData(c *gin.Context) {
 	countDnsLog := services.DbServicesS.CountDnsLog()
 
 	c.IndentedJSON(200, gin.H{
-		"code":           0,
-		"msg":            "success",
-		"CountDnsLog":    countDnsLog,
-		"NeedDnsForward": services.ConfigS.NeedDnsForward,
+		"code":             0,
+		"msg":              "success",
+		"ApiServerVersion": constants.Version,
+		"CountDnsLog":      countDnsLog,
+		"NeedDnsForward":   services.ConfigS.NeedDnsForward,
 	})
 }
 
