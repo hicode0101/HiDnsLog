@@ -237,7 +237,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			if domainDns.NeedLog {
 				DbServicesS.SaveDnsLog(subDomainName, q.Qtype, ipAddr, "")
 			}
-			
+
 			//
 			aMsg := new(dns.Msg)
 			//执行 SetRcode，会在 SetReply 中会自动复制 Question，
@@ -247,6 +247,12 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 				aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: domainDns.TTL}, A: net.ParseIP(domainDns.TargetAddr)}}
 			} else if q.Qtype == dns.TypeAAAA {
 				aMsg.Answer = []dns.RR{&dns.AAAA{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeAAAA, Class: dns.ClassINET, Ttl: domainDns.TTL}, AAAA: net.ParseIP(domainDns.TargetAddr)}}
+			} else if q.Qtype == dns.TypeCNAME {
+				aMsg.Answer = []dns.RR{&dns.CNAME{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeCNAME, Class: dns.ClassINET, Ttl: domainDns.TTL}, Target: domainDns.TargetAddr}}
+			} else if q.Qtype == dns.TypeMX {
+				aMsg.Answer = []dns.RR{&dns.MX{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeMX, Class: dns.ClassINET, Ttl: domainDns.TTL}, Preference: 10, Mx: domainDns.TargetAddr}}
+			} else if q.Qtype == dns.TypeTXT {
+				aMsg.Answer = []dns.RR{&dns.TXT{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeTXT, Class: dns.ClassINET, Ttl: domainDns.TTL}, Txt: []string{domainDns.TargetAddr}}}
 			} else {
 				aMsg.SetRcode(rMsg, dns.RcodeNotImplemented)
 			}
