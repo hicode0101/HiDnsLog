@@ -253,7 +253,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			//aMsg.SetRcode(rMsg, dns.RcodeSuccess)
 			aMsg.SetReply(rMsg)
 			aMsg.Compress = false
-			//aMsg.Authoritative = true
+			aMsg.Authoritative = true
 			if q.Qtype == dns.TypeA {
 				aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: domainDns.TTL}, A: net.ParseIP(domainDns.TargetAddr)}}
 			} else if q.Qtype == dns.TypeAAAA {
