@@ -43,6 +43,8 @@ func (_self *WebServer) StartWebServer() {
 		"GetMapVal":    _self.GetMapVal,
 	})
 	router.LoadHTMLGlob("./templates/**/*")
+
+	router.Static("/console", "./console")
 	//router.Static("/static", "./static")
 	//router.StaticFS("/web", http.FS(distFiles))
 
