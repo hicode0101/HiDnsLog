@@ -73,6 +73,7 @@ func main() {
 	fmt.Println("-----------------------")
 	fmt.Println(logger.BrightGreen.Format("HiDnsLog		" + constants.Version))
 	fmt.Println(logger.BrightBlack.Format("[By HiCode0101]"))
+	fmt.Println(logger.BrightBlack.Format("https://github.com/hicode0101/HiTools"))
 	fmt.Println("-----------------------")
 
 	defer logger.Sync()

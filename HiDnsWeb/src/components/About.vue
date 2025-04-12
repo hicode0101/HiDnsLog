@@ -21,7 +21,7 @@
               </tr>
               <tr>
                 <td style="text-align: right;">前端版本：</td>
-                <td>v1.0.2</td>
+                <td>v1.0.3</td>
               </tr>
               <tr>
                 <td style="text-align: right;">作者微信：</td>
