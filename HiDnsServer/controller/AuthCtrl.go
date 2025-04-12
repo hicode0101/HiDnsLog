@@ -30,7 +30,7 @@ func (_self *AuthCtrl) AuthLogin(c *gin.Context) {
 	if err != nil {
 		logger.Warn("Request Body empty.")
 	} else {
-		logger.Debug("Request Body：", string(bodyBytes))
+		//logger.Debug("Request Body：", string(bodyBytes))
 	}
 
 	var loginForm models.LoginForm

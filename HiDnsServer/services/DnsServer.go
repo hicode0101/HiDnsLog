@@ -247,8 +247,8 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 				logger.Error("GetIPAndPort error", errAddr)
 				ipAddr = rAddr.String()
 			}
-			if domainDns.NeedLog && q.Qtype == domainDns.DnsType {
-				DbServicesS.SaveDnsLog(subDomainName, q.Qtype, ipAddr, _targetAddr)
+			if domainDns.NeedLog {
+				DbServicesS.SaveDnsLog(subDomainName, domainDns.DnsType, ipAddr, _targetAddr)
 			}
 
 			//
@@ -257,22 +257,25 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			aMsg.SetRcode(rMsg, dns.RcodeSuccess)
 			aMsg.Compress = false
 			aMsg.Authoritative = true
-			if q.Qtype == dns.TypeA {
+			//rQtype := q.Qtype
+			rQtype := domainDns.DnsType
+			if rQtype == dns.TypeA {
 				aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: domainDns.TTL}, A: net.ParseIP(_targetAddr)}}
-			} else if q.Qtype == dns.TypeAAAA {
+			} else if rQtype == dns.TypeAAAA {
 				aMsg.Answer = []dns.RR{&dns.AAAA{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeAAAA, Class: dns.ClassINET, Ttl: domainDns.TTL}, AAAA: net.ParseIP(_targetAddr)}}
-			} else if q.Qtype == dns.TypeCNAME {
+			} else if rQtype == dns.TypeCNAME {
+				//aMsg.Question = []dns.Question{{Name: subDomainName, Qtype: dns.TypeCNAME, Qclass: dns.ClassINET}}
 				aMsg.Answer = []dns.RR{&dns.CNAME{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeCNAME, Class: dns.ClassINET, Ttl: domainDns.TTL}, Target: _self.CheckDomainDnsNameEnd(_targetAddr)}}
-			} else if q.Qtype == dns.TypeMX {
+			} else if rQtype == dns.TypeMX {
 				aMsg.Answer = []dns.RR{&dns.MX{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeMX, Class: dns.ClassINET, Ttl: domainDns.TTL}, Preference: 10, Mx: _self.CheckDomainDnsNameEnd(_targetAddr)}}
-			} else if q.Qtype == dns.TypeTXT {
+			} else if rQtype == dns.TypeTXT {
 				aMsg.Answer = []dns.RR{&dns.TXT{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeTXT, Class: dns.ClassINET, Ttl: domainDns.TTL}, Txt: []string{_targetAddr}}}
 			} else {
 				aMsg.SetRcode(rMsg, dns.RcodeNotImplemented)
 			}
 
 			w.WriteMsg(aMsg)
-			logger.Info("Answered Domain：", subDomainName, " TTL：", domainDns.TTL, " DnsType：", dns.Type(domainDns.DnsType).String())
+			logger.Info("Answered Domain：", subDomainName, " TTL：", domainDns.TTL, " DnsType：", dns.Type(domainDns.DnsType).String(), " Target：", _targetAddr)
 		}
 	}
 
