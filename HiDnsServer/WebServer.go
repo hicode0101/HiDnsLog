@@ -59,7 +59,8 @@ func (_self *WebServer) StartWebServer() {
 		if utils.String.StartsWith(c.Request.URL.Path, "/console/") {
 			fileServer.ServeHTTP(c.Writer, c.Request)
 		} else {
-			c.HTML(http.StatusNotFound, "404.html", nil)
+			//c.HTML(http.StatusNotFound, "404.html", nil)
+			c.Redirect(http.StatusFound, "/console/index.html")
 		}
 
 	})
