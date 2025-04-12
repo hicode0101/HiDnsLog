@@ -46,7 +46,7 @@
 
 
 
-  <n-modal v-model:show="showModal" preset="card" style="width: 600px; height: 550px;">
+  <n-modal v-model:show="showModal" preset="card" style="width: 600px; height: 650px;">
     <template #header>
       <div>
 
@@ -91,16 +91,24 @@
             <n-select v-model:value="detailItem.DnsType" :style="{ width: '120px',margin: '0 5px' }" :options="dnsTypeOptions" />
           </td>
         </tr>
-        <tr>
-          <td style="text-align: right;">解析目标：</td>
-          <td>
-            <n-input v-model:value="detailItem.TargetAddr" placeholder="请输入要解析到目标的地址信息" />
-          </td>
-        </tr>
+
         <tr>
           <td style="text-align: right;">TTL：</td>
           <td>
             <n-input-number :show-button="false" v-model:value="detailItem.TTL" placeholder="请输入TTL值，范围为：0~N" />
+          </td>
+        </tr>
+        <tr>
+          <td style="text-align: right;">解析目标：</td>
+          <td>
+            <n-input
+                v-model:value="detailItem.TargetAddr"
+                placeholder="解析目标每行一个，可以多个"
+                type="textarea"
+                :autosize="{ minRows: 5, maxRows: 50}"
+                :style="{ width: '360px',margin: '0 5px' }"
+            />
+
           </td>
         </tr>
         <tr>
