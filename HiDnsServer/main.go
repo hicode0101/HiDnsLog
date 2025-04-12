@@ -4,6 +4,7 @@ import (
 	"HiDnsServer/constants"
 	"HiDnsServer/logger"
 	"HiDnsServer/services"
+	"embed"
 	"flag"
 	"fmt"
 	"github.com/kardianos/service"
@@ -13,9 +14,9 @@ import (
 var (
 	appName     = ""
 	serviceName = ""
-	////go:embed dist
-	//distFiles embed.FS
-	AppCmdS = new(AppCmd)
+	//go:embed console
+	consoleFiles embed.FS
+	AppCmdS      = new(AppCmd)
 )
 
 func init() {

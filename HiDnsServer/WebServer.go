@@ -4,6 +4,7 @@ import (
 	"HiDnsServer/controller"
 	"HiDnsServer/logger"
 	"HiDnsServer/models"
+	"HiDnsServer/utils"
 	"encoding/gob"
 	"fmt"
 	"github.com/gin-contrib/cors"
@@ -12,6 +13,7 @@ import (
 	"go.uber.org/zap/zapcore"
 	"html/template"
 	"io/ioutil"
+	"net/http"
 	"path"
 	"time"
 )
@@ -44,16 +46,23 @@ func (_self *WebServer) StartWebServer() {
 	})
 	router.LoadHTMLGlob("./templates/**/*")
 
-	router.Static("/console", "./console")
-	//router.Static("/static", "./static")
-	//router.StaticFS("/web", http.FS(distFiles))
+	//router.Static("/console", "./console")
+	router.Static("/static", "./static")
 
-	//fileServer := http.FileServer(http.FS(distFiles))
+	//fs := http.Dir("./console")
+	//router.StaticFS("/console", fs)
 
-	//router.NoRoute(func(c *gin.Context) {
-	//	c.Request.URL.Path = "/dist" + c.Request.URL.Path
-	//	fileServer.ServeHTTP(c.Writer, c.Request)
-	//})
+	//router.StaticFS("/console", http.FS(consoleFiles))
+
+	fileServer := http.FileServer(http.FS(consoleFiles))
+	router.NoRoute(func(c *gin.Context) {
+		if utils.String.StartsWith(c.Request.URL.Path, "/console/") {
+			fileServer.ServeHTTP(c.Writer, c.Request)
+		} else {
+			c.HTML(http.StatusNotFound, "404.html", nil)
+		}
+
+	})
 
 	// 配置 CORS 中间件
 	config := cors.DefaultConfig()

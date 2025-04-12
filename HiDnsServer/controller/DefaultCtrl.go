@@ -4,7 +4,6 @@ import (
 	"HiDnsServer/logger"
 	"github.com/gin-gonic/gin"
 	"io/ioutil"
-	"net/http"
 	"time"
 )
 
@@ -21,9 +20,9 @@ func (_self *DefaultCtrl) RegisteRouter(router *gin.Engine) {
 	//router.GET("/FormParam", _self.FormParam)
 
 	// 定义自定义的404处理函数
-	router.NoRoute(func(c *gin.Context) {
-		c.HTML(http.StatusNotFound, "404.html", nil)
-	})
+	//router.NoRoute(func(c *gin.Context) {
+	//	c.HTML(http.StatusNotFound, "404.html", nil)
+	//})
 }
 
 func (_self *DefaultCtrl) Index(c *gin.Context) {
