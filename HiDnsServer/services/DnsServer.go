@@ -20,7 +20,7 @@ type DnsServer struct {
 	BindAddr     string
 	DnsClient    *dns.Client
 	FServerIdx   int
-	MemDomainDns map[string]*models.DomainDns
+	MemDomainDns map[string]*models.DomainDnsCache
 }
 
 func (_self *DnsServer) CheckDomainDnsNameEnd(subDomainName string) string {
@@ -35,18 +35,20 @@ func (_self *DnsServer) GetDomainDnsKeyName(subDomainName string) string {
 }
 
 func (_self *DnsServer) LoadDomainDnsToMem() {
-	_self.MemDomainDns = make(map[string]*models.DomainDns)
+	_self.MemDomainDns = make(map[string]*models.DomainDnsCache)
 
 	doMainDnsList := DbServicesS.ListAllDomainDns()
 	for _, domainDns := range doMainDnsList {
-		//_self.MemDomainDns[_self.GetDomainDnsKeyName(domainDns.SubDomainName, domainDns.DnsType)] = domainDns
-		_self.MemDomainDns[_self.GetDomainDnsKeyName(domainDns.SubDomainName)] = domainDns
+		domainDnsCache := new(models.DomainDnsCache)
+		domainDnsCache.FromDomainDns(domainDns)
+		//_self.MemDomainDns[_self.GetDomainDnsKeyName(domainDns.SubDomainName, domainDns.DnsType)] = domainDnsCache
+		_self.MemDomainDns[_self.GetDomainDnsKeyName(domainDns.SubDomainName)] = domainDnsCache
 	}
 
 	//fmt.Println(_self.MemDomainDns)
 }
 
-func (_self *DnsServer) GetDomainDnsFromMem(subDomainName string) (*models.DomainDns, error) {
+func (_self *DnsServer) GetDomainDnsFromMem(subDomainName string) (*models.DomainDnsCache, error) {
 	if v, ok := _self.MemDomainDns[_self.GetDomainDnsKeyName(subDomainName)]; ok {
 		return v, nil
 	} else {
@@ -234,6 +236,8 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			//本地配置中没有找到解析配置
 			return false
 		} else {
+			//_targetAddr := domainDns.TargetAddr
+			_targetAddr := domainDns.PopTarget()
 			//在本地数据库中找到解析配置
 			subDomainName := _self.CheckDomainDnsNameEnd(domainDns.SubDomainName)
 			//优先记录到日志中
@@ -244,7 +248,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 				ipAddr = rAddr.String()
 			}
 			if domainDns.NeedLog && q.Qtype == domainDns.DnsType {
-				DbServicesS.SaveDnsLog(subDomainName, q.Qtype, ipAddr, domainDns.TargetAddr)
+				DbServicesS.SaveDnsLog(subDomainName, q.Qtype, ipAddr, _targetAddr)
 			}
 
 			//
@@ -254,15 +258,15 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			aMsg.Compress = false
 			aMsg.Authoritative = true
 			if q.Qtype == dns.TypeA {
-				aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: domainDns.TTL}, A: net.ParseIP(domainDns.TargetAddr)}}
+				aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: domainDns.TTL}, A: net.ParseIP(_targetAddr)}}
 			} else if q.Qtype == dns.TypeAAAA {
-				aMsg.Answer = []dns.RR{&dns.AAAA{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeAAAA, Class: dns.ClassINET, Ttl: domainDns.TTL}, AAAA: net.ParseIP(domainDns.TargetAddr)}}
+				aMsg.Answer = []dns.RR{&dns.AAAA{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeAAAA, Class: dns.ClassINET, Ttl: domainDns.TTL}, AAAA: net.ParseIP(_targetAddr)}}
 			} else if q.Qtype == dns.TypeCNAME {
-				aMsg.Answer = []dns.RR{&dns.CNAME{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeCNAME, Class: dns.ClassINET, Ttl: domainDns.TTL}, Target: _self.CheckDomainDnsNameEnd(domainDns.TargetAddr)}}
+				aMsg.Answer = []dns.RR{&dns.CNAME{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeCNAME, Class: dns.ClassINET, Ttl: domainDns.TTL}, Target: _self.CheckDomainDnsNameEnd(_targetAddr)}}
 			} else if q.Qtype == dns.TypeMX {
-				aMsg.Answer = []dns.RR{&dns.MX{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeMX, Class: dns.ClassINET, Ttl: domainDns.TTL}, Preference: 10, Mx: _self.CheckDomainDnsNameEnd(domainDns.TargetAddr)}}
+				aMsg.Answer = []dns.RR{&dns.MX{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeMX, Class: dns.ClassINET, Ttl: domainDns.TTL}, Preference: 10, Mx: _self.CheckDomainDnsNameEnd(_targetAddr)}}
 			} else if q.Qtype == dns.TypeTXT {
-				aMsg.Answer = []dns.RR{&dns.TXT{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeTXT, Class: dns.ClassINET, Ttl: domainDns.TTL}, Txt: []string{domainDns.TargetAddr}}}
+				aMsg.Answer = []dns.RR{&dns.TXT{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeTXT, Class: dns.ClassINET, Ttl: domainDns.TTL}, Txt: []string{_targetAddr}}}
 			} else {
 				aMsg.SetRcode(rMsg, dns.RcodeNotImplemented)
 			}

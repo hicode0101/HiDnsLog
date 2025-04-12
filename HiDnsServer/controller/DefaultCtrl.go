@@ -16,9 +16,9 @@ func (_self *DefaultCtrl) RegisteRouter(router *gin.Engine) {
 	router.GET("/", _self.Index)
 	router.GET("/ping", _self.Ping)
 	router.GET("/health", _self.Health)
-	router.GET("/ShowInfo", _self.ShowInfo)
-	router.GET("/SimpleHello", _self.SimpleHello)
-	router.GET("/FormParam", _self.FormParam)
+	//router.GET("/ShowInfo", _self.ShowInfo)
+	//router.GET("/SimpleHello", _self.SimpleHello)
+	//router.GET("/FormParam", _self.FormParam)
 
 	// 定义自定义的404处理函数
 	router.NoRoute(func(c *gin.Context) {
