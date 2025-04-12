@@ -314,27 +314,35 @@ func (_self *ApiCtrl) UpdateDomain(c *gin.Context) {
 
 }
 
-func (_self *ApiCtrl) CheckDomainForm(reqForm *models.DomainDns) error {
+func (_self *ApiCtrl) checkTargetsValid(dnsType uint16, targetAddrs string) error {
 
-	if !utils.String.IsDomain(reqForm.SubDomainName) {
-		return errors.New("子域名格式不符合要求")
+	_TargetAddrs := utils.String.Split(targetAddrs, "\n")
+	for _, targetAddr := range _TargetAddrs {
+
+		if err := _self.checkTargetValid(dnsType, targetAddr); err != nil {
+			return err
+		}
 	}
 
-	switch reqForm.DnsType {
+	return nil
+}
+
+func (_self *ApiCtrl) checkTargetValid(dnsType uint16, targetAddr string) error {
+	switch dnsType {
 	case dns.TypeA:
-		if !utils.String.IsIPv4(reqForm.TargetAddr) {
+		if !utils.String.IsIPv4(targetAddr) {
 			return errors.New("A记录目标应该要为IPv4格式")
 		}
 	case dns.TypeAAAA:
-		if !utils.String.IsIPv6(reqForm.TargetAddr) {
+		if !utils.String.IsIPv6(targetAddr) {
 			return errors.New("AAAA记录目标应该要为IPv6格式")
 		}
 	case dns.TypeCNAME:
-		if !utils.String.IsDomain(reqForm.TargetAddr) {
+		if !utils.String.IsDomain(targetAddr) {
 			return errors.New("CNAME记录目标应该要为域名格式")
 		}
 	case dns.TypeMX:
-		if !utils.String.IsDomain(reqForm.TargetAddr) {
+		if !utils.String.IsDomain(targetAddr) {
 			return errors.New("MX记录目标应该要为域名格式")
 		}
 	case dns.TypeTXT:
@@ -344,6 +352,15 @@ func (_self *ApiCtrl) CheckDomainForm(reqForm *models.DomainDns) error {
 	}
 
 	return nil
+}
+
+func (_self *ApiCtrl) CheckDomainForm(reqForm *models.DomainDns) error {
+
+	if !utils.String.IsDnsDomain(reqForm.SubDomainName) {
+		return errors.New("子域名格式不符合要求")
+	}
+
+	return _self.checkTargetsValid(reqForm.DnsType, reqForm.TargetAddr)
 }
 
 func (_self *ApiCtrl) DelDnsLog(c *gin.Context) {

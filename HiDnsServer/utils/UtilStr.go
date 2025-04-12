@@ -257,6 +257,13 @@ func (_self *UtilStr) IsDomain(domain string) bool {
 	return match
 }
 
+func (_self *UtilStr) IsDnsDomain(domain string) bool {
+	// 域名的正则表达式，允许域名以点号结尾
+	regex := `^([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}\.?$`
+	match, _ := regexp.MatchString(regex, domain)
+	return match
+}
+
 func (_self *UtilStr) IsEMail(input string) bool {
 
 	match, _ := regexp.MatchString("^([a-z0-9A-Z]+[-|\\.]?)+[a-z0-9A-Z]@([a-z0-9A-Z]+(-[a-z0-9A-Z]+)?\\.)+[a-zA-Z]{2,}$", input)
