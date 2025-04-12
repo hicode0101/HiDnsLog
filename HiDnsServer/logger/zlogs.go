@@ -70,8 +70,8 @@ func init() {
 	debugFileHook := lumberjack.Logger{
 		//Filename:   path.Join("logs", time.Now().Format("2006-01-02")+".log"), // 日志文件路径
 		Filename:   path.Join("logs", "app.log"), // 日志文件路径
-		MaxSize:    2048,                         // 每个日志文件保存的最大尺寸 单位：M
-		MaxBackups: 50,                           // 日志文件最多保存多少个备份
+		MaxSize:    1024,                         // 每个日志文件保存的最大尺寸 单位：M
+		MaxBackups: 10,                           // 日志文件最多保存多少个备份
 		MaxAge:     7,                            // 文件最多保存多少天
 		Compress:   false,                        // 是否压缩
 		LocalTime:  true,

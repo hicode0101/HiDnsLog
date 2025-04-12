@@ -81,7 +81,7 @@
         <tr>
           <td style="text-align: right;">域名：</td>
           <td>
-            <n-input v-model:value="detailItem.SubDomainName" placeholder="请输入完整的域名，例如：nice.qq.com" />
+            <n-input v-model:value="detailItem.SubDomainName" placeholder="请输入完整的域名，例如：nice.qq.com" :disabled="isEdit" />
           </td>
         </tr>
         <tr>

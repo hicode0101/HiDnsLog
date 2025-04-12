@@ -61,6 +61,13 @@
             <n-table striped>
               <tbody>
               <tr>
+                <td style="text-align: right;">当前用户：</td>
+                <td>
+                  {{ userName }}
+                </td>
+                <td></td>
+              </tr>
+              <tr>
                 <td style="text-align: right;">原密码：</td>
                 <td>
                   <n-input type="password" show-password-on="mousedown" placeholder="请输入原密码" :maxlength="32" v-model:value="curPassword" />
@@ -110,6 +117,7 @@ const message = useMessage()
 const dialog = useDialog()
 
 const apiServerVersion = ref<string>("v1.0.5");
+const userName = ref<string>("");
 const totalDnsLogs = ref<number>(0);
 const needDnsForward = ref<boolean>(true);
 
@@ -145,6 +153,7 @@ const queryData = async () => {
     console.log(fetchResp);
 
     apiServerVersion.value = fetchResp.ApiServerVersion;
+    userName.value = fetchResp.UserName;
     totalDnsLogs.value = fetchResp.CountDnsLog;
     needDnsForward.value = fetchResp.NeedDnsForward;
 

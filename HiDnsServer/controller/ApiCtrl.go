@@ -129,7 +129,7 @@ func (_self *ApiCtrl) ChangePwd(c *gin.Context) {
 	//从当前上下文中取用户名
 	userName, exist := c.Get("userName")
 	if !exist {
-		logger.Error("获取用户名失败：", err)
+		logger.ErrorMsg("获取用户名失败：", exist)
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "获取用户名失败",
@@ -262,6 +262,17 @@ func (_self *ApiCtrl) DeleteDomain(c *gin.Context) {
 		return
 	}
 
+	//从当前上下文中取用户名
+	userName, exist := c.Get("userName")
+	if !exist {
+		logger.ErrorMsg("获取用户名失败：", exist)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "获取用户名失败",
+		})
+		return
+	}
+
 	result := services.DbServicesS.DelDomainDns(reqForm.SubDomainName)
 	if result == false {
 		logger.Debug("删除返回结果：", result)
@@ -273,6 +284,12 @@ func (_self *ApiCtrl) DeleteDomain(c *gin.Context) {
 
 	//重新刷新缓存
 	services.DnsServerS.LoadDomainDnsToMem()
+
+	sysUser := services.DbServicesS.GetSysUserByUserName(userName.(string))
+	if sysUser == nil || sysUser.UserId == 0 {
+		sysUser.UserId = 0
+	}
+	services.DbServicesS.SysLog(sysUser.UserId, userName.(string), constants.UserOperation, c.ClientIP(), "删除域名解析："+reqForm.SubDomainName)
 
 	c.IndentedJSON(200, gin.H{
 		"code":   0,
@@ -302,9 +319,26 @@ func (_self *ApiCtrl) UpdateDomain(c *gin.Context) {
 		return
 	}
 
+	//从当前上下文中取用户名
+	userName, exist := c.Get("userName")
+	if !exist {
+		logger.ErrorMsg("获取用户名失败：", exist)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "获取用户名失败",
+		})
+		return
+	}
+
 	entity := services.DbServicesS.AutoUpdateByDomainDns(&reqForm)
 	//重新刷新缓存
 	services.DnsServerS.LoadDomainDnsToMem()
+
+	sysUser := services.DbServicesS.GetSysUserByUserName(userName.(string))
+	if sysUser == nil || sysUser.UserId == 0 {
+		sysUser.UserId = 0
+	}
+	services.DbServicesS.SysLog(sysUser.UserId, userName.(string), constants.UserOperation, c.ClientIP(), "删除域名解析："+reqForm.SubDomainName)
 
 	c.IndentedJSON(200, gin.H{
 		"code":   0,
@@ -407,10 +441,18 @@ func (_self *ApiCtrl) LoadOthersData(c *gin.Context) {
 
 	countDnsLog := services.DbServicesS.CountDnsLog()
 
+	//从当前上下文中取用户名
+	userName, exist := c.Get("userName")
+	if !exist {
+		logger.ErrorMsg("获取用户名失败：", exist)
+		userName = "-"
+	}
+
 	c.IndentedJSON(200, gin.H{
 		"code":             0,
 		"msg":              "success",
 		"ApiServerVersion": constants.Version,
+		"UserName":         userName,
 		"CountDnsLog":      countDnsLog,
 		"NeedDnsForward":   services.ConfigS.NeedDnsForward,
 	})

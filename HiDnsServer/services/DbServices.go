@@ -48,7 +48,7 @@ func (_self *DbServices) CountSuperUser() int64 {
 func (_self *DbServices) ChangePwdByUserName(userName, newPassword string) error {
 
 	result := AppOrm.Model(&models.SysUser{}).Where("UserName = ?", userName).Update("PassWord", newPassword)
-	
+
 	return result.Error
 }
 
@@ -88,7 +88,7 @@ func (_self *DbServices) GetDomainDnsByName(subDomainName string) *models.Domain
 	entity := new(models.DomainDns)
 	result := AppOrm.Take(entity, "SubDomainName = ?", subDomainName)
 	if result.Error != nil {
-		logger.Error("AppOrm Error", result.Error)
+		//logger.Error("AppOrm Error", result.Error)
 		return nil
 	}
 	return entity
@@ -98,7 +98,7 @@ func (_self *DbServices) GetDomainDns(subDomainName string, dnsType uint16) *mod
 	entity := new(models.DomainDns)
 	result := AppOrm.Take(entity, "SubDomainName = ? and DnsType = ?", subDomainName, dnsType)
 	if result.Error != nil {
-		logger.Error("AppOrm Error", result.Error)
+		//logger.Error("AppOrm Error", result.Error)
 		return nil
 	}
 	return entity
