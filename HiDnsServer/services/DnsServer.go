@@ -187,6 +187,12 @@ func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter,
 
 	for _, q := range rMsg.Question {
 		logger.Debug("Query Entrance: ", rAddr.Network(), " Remote：", rAddr.String(), " TQ：", len(rMsg.Question), " Question ", q.String())
+
+		if q.Qtype == dns.TypeNS {
+			//如果是NS 查询，直接返回本服务器
+			_self.NsQuery(w, rMsg)
+			return
+		}
 	}
 
 	rQuery := _self.CheckDomainQueryInDbMem(w, rMsg)
@@ -230,6 +236,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 	}
 
 	for _, q := range rMsg.Question {
+
 		domainDns, err := _self.GetDomainDnsFromMem(q.Name)
 
 		if err != nil {
@@ -270,6 +277,8 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 				aMsg.Answer = []dns.RR{&dns.MX{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeMX, Class: dns.ClassINET, Ttl: domainDns.TTL}, Preference: 10, Mx: _self.CheckDomainDnsNameEnd(_targetAddr)}}
 			} else if rQtype == dns.TypeTXT {
 				aMsg.Answer = []dns.RR{&dns.TXT{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeTXT, Class: dns.ClassINET, Ttl: domainDns.TTL}, Txt: []string{_targetAddr}}}
+			} else if rQtype == dns.TypeNS {
+				aMsg.Answer = []dns.RR{&dns.NS{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: domainDns.TTL}, Ns: _targetAddr}}
 			} else {
 				aMsg.SetRcode(rMsg, dns.RcodeNotImplemented)
 			}
@@ -290,6 +299,35 @@ func (_self *DnsServer) NotFindDomain(w dns.ResponseWriter, rMsg *dns.Msg) {
 	//errMsg.SetRcode(rMsg, dns.RcodeRefused)
 	w.WriteMsg(errMsg)
 	logger.Debug("NotFindDomain answered!")
+}
+
+func (_self *DnsServer) NsQuery(w dns.ResponseWriter, rMsg *dns.Msg) {
+	//
+	aMsg := new(dns.Msg)
+	aMsg.SetRcode(rMsg, dns.RcodeSuccess)
+	aMsg.Compress = false
+	aMsg.Authoritative = true
+	if len(ConfigS.MyNS) > 0 {
+		//aMsg.Answer = []dns.RR{&dns.NS{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: 60}, Ns: "test.qq.com"}}
+		//for _, ns := range ConfigS.MyNS {
+		//	aMsg.Answer = append(aMsg.Answer, &dns.NS{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: 60}, Ns: ns})
+		//}
+
+		//aMsg.Ns = aMsg.Answer
+
+		aMsg.Answer = []dns.RR{
+			&dns.NS{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: 3600}, Ns: "ns1.39.104.76.181.nip.io"},
+			&dns.NS{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: 3600}, Ns: "ns2.39.104.76.181.nip.io"},
+		}
+
+		w.WriteMsg(aMsg)
+		logger.Debug("NsQuery answered!", ConfigS.MyNS)
+	} else {
+		aMsg.SetRcode(rMsg, dns.RcodeNotImplemented)
+		w.WriteMsg(aMsg)
+		logger.Debug("NsQuery answered! RcodeNotImplemented")
+	}
+
 }
 
 func (_self *DnsServer) DnsForwardReady() {

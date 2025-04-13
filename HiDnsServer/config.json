@@ -1,8 +1,9 @@
 {
 	"AppName": "HiDnsLog Server",
-	"ServiceName": "dnslog",
+	"ServiceName": "hidns",
 	"DnsServerAddr": ":53",
 	"WebServerAddr": ":8053",
+	"MyNS": ["ns1.39.104.76.181.nip.io","ns2.39.104.76.181.nip.io"],
 	"NeedDnsForward": true,
 	"DnsForwardTo": [
 		{
