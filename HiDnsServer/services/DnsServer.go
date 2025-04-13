@@ -278,7 +278,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			} else if rQtype == dns.TypeTXT {
 				aMsg.Answer = []dns.RR{&dns.TXT{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeTXT, Class: dns.ClassINET, Ttl: domainDns.TTL}, Txt: []string{_targetAddr}}}
 			} else if rQtype == dns.TypeNS {
-				aMsg.Answer = []dns.RR{&dns.NS{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: domainDns.TTL}, Ns: _targetAddr}}
+				aMsg.Answer = []dns.RR{&dns.NS{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: domainDns.TTL}, Ns: _self.CheckDomainDnsNameEnd(_targetAddr)}}
 			} else {
 				aMsg.SetRcode(rMsg, dns.RcodeNotImplemented)
 			}
@@ -308,16 +308,9 @@ func (_self *DnsServer) NsQuery(w dns.ResponseWriter, rMsg *dns.Msg) {
 	aMsg.Compress = false
 	aMsg.Authoritative = true
 	if len(ConfigS.MyNS) > 0 {
-		//aMsg.Answer = []dns.RR{&dns.NS{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: 60}, Ns: "test.qq.com"}}
-		//for _, ns := range ConfigS.MyNS {
-		//	aMsg.Answer = append(aMsg.Answer, &dns.NS{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: 60}, Ns: ns})
-		//}
-
-		//aMsg.Ns = aMsg.Answer
-
-		aMsg.Answer = []dns.RR{
-			&dns.NS{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: 3600}, Ns: "ns1.39.104.76.181.nip.io"},
-			&dns.NS{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: 3600}, Ns: "ns2.39.104.76.181.nip.io"},
+		aMsg.Answer = []dns.RR{}
+		for _, ns := range ConfigS.MyNS {
+			aMsg.Answer = append(aMsg.Answer, &dns.NS{Hdr: dns.RR_Header{Name: rMsg.Question[0].Name, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: 60}, Ns: _self.CheckDomainDnsNameEnd(ns)})
 		}
 
 		w.WriteMsg(aMsg)
