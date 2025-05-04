@@ -14,18 +14,24 @@ import (
 )
 
 type DnsServer struct {
-	UdpServer    *dns.Server
-	TcpServer    *dns.Server
-	WGroup       *sync.WaitGroup
-	BindAddr     string
-	DnsClient    *dns.Client
-	FServerIdx   int
-	MemDomainDns map[string]*models.DomainDnsCache
+	UdpServer        *dns.Server
+	TcpServer        *dns.Server
+	WGroup           *sync.WaitGroup
+	BindAddr         string
+	DnsClient        *dns.Client
+	FServerIdx       int
+	MemDomainDns     map[string]*models.DomainDnsCache
+	MemWildDomainDns map[string]*models.DomainDnsCache
 }
 
 func (_self *DnsServer) CheckDomainDnsNameEnd(subDomainName string) string {
 
 	return utils.Sys.If(utils.String.EndsWith(subDomainName, "."), subDomainName, subDomainName+".").(string)
+}
+
+func (_self *DnsServer) CheckDomainDnsNameBegin(subDomainName string) string {
+
+	return utils.Sys.If(utils.String.StartsWith(subDomainName, "."), subDomainName, "."+subDomainName).(string)
 }
 
 func (_self *DnsServer) GetDomainDnsKeyName(subDomainName string) string {
@@ -34,8 +40,15 @@ func (_self *DnsServer) GetDomainDnsKeyName(subDomainName string) string {
 	return subDomainName
 }
 
+func (_self *DnsServer) GetWildDomainDnsKeyName(subDomainName string) string {
+	subDomainName = _self.CheckDomainDnsNameBegin(subDomainName)
+	subDomainName = _self.CheckDomainDnsNameEnd(subDomainName)
+	return subDomainName
+}
+
 func (_self *DnsServer) LoadDomainDnsToMem() {
 	_self.MemDomainDns = make(map[string]*models.DomainDnsCache)
+	_self.MemWildDomainDns = make(map[string]*models.DomainDnsCache)
 
 	doMainDnsList := DbServicesS.ListAllDomainDns()
 	for _, domainDns := range doMainDnsList {
@@ -43,6 +56,8 @@ func (_self *DnsServer) LoadDomainDnsToMem() {
 		domainDnsCache.FromDomainDns(domainDns)
 		//_self.MemDomainDns[_self.GetDomainDnsKeyName(domainDns.SubDomainName, domainDns.DnsType)] = domainDnsCache
 		_self.MemDomainDns[_self.GetDomainDnsKeyName(domainDns.SubDomainName)] = domainDnsCache
+
+		_self.MemWildDomainDns[_self.GetWildDomainDnsKeyName(domainDns.SubDomainName)] = domainDnsCache
 	}
 
 	//fmt.Println(_self.MemDomainDns)
@@ -51,9 +66,21 @@ func (_self *DnsServer) LoadDomainDnsToMem() {
 func (_self *DnsServer) GetDomainDnsFromMem(subDomainName string) (*models.DomainDnsCache, error) {
 	if v, ok := _self.MemDomainDns[_self.GetDomainDnsKeyName(subDomainName)]; ok {
 		return v, nil
+	} else if v2, ok2 := _self.GetWildDomainDnsFromMem(subDomainName); ok2 {
+		return v2, nil
 	} else {
 		return nil, errors.New("not find subDomain")
 	}
+}
+
+func (_self *DnsServer) GetWildDomainDnsFromMem(subDomainName string) (*models.DomainDnsCache, bool) {
+	for k, v := range _self.MemWildDomainDns {
+		if utils.String.EndsWith(subDomainName, k) {
+			return v, true
+		}
+	}
+
+	return nil, false
 }
 
 func (_self *DnsServer) StartServer() {
@@ -198,6 +225,8 @@ func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter,
 	rQuery := _self.CheckDomainQueryInDbMem(w, rMsg)
 	if !rQuery {
 
+		//需要处理配置好域名的范域名问题
+
 		if !ConfigS.NeedDnsForward {
 			//如果域名转发开关为关闭状态，则直接跳过
 			_self.NotFindDomain(w, rMsg)
@@ -255,7 +284,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 				ipAddr = rAddr.String()
 			}
 			if domainDns.NeedLog {
-				DbServicesS.SaveDnsLog(subDomainName, domainDns.DnsType, ipAddr, _targetAddr)
+				DbServicesS.SaveDnsLog(q.Name, domainDns.DnsType, ipAddr, _targetAddr)
 			}
 
 			//
@@ -288,6 +317,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 		}
 	}
 
+	//返回 true，表示已经处理了域名查询
 	return true
 }
 
@@ -382,5 +412,6 @@ func (_self *DnsServer) CheckDnsForwardInCache(w dns.ResponseWriter, rMsg *dns.M
 		}
 	}
 
+	//返回 true 表示已经返回了数据，不需要继续处理
 	return true
 }
