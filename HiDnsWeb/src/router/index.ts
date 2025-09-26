@@ -7,40 +7,76 @@ import Configs from '../components/Configs.vue';
 import Others from '../components/Others.vue';
 import About from '../components/About.vue';
 
+const basePath = import.meta.env.VITE_APP_BASE_PATH;
 const routes = [
     {
-        path: '/login',
+        path: basePath+'/login',
         component: Login
     },
     {
-        path: '/main',
+        path: basePath+'/main',
         component: Main
     },
     {
-        path: '/DnsLogs',
+        path: basePath+'/DnsLogs',
         component: DnsLogs
     },
     {
-        path: '/DomainList',
+        path: basePath+'/DomainList',
         component: DomainList
     },
     {
-        path: '/Configs',
+        path: basePath+'/Configs',
         component: Configs
     },
     {
-        path: '/Others',
+        path: basePath+'/Others',
         component: Others
     },
     {
-        path: '/About',
+        path: basePath+'/About',
         component: About
+    },
+    {
+        path: '/:pathMatch(.*)*',
+        component: Login
     }
+    
 ];
 
 const router = createRouter({
     history: createWebHistory(),
     routes
 });
+
+/**
+ * 路由守卫
+ */
+router.beforeEach(async (to) => {
+    console.log('beforeEach...',to.path);
+
+    if (to.path.endsWith("/login")){
+        return true;
+    }
+
+    const jwtToken = localStorage.getItem('jwtToken');
+    if (jwtToken && jwtToken.length > 0) {
+        console.log('jwtToken 是有效值');
+        return true;
+    } else {
+        console.log('jwtToken 无效或不存在');
+        //router.push('/login');
+        router.push({ path: basePath+'/login', replace: true });
+    }
+
+});
+
+
+router.afterEach((to) => {
+
+    console.log('afterEach...');
+
+});
+
 
 export default router;

@@ -8,6 +8,7 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 export default defineConfig({
   base: '/console',
   build: {
+    chunkSizeWarningLimit: 1500,
     outDir: './dist/console',
   },
   plugins: [

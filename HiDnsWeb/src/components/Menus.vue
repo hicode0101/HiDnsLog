@@ -24,6 +24,9 @@ import {getMenus, logOut} from '../utils/api.ts';
 
 import { useRouter } from 'vue-router';
 import DnsLogs from "@/components/DnsLogs.vue";
+
+const basePath = import.meta.env.VITE_APP_BASE_PATH;
+
 const router = useRouter();
 
 // 菜单配置
@@ -48,18 +51,18 @@ const handleMenuSelect = (key: string) => {
     //退出登录
     logOut().then((result) => {
       console.log(result);
-      window.open('/login', '_self');
+      window.open(basePath+'/login', '_self');
     });
 
     //
   }else if (key === 'dns-log'){
-    router.push('/DnsLogs');
+    router.push(basePath+'/DnsLogs');
     //
   }else if (key === 'domain-list'){
-    router.push('/DomainList');
+    router.push(basePath+'/DomainList');
     //
   }else if (key === 'others'){
-    router.push('/Others');
+    router.push(basePath+'/Others');
     //
   }else if (key === 'jitang-1'){
     //router.push('/Configs');
@@ -86,10 +89,10 @@ const handleMenuSelect = (key: string) => {
     });
 
   }else if (key === 'about'){
-    router.push('/About');
+    router.push(basePath+'/About');
     //
   }else{
-    router.push('/main');
+    router.push(basePath+'/main');
   }
 
 }

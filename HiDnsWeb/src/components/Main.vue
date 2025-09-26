@@ -21,8 +21,11 @@ import Menus from './Menus.vue';
 
 //没有做欢迎页，直接跳到DnsLogs页面
 import { useRouter } from 'vue-router';
+
+const basePath = import.meta.env.VITE_APP_BASE_PATH;
+
 const router = useRouter();
-router.push('/DnsLogs');
+router.push(basePath+'/DnsLogs');
 
 </script>
 
