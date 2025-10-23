@@ -39,6 +39,8 @@
 
   const router = useRouter();
 
+  const basePath = import.meta.env.VITE_APP_BASE_PATH;
+
   // 表单数据
   const formData = ref({
     username: '',
@@ -87,7 +89,7 @@
     if(result.code == 0){
       // 登录成功，跳转到首页
       console.log('登录成功，跳转到首页');
-      router.push('/main');
+      router.push(basePath+'/main');
       //window.open('https://www.baidu.com', '_blank');
     }else{
       // 登录失败，显示错误信息
