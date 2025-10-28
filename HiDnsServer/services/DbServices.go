@@ -6,8 +6,9 @@ import (
 	"HiDnsServer/models"
 	"HiDnsServer/utils"
 	"fmt"
-	"gorm.io/gorm/clause"
 	"time"
+
+	"gorm.io/gorm/clause"
 )
 
 type DbServices struct {
@@ -28,6 +29,68 @@ func (_self *DbServices) SysLog(userId int64, userName string, logType constants
 	log.LogType = int(logType)
 
 	AppOrm.Create(log)
+}
+
+func (_self *DbServices) ListSysLogByPage(pageParam models.PageParam, logDesc string, logType int) *models.PageData {
+	var entities []*models.SysLog
+
+	db := AppOrm.Model(&models.SysLog{})
+
+	if len(logDesc) > 0 {
+		db = db.Where("LogDesc like ?", fmt.Sprint("%", logDesc, "%"))
+	}
+
+	if logType >= 0 {
+		db = db.Where("LogType = ?", logType)
+	}
+
+	var totalRows int64
+	db.Count(&totalRows)
+
+	pages := utils.Match.Pages(totalRows, int64(pageParam.PSize))
+
+	//db.Order("signedTime desc")
+	if len(pageParam.Sort) > 0 {
+		db = db.Order(clause.OrderByColumn{Column: clause.Column{Name: pageParam.Sort}, Desc: pageParam.Direction == "DESC"})
+	}
+
+	db.Limit(pageParam.PSize).Offset((pageParam.PIndex - 1) * pageParam.PSize).Find(&entities)
+
+	return &models.PageData{PIndex: pageParam.PIndex, PSize: pageParam.PSize, TotalRows: totalRows, Pages: pages, Data: entities}
+
+}
+
+func (_self *DbServices) ListSysUserByPage(pageParam models.PageParam, userName string, nickName string, status int) *models.PageData {
+	var entities []*models.SysUser
+
+	db := AppOrm.Model(&models.SysUser{})
+
+	if len(userName) > 0 {
+		db = db.Where("UserName like ?", fmt.Sprint("%", userName, "%"))
+	}
+
+	if len(nickName) > 0 {
+		db = db.Where("NickName like ?", fmt.Sprint("%", nickName, "%"))
+	}
+
+	if status >= 0 {
+		db = db.Where("Status = ?", status)
+	}
+
+	var totalRows int64
+	db.Count(&totalRows)
+
+	pages := utils.Match.Pages(totalRows, int64(pageParam.PSize))
+
+	//db.Order("signedTime desc")
+	if len(pageParam.Sort) > 0 {
+		db = db.Order(clause.OrderByColumn{Column: clause.Column{Name: pageParam.Sort}, Desc: pageParam.Direction == "DESC"})
+	}
+
+	db.Limit(pageParam.PSize).Offset((pageParam.PIndex - 1) * pageParam.PSize).Find(&entities)
+
+	return &models.PageData{PIndex: pageParam.PIndex, PSize: pageParam.PSize, TotalRows: totalRows, Pages: pages, Data: entities}
+
 }
 
 func (_self *DbServices) GetSysUserByUserName(userName string) *models.SysUser {

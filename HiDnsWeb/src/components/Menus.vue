@@ -61,6 +61,12 @@ const handleMenuSelect = (key: string) => {
   }else if (key === 'domain-list'){
     router.push(basePath+'/DomainList');
     //
+  }else if (key === 'sys-user'){
+    router.push(basePath+'/SysUsers');
+    //
+  }else if (key === 'sys-log'){
+    router.push(basePath+'/SysLogs');
+    //
   }else if (key === 'others'){
     router.push(basePath+'/Others');
     //

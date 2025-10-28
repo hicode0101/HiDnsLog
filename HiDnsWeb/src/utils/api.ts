@@ -21,6 +21,14 @@ export function getMenus(): MenuMixedOption[] {
             key: 'domain-list'
         },
         {
+            label: '其它功能1',
+            key: 'sys-user'
+        },
+        {
+            label: '其它功能2',
+            key: 'sys-log'
+        },
+        {
             label: '其它功能',
             key: 'others'
         },
@@ -110,6 +118,49 @@ export async function logOut(): Promise<boolean> {
     }
     return false;
 }
+
+
+
+export async function fetchSysUserList(
+    page: number,
+    pageSize: number,
+    keyWord?: string
+): Promise<any> {
+    try {
+        const params: { [key: string]: any } = { page, pageSize };
+        if (keyWord) {
+            params.keyWord = keyWord;
+        }
+
+        const response: AxiosResponse = await axiosInstance.post('/api/FindSysUserList', params);
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
+export async function fetchSysLogList(
+    page: number,
+    pageSize: number,
+    keyWord?: string
+): Promise<any> {
+    try {
+        const params: { [key: string]: any } = { page, pageSize };
+        if (keyWord) {
+            params.keyWord = keyWord;
+        }
+
+        const response: AxiosResponse = await axiosInstance.post('/api/FindSysLogList', params);
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
 
 export interface DnsLogData {
     // 根据接口返回的数据结构定义类型

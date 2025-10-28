@@ -5,6 +5,11 @@ type PageForm struct {
 	PageSize int `json:"pageSize"`
 }
 
+type FindKeyWordForm struct {
+	PageForm
+	KeyWord string `json:"keyWord"`
+}
+
 type FindDnsLogsForm struct {
 	PageForm
 	Domain string `json:"domain"`

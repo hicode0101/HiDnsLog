@@ -7,10 +7,11 @@ import (
 	"HiDnsServer/services"
 	"HiDnsServer/utils"
 	"errors"
-	"github.com/gin-gonic/gin"
-	"github.com/miekg/dns"
 	"io"
 	"net/http"
+
+	"github.com/gin-gonic/gin"
+	"github.com/miekg/dns"
 )
 
 type ApiCtrl struct {
@@ -34,6 +35,9 @@ func (_self *ApiCtrl) RegisteRouter(router *gin.Engine) {
 	apiGroup.POST("/ClearAllDnsLog", _self.ClearAllDnsLog)
 	apiGroup.POST("/LoadOthersData", _self.LoadOthersData)
 	apiGroup.POST("/ChangeDnsForward", _self.ChangeDnsForward)
+
+	apiGroup.POST("/FindSysUserList", _self.FindSysUserList)
+	apiGroup.POST("/FindSysLogList", _self.FindSysLogList)
 
 }
 
@@ -189,6 +193,64 @@ func (_self *ApiCtrl) ChangePwd(c *gin.Context) {
 		"code": 0,
 		"msg":  "success",
 	})
+}
+
+func (_self *ApiCtrl) FindSysUserList(c *gin.Context) {
+
+	var reqForm models.FindKeyWordForm
+	err := _self.BindReqParam(c, &reqForm)
+	if err != nil {
+		logger.Error("查询请求参数非法：", err)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "查询请求参数非法",
+		})
+		return
+	}
+
+	keyWord := reqForm.KeyWord
+	pageData := services.DbServicesS.ListSysUserByPage(models.PageParam{
+		PIndex:    reqForm.Page,
+		PSize:     reqForm.PageSize,
+		Sort:      "UserId",
+		Direction: "DESC",
+	}, keyWord, "", -1)
+
+	c.IndentedJSON(200, gin.H{
+		"code":     0,
+		"msg":      "success",
+		"pageData": pageData,
+	})
+
+}
+
+func (_self *ApiCtrl) FindSysLogList(c *gin.Context) {
+
+	var reqForm models.FindKeyWordForm
+	err := _self.BindReqParam(c, &reqForm)
+	if err != nil {
+		logger.Error("查询请求参数非法：", err)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "查询请求参数非法",
+		})
+		return
+	}
+
+	keyWord := reqForm.KeyWord
+	pageData := services.DbServicesS.ListSysLogByPage(models.PageParam{
+		PIndex:    reqForm.Page,
+		PSize:     reqForm.PageSize,
+		Sort:      "LogId",
+		Direction: "DESC",
+	}, keyWord, -1)
+
+	c.IndentedJSON(200, gin.H{
+		"code":     0,
+		"msg":      "success",
+		"pageData": pageData,
+	})
+
 }
 
 func (_self *ApiCtrl) FindDnsLogs(c *gin.Context) {

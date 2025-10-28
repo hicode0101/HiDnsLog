@@ -60,7 +60,7 @@ axiosInstance.interceptors.response.use(
                     localStorage.setItem('jwtToken', "");
                     // 未授权，可能需要跳转到登录页面
                     console.log('未授权，请登录');
-                    window.open('/login?r=1', '_self');
+                    window.open('/console/login?r=1', '_self');
                     break;
                 case 404:
                     // 请求的资源不存在
@@ -77,7 +77,7 @@ axiosInstance.interceptors.response.use(
             // 请求已发送，但没有收到响应
             console.log('没有收到服务器的响应');
             localStorage.setItem('jwtToken', "");
-            window.open('/login?r=2', '_self');
+            window.open('/console/login?r=2', '_self');
         } else {
             // 在设置请求时发生了错误
             console.log('请求设置出错:', error.message);

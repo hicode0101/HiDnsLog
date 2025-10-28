@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import Login from '../components/Login.vue';
 import Main from '../components/Main.vue';
+import SysLogs from '../components/SysLogs.vue';
+import SysUsers from '../components/SysUsers.vue';
 import DnsLogs from '../components/DnsLogs.vue';
 import DomainList from '../components/DomainList.vue';
 import Configs from '../components/Configs.vue';
@@ -16,6 +18,14 @@ const routes = [
     {
         path: basePath+'/main',
         component: Main
+    },
+    {
+        path: basePath+'/SysUsers',
+        component: SysUsers
+    },
+    {
+        path: basePath+'/SysLogs',
+        component: SysLogs
     },
     {
         path: basePath+'/DnsLogs',

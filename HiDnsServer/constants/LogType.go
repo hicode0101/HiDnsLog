@@ -7,7 +7,7 @@ import (
 
 type LogType int
 
-// 0:系统日志,1:登录日志,2:操作日志
+// 0:系统日志,1:登录日志,2:操作日志,3:登录失败
 const (
 	Sys = iota
 	Login
