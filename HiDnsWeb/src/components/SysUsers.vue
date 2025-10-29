@@ -59,6 +59,7 @@ import {
 } from 'naive-ui'
 import { NText } from 'naive-ui';
 import { h } from 'vue';
+//import type { DataTableColumns } from 'naive-ui'
 import Menus from './Menus.vue';
 import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
 
