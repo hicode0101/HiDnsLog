@@ -32,8 +32,10 @@
                 :data="tableData"
                 :pagination="pagination"
                 :remote="true"
+                :single-line="false"
                 @update:page="handlePageChange"
                 style="width: 100%"
+
             />
           </n-card>
 
@@ -55,7 +57,8 @@ import {
   NDataTable,
   NH1, useDialog,useMessage
 } from 'naive-ui'
-
+import { NText } from 'naive-ui';
+import { h } from 'vue';
 import Menus from './Menus.vue';
 import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
 
@@ -71,22 +74,27 @@ const columns = [
   {
     title: '用户ID',
     key: 'UserId',
-    width: 80
+    width: 80,
+    align: 'center'
   },
   {
     title: '用户名',
     key: 'UserName',
-    width: 180
+    width: 150,
+    align: 'center',
+    resizable: false
   },
   {
     title: '昵称',
     key: 'NickName',
-    width: 180
+    width: 150,
+    align: 'center'
   },
   {
     title: '用户状态',
     key: 'Status',
     width: 80,
+    align: 'center',
     render: (row :any) => {
       interface TypeMap {
         [key: number]: number | string;
@@ -96,20 +104,28 @@ const columns = [
         0: '禁用',
         1: '启用'
       }
-      return typeMap[row.Status] || '未知'
+      const colorMap :TypeMap = {
+        0: '#ff0000',
+        1: 'green'
+      }
+      //
+      return h(NText,{ style: { color: colorMap[row.Status] } },typeMap[row.Status]);
+      //return typeMap[row.Status] || '未知'
     }
   },
   {
     title: '是否超管',
     key: 'SuperUser',
     width: 80,
+    align: 'center',
     render: (row :any) => {
 
       if (row.SuperUser == true) {
-        return "是";
+        return h(NText,{ style: { color: '#3459cf' } },"是");
       }else{
-        return "否"
+        return h(NText,{ style: { color: '#b5b3b3' } },"否");
       }
+
 
     }
   },
@@ -117,6 +133,7 @@ const columns = [
     title: '创建时间',
     key: 'CreateTime',
     width: 180,
+    align: 'center',
     render: (row :any) => {
       return dayjs(row.CreateTime).format('YYYY-MM-DD HH:mm:ss');
     }
@@ -125,6 +142,7 @@ const columns = [
     title: '更新时间',
     key: 'LastUpdate',
     width: 180,
+    align: 'center',
     render: (row :any) => {
       return dayjs(row.LastUpdate).format('YYYY-MM-DD HH:mm:ss');
     }
@@ -180,7 +198,7 @@ const query = async () => {
 // 组件挂载时获取数据
 onMounted(() => {
   query();
-  const intervalId = setInterval(query, 2000);
+
 });
 
 
@@ -289,4 +307,8 @@ onMounted(() => {
     padding: 88px 12px 12px;
   }
 }
+
+
+
+
 </style>

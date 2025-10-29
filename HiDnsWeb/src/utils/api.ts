@@ -21,11 +21,11 @@ export function getMenus(): MenuMixedOption[] {
             key: 'domain-list'
         },
         {
-            label: '其它功能1',
+            label: '系统用户',
             key: 'sys-user'
         },
         {
-            label: '其它功能2',
+            label: '系统日志',
             key: 'sys-log'
         },
         {

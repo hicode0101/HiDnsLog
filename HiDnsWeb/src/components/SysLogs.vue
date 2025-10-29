@@ -32,6 +32,7 @@
                 :data="tableData"
                 :pagination="pagination"
                 :remote="true"
+                :single-line="false"
                 @update:page="handlePageChange"
                 style="width: 100%"
             />
@@ -71,17 +72,20 @@ const columns = [
   {
     title: '日志ID',
     key: 'LogId',
-    width: 80
+    width: 80,
+    align: 'center'
   },
   {
     title: '用户名',
     key: 'UserName',
-    width: 180
+    width: 150,
+    align: 'center'
   },
   {
     title: '日志类型',
     key: 'LogType',
-    width: 180,
+    width: 120,
+    align: 'center',
     render: (row :any) => {
       interface TypeMap {
         [key: number]: number | string;
@@ -97,21 +101,24 @@ const columns = [
     }
   },
   {
+    title: '日志信息',
+    key: 'LogDesc',
+    titleAlign: 'center'
+  },
+  {
     title: '用户IP',
     key: 'IpAddr',
-    width: 180
+    width: 150,
+    titleAlign: 'center'
   },
   {
     title: '记录时间',
     key: 'LogTime',
     width: 180,
+    align: 'center',
     render: (row :any) => {
       return dayjs(row.LogTime).format('YYYY-MM-DD HH:mm:ss');
     }
-  },
-  {
-    title: '日志信息',
-    key: 'LogDesc'
   }
 ]
 
@@ -164,7 +171,6 @@ const query = async () => {
 // 组件挂载时获取数据
 onMounted(() => {
   query();
-  const intervalId = setInterval(query, 2000);
 });
 
 
