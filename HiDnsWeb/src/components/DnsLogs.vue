@@ -27,7 +27,16 @@
                 删除日志
               </n-button>
             </n-form-item>
-
+            <n-form-item>
+              <n-switch v-model:value="autoFresh" @update:value="handleAutoFresh">
+                <template #checked>
+                  自动刷新中...
+                </template>
+                <template #unchecked>
+                  自动刷新已关闭
+                </template>
+              </n-switch>
+            </n-form-item>
           </n-form>
 
 
@@ -69,6 +78,8 @@ import dayjs from "dayjs";
 
 const message = useMessage()
 const dialog = useDialog()
+
+const autoFresh = ref(false);
 
 let dnsTypeOptions = ['A', 'AAAA', 'CNAME', 'MX'].map(
     v => ({
@@ -160,7 +171,7 @@ const handlePageChange = (newPage: number) => {
 // 表单数据
 const formData = ref<{ domain: string; dnsType: number }>({
   domain: '',
-  dnsType: 0
+  dnsType: 0,
 });
 
 
@@ -213,12 +224,23 @@ const query = async () => {
 }
 
 
+// 存储定时器 ID（初始为 null）
+let intervalId: number | null = null;
+const handleAutoFresh = async (isAutoFresh: boolean) => {
+  //console.log('状态更新成功', isAutoFresh);
+  if(isAutoFresh === true){
+    intervalId = setInterval(query, 2000);
+    console.log('intervalId', intervalId);
+  }else{
+    clearInterval(intervalId);
+  }
+}
 
 
 // 组件挂载时获取数据
 onMounted(() => {
   query();
-  const intervalId = setInterval(query, 2000);
+
 });
 
 
