@@ -110,7 +110,7 @@ const columns = [
         1: '#09b80e'
       }
       //
-      return h(NText,{ style: { color: colorMap[row.Status] } },typeMap[row.Status]);
+      return h(NText,{ style: { color: colorMap[row.Status] } },{default: () => typeMap[row.Status]});
       //return typeMap[row.Status] || '未知'
     }
   },
@@ -122,9 +122,9 @@ const columns = [
     render: (row :any) => {
 
       if (row.SuperUser == true) {
-        return h(NText,{ type: "success" },"是");
+        return h(NText,{ type: "success" },{default: () => '是'});
       }else{
-        return h(NText,{ type: "info" },"否");
+        return h(NText,{ type: "info" },{default: () => '否'});
       }
 
 

@@ -7,10 +7,11 @@ import (
 	"HiDnsServer/services"
 	"HiDnsServer/utils"
 	"fmt"
-	"github.com/gin-gonic/gin"
 	"io"
 	"net/http"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 type AuthCtrl struct {
@@ -157,6 +158,7 @@ func (_self *AuthCtrl) AuthLogin(c *gin.Context) {
 	services.DbServicesS.SysLog(sysUser.UserId, sysUser.UserName, constants.Login, c.ClientIP(), "登录成功")
 
 	token := services.JwtAuthS.GenToken(sysUser.UserName)
+	isSuper := sysUser.SuperUser
 
-	c.JSON(http.StatusOK, gin.H{"code": 0, "msg": "success", "token": token})
+	c.JSON(http.StatusOK, gin.H{"code": 0, "msg": "success", "token": token, "isSuper": isSuper})
 }

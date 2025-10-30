@@ -92,6 +92,7 @@ export async function authLogin(userName: string,passWord: string): Promise<any>
 
         if (response.data.code === 0) {
             localStorage.setItem('jwtToken', response.data.token);
+            localStorage.setItem('isSuper', response.data.isSuper);
         }
 
         return response.data;
@@ -109,6 +110,7 @@ export async function logOut(): Promise<boolean> {
 
         if (response.data.code === 0) {
             localStorage.setItem('jwtToken', "");
+            localStorage.setItem('isSuper', "");
             return true;
         }
 

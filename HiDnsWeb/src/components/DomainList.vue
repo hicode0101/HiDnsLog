@@ -252,9 +252,9 @@ const columns = [
     width: 100,
     render: (row :any) => {
       if(row.NeedLog === true){
-        return h(NTag, { size: 'tiny', type: 'success', round: true}, '是');
+        return h(NTag, { size: 'tiny', type: 'success', round: true}, {default: () => '是'});
       }else{
-        return h(NTag, { size: 'tiny', type: 'default', round: true}, '否');
+        return h(NTag, { size: 'tiny', type: 'default', round: true}, {default: () => '否'});
       }
     }
   },
@@ -269,8 +269,8 @@ const columns = [
     title: '操作',
     key: 'oprations',
     render: (row :any) => [
-      h(NButton, { size: 'tiny', type: 'default', onClick: () => editData(row) }, '编辑'),
-      h(NButton, { size: 'tiny', type: 'default',onClick: () => delData(row) }, '删除')
+      h(NButton, { size: 'tiny', type: 'default', onClick: () => editData(row) }, {default: () => '编辑'}),
+      h(NButton, { size: 'tiny', type: 'default',onClick: () => delData(row) }, {default: () => '删除'})
     ]
   }
 ]

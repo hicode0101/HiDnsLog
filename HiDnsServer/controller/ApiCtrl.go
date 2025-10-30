@@ -7,6 +7,7 @@ import (
 	"HiDnsServer/services"
 	"HiDnsServer/utils"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 
@@ -74,6 +75,22 @@ func (_self *ApiCtrl) AuthIntercepter() gin.HandlerFunc {
 		context.Set("userName", claims["sub"])
 		context.Next()
 	}
+}
+
+func (_self *ApiCtrl) CheckSuperUser(c *gin.Context) bool {
+	//从当前上下文中取用户名
+	userName, exist := c.Get("userName")
+	if !exist {
+		return false
+	}
+
+	//从数据库中查询用户权限
+	sysUser := services.DbServicesS.GetSysUserByUserName(userName.(string))
+	if sysUser == nil || sysUser.UserId == 0 {
+		return false
+	}
+
+	return sysUser.SuperUser
 }
 
 func (_self *ApiCtrl) Logout(c *gin.Context) {
@@ -197,6 +214,15 @@ func (_self *ApiCtrl) ChangePwd(c *gin.Context) {
 
 func (_self *ApiCtrl) FindSysUserList(c *gin.Context) {
 
+	if !_self.CheckSuperUser(c) {
+		logger.ErrorMsg("权限不足")
+		c.JSON(http.StatusForbidden, gin.H{
+			"code": 1,
+			"msg":  "权限不足",
+		})
+		return
+	}
+
 	var reqForm models.FindKeyWordForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
@@ -225,6 +251,15 @@ func (_self *ApiCtrl) FindSysUserList(c *gin.Context) {
 }
 
 func (_self *ApiCtrl) FindSysLogList(c *gin.Context) {
+
+	if !_self.CheckSuperUser(c) {
+		logger.ErrorMsg("权限不足")
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "权限不足",
+		})
+		return
+	}
 
 	var reqForm models.FindKeyWordForm
 	err := _self.BindReqParam(c, &reqForm)
@@ -400,7 +435,7 @@ func (_self *ApiCtrl) UpdateDomain(c *gin.Context) {
 	if sysUser == nil || sysUser.UserId == 0 {
 		sysUser.UserId = 0
 	}
-	services.DbServicesS.SysLog(sysUser.UserId, userName.(string), constants.UserOperation, c.ClientIP(), "删除域名解析："+reqForm.SubDomainName)
+	services.DbServicesS.SysLog(sysUser.UserId, userName.(string), constants.UserOperation, c.ClientIP(), fmt.Sprint("更新域名解析：", entity.SubDomainName, " / ", dns.Type(entity.DnsType).String(), " / ", entity.TTL, " / ", entity.TargetAddr))
 
 	c.IndentedJSON(200, gin.H{
 		"code":   0,
