@@ -9,7 +9,9 @@ export interface MenuItem {
     key: string;
     children?: MenuItem[];
 }
-export function getMenus(): MenuMixedOption[] {
+export function getMenus1(): MenuMixedOption[] {
+
+
     // 菜单配置
     const menuItems = [
         {
@@ -55,6 +57,67 @@ export function getMenus(): MenuMixedOption[] {
             key: 'logout'
         }
     ];
+
+    return menuItems;
+}
+
+export function getMenus(): MenuMixedOption[] {
+
+    let isSuper = localStorage.getItem('isSuper') === 'true'
+
+    // 菜单配置
+    const menuItems = [
+        {
+            label: 'DNS日志',
+            key: 'dns-log'
+        },
+        {
+            label: '域名解析',
+            key: 'domain-list'
+        }
+
+
+    ];
+
+    if (isSuper) {
+        menuItems.push({
+                label: '系统用户',
+                key: 'sys-user'
+            },
+            {
+                label: '系统日志',
+                key: 'sys-log'
+            });
+    }
+
+
+
+    menuItems.push({
+            label: '其它功能',
+            key: 'others'
+        },
+        {
+            label: '心灵鸡汤',
+            key: 'jitang',
+            children: [
+                {
+                    label: '鸡汤1',
+                    key: 'jitang-1'
+                },
+                {
+                    label: '鸡汤2',
+                    key: 'jitang-2'
+                }
+            ]
+        },
+        {
+            label: '关于',
+            key: 'about'
+        },
+        {
+            label: '退出系统',
+            key: 'logout'
+        });
 
     return menuItems;
 }
