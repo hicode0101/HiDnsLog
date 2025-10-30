@@ -107,7 +107,7 @@ const columns = [
       }
       const colorMap :TypeMap = {
         0: '#ff0000',
-        1: 'green'
+        1: '#09b80e'
       }
       //
       return h(NText,{ style: { color: colorMap[row.Status] } },typeMap[row.Status]);
@@ -122,9 +122,9 @@ const columns = [
     render: (row :any) => {
 
       if (row.SuperUser == true) {
-        return h(NText,{ style: { color: '#3459cf' } },"是");
+        return h(NText,{ type: "success" },"是");
       }else{
-        return h(NText,{ style: { color: '#b5b3b3' } },"否");
+        return h(NText,{ type: "info" },"否");
       }
 
 

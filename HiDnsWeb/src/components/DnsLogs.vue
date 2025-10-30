@@ -20,7 +20,7 @@
               <n-input v-model:value="formData.domain" placeholder="请输入域名关键字" />
             </n-form-item>
             <n-form-item>
-              <n-button type="success" @click="handleSearch">搜索</n-button>
+              <n-button type="success" @click="handleSearch">搜索/刷新</n-button>
             </n-form-item>
             <n-form-item>
               <n-button type="error" @click="clearDnsLogs">
@@ -80,6 +80,9 @@ const message = useMessage()
 const dialog = useDialog()
 
 const autoFresh = ref(false);
+
+
+
 
 let dnsTypeOptions = ['A', 'AAAA', 'CNAME', 'MX'].map(
     v => ({
@@ -224,21 +227,43 @@ const query = async () => {
 }
 
 
-// 存储定时器 ID（初始为 null）
-let intervalId: number | null = null;
+
 const handleAutoFresh = async (isAutoFresh: boolean) => {
   //console.log('状态更新成功', isAutoFresh);
   if(isAutoFresh === true){
-    intervalId = setInterval(query, 2000);
+    let intervalId = setInterval(query, 2000);
     console.log('intervalId', intervalId);
+    //存储计时器ID
+    localStorage.setItem('intervalId', intervalId.toString());
+    localStorage.setItem('autoFresh', '1');
   }else{
-    clearInterval(intervalId);
+    localStorage.setItem('autoFresh', '0');
+    let intervalId = localStorage.getItem('intervalId');
+    clearInterval(Number(intervalId));
   }
 }
 
+const checkeAutoFreshStatus = () => {
+
+  const isAutoFresh = localStorage.getItem('autoFresh');
+  if (isAutoFresh && isAutoFresh.length > 0) {
+    //console.log('jwtToken 是有效值');
+    autoFresh.value = isAutoFresh === "1";
+  } else {
+    autoFresh.value = false;
+  }
+
+  //
+  let intervalId = localStorage.getItem('intervalId');
+  clearInterval(Number(intervalId));
+
+  handleAutoFresh(autoFresh.value);
+
+}
 
 // 组件挂载时获取数据
 onMounted(() => {
+  checkeAutoFreshStatus();
   query();
 
 });
