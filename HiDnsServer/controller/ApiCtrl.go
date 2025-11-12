@@ -34,6 +34,7 @@ func (_self *ApiCtrl) RegisteRouter(router *gin.Engine) {
 
 	apiGroup.POST("/DelDnsLog", _self.DelDnsLog)
 	apiGroup.POST("/ClearAllDnsLog", _self.ClearAllDnsLog)
+	apiGroup.POST("/LoadVersionInfo", _self.LoadVersionInfo)
 	apiGroup.POST("/LoadOthersData", _self.LoadOthersData)
 	apiGroup.POST("/ChangeDnsForward", _self.ChangeDnsForward)
 
@@ -531,6 +532,16 @@ func (_self *ApiCtrl) ClearAllDnsLog(c *gin.Context) {
 		"code":   0,
 		"msg":    "success",
 		"result": result,
+	})
+}
+
+func (_self *ApiCtrl) LoadVersionInfo(c *gin.Context) {
+
+	c.IndentedJSON(200, gin.H{
+		"code":             0,
+		"msg":              "success",
+		"ApiServerVersion": constants.Version,
+		"AuthWX":           constants.AuthWX,
 	})
 }
 

@@ -20,12 +20,16 @@
                 </td>
               </tr>
               <tr>
+                <td style="text-align: right;">后端端版本：</td>
+                <td>{{ apiServerVersion }}</td>
+              </tr>
+              <tr>
                 <td style="text-align: right;">前端版本：</td>
                 <td>v1.0.5</td>
               </tr>
               <tr>
                 <td style="text-align: right;">作者微信：</td>
-                <td>hicode0101</td>
+                <td>{{ authWX }}</td>
               </tr>
 
               </tbody>
@@ -39,6 +43,26 @@
 
 <script setup lang="ts">
 import Menus from './Menus.vue';
+import {onMounted, ref} from "vue";
+import {doLoadVersionInfo} from "@/utils/api.ts";
+
+const apiServerVersion = ref<string>("v1.0.5");
+const authWX = ref<string>("hicode0101");
+
+const queryData = async () => {
+  doLoadVersionInfo().then((fetchResp) => {
+    console.log(fetchResp);
+
+    apiServerVersion.value = fetchResp.ApiServerVersion;
+    authWX.value = fetchResp.AuthWX;
+
+  });
+}
+
+// 组件挂载时获取数据
+onMounted(() => {
+  queryData();
+});
 
 </script>
 

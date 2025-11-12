@@ -107,6 +107,10 @@ export function getMenus(): MenuMixedOption[] {
                 {
                     label: '鸡汤2',
                     key: 'jitang-2'
+                },
+                {
+                    label: '鸡汤3',
+                    key: 'jitang-3'
                 }
             ]
         },
@@ -327,6 +331,18 @@ export async function doClearAllDnsLog(): Promise<any> {
     try {
 
         const response: AxiosResponse = await axiosInstance.post('/api/ClearAllDnsLog', {Rnd: Math.random()});
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
+export async function doLoadVersionInfo(): Promise<any> {
+    try {
+
+        const response: AxiosResponse = await axiosInstance.post('/api/LoadVersionInfo', {Rnd: Math.random()});
         //console.log(response);
         return response.data;
     } catch (error) {

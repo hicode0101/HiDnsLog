@@ -18,13 +18,6 @@
             <n-table striped>
               <tbody>
               <tr>
-                <td style="text-align: right;">后端服务版本：</td>
-                <td>
-                  {{ apiServerVersion }}
-                </td>
-                <td></td>
-              </tr>
-              <tr>
                 <td style="text-align: right;">当前DNS日志数：</td>
                 <td>
                   {{ totalDnsLogs }}
@@ -116,7 +109,6 @@ import {ref,onMounted} from "vue";
 const message = useMessage()
 const dialog = useDialog()
 
-const apiServerVersion = ref<string>("v1.0.5");
 const userName = ref<string>("");
 const totalDnsLogs = ref<number>(0);
 const needDnsForward = ref<boolean>(true);
@@ -152,7 +144,6 @@ const queryData = async () => {
   doLoadOthersData().then((fetchResp) => {
     console.log(fetchResp);
 
-    apiServerVersion.value = fetchResp.ApiServerVersion;
     userName.value = fetchResp.UserName;
     totalDnsLogs.value = fetchResp.CountDnsLog;
     needDnsForward.value = fetchResp.NeedDnsForward;

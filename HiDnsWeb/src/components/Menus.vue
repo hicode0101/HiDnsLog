@@ -87,7 +87,19 @@ const handleMenuSelect = (key: string) => {
     //
     dialog.success({
       title: '提示',
-      content: '当你做白帽子时，请切换到“坏”人模式',
+      content: '当你做白帽子时，请切换到“坏”人模式！',
+      positiveText: '我知道了',
+      onPositiveClick: () => {
+        //message.success('Got it！')
+      }
+    });
+
+  }else if (key === 'jitang-3'){
+    //router.push('/Configs');
+    //
+    dialog.success({
+      title: '提示',
+      content: '大胆猜想，并验证它！',
       positiveText: '我知道了',
       onPositiveClick: () => {
         //message.success('Got it！')
