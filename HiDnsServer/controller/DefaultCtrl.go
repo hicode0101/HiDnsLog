@@ -2,15 +2,16 @@ package controller
 
 import (
 	"HiDnsServer/logger"
-	"github.com/gin-gonic/gin"
 	"io/ioutil"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 type DefaultCtrl struct {
 }
 
-func (_self *DefaultCtrl) RegisteRouter(router *gin.Engine) {
+func (_self *DefaultCtrl) RegisterRouter(router *gin.Engine) {
 
 	router.GET("/", _self.Index)
 	router.GET("/ping", _self.Ping)

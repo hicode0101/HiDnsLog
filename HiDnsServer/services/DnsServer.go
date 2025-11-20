@@ -7,10 +7,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/miekg/dns"
 	"net"
 	"sync"
 	"time"
+
+	"github.com/miekg/dns"
 )
 
 type DnsServer struct {
@@ -50,7 +51,7 @@ func (_self *DnsServer) LoadDomainDnsToMem() {
 	_self.MemDomainDns = make(map[string]*models.DomainDnsCache)
 	_self.MemWildDomainDns = make(map[string]*models.DomainDnsCache)
 
-	doMainDnsList := DbServicesS.ListAllDomainDns()
+	doMainDnsList := DbDnsServicesS.ListAllDomainDns()
 	for _, domainDns := range doMainDnsList {
 		domainDnsCache := new(models.DomainDnsCache)
 		domainDnsCache.FromDomainDns(domainDns)
@@ -284,7 +285,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 				ipAddr = rAddr.String()
 			}
 			if domainDns.NeedLog {
-				DbServicesS.SaveDnsLog(q.Name, domainDns.DnsType, ipAddr, _targetAddr)
+				DbDnsServicesS.SaveDnsLog(q.Name, domainDns.DnsType, ipAddr, _targetAddr)
 			}
 
 			//

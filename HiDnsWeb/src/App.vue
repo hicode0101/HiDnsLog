@@ -25,11 +25,11 @@ onMounted(() => {
 
 <template>
   <n-config-provider>
-  <n-message-provider>
-    <n-dialog-provider>
-      <router-view></router-view>
-    </n-dialog-provider>
-  </n-message-provider>
+    <n-message-provider placement="bottom-right">
+      <n-dialog-provider>
+        <router-view></router-view>
+      </n-dialog-provider>
+    </n-message-provider>
   </n-config-provider>
 </template>
 

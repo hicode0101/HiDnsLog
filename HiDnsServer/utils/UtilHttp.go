@@ -24,19 +24,19 @@ func (_self *HttpResp) ToString() string {
 	return string(_self.Datas)
 }
 
-type UtilHttp struct {
+type utilHttp struct {
 	once     sync.Once
-	instance *UtilHttp
+	instance *utilHttp
 }
 
-func (_self *UtilHttp) GetInstance() *UtilHttp {
+func (_self *utilHttp) GetInstance() *utilHttp {
 	_self.once.Do(func() {
-		_self.instance = new(UtilHttp)
+		_self.instance = new(utilHttp)
 	})
 	return _self.instance
 }
 
-func (_self *UtilHttp) SimpleHead(reqUrl string, timeout time.Duration) *HttpResp {
+func (_self *utilHttp) SimpleHead(reqUrl string, timeout time.Duration) *HttpResp {
 
 	req, err := http.NewRequest("HEAD", reqUrl, nil)
 	if err != nil {
@@ -58,7 +58,7 @@ func (_self *UtilHttp) SimpleHead(reqUrl string, timeout time.Duration) *HttpRes
 	}
 }
 
-func (_self *UtilHttp) SimpleGet(reqUrl string, timeout time.Duration) *HttpResp {
+func (_self *utilHttp) SimpleGet(reqUrl string, timeout time.Duration) *HttpResp {
 
 	req, err := http.NewRequest("GET", reqUrl, nil)
 	if err != nil {
@@ -82,7 +82,7 @@ func (_self *UtilHttp) SimpleGet(reqUrl string, timeout time.Duration) *HttpResp
 	}
 }
 
-func (_self *UtilHttp) Get(reqUrl string, headerParam map[string]string, timeout time.Duration) (resp *HttpResp, err error) {
+func (_self *utilHttp) Get(reqUrl string, headerParam map[string]string, timeout time.Duration) (resp *HttpResp, err error) {
 
 	req, err := http.NewRequest("GET", reqUrl, nil)
 	if err != nil {
@@ -111,7 +111,7 @@ func (_self *UtilHttp) Get(reqUrl string, headerParam map[string]string, timeout
 
 }
 
-func (_self *UtilHttp) SimplePost(reqUrl string, timeout time.Duration) *HttpResp {
+func (_self *utilHttp) SimplePost(reqUrl string, timeout time.Duration) *HttpResp {
 	req, err := http.NewRequest("POST", reqUrl, nil)
 	if err != nil {
 		return &HttpResp{-500, err.Error(), nil}
@@ -136,7 +136,7 @@ func (_self *UtilHttp) SimplePost(reqUrl string, timeout time.Duration) *HttpRes
 	}
 }
 
-func (_self *UtilHttp) Post(reqUrl string, headerParam map[string]string, param map[string]string, timeout time.Duration) (resp *HttpResp, err error) {
+func (_self *utilHttp) Post(reqUrl string, headerParam map[string]string, param map[string]string, timeout time.Duration) (resp *HttpResp, err error) {
 
 	var paramBuf bytes.Buffer
 	paramBuf.WriteString("curTime=" + Date.GetCurrentTime())
@@ -171,7 +171,7 @@ func (_self *UtilHttp) Post(reqUrl string, headerParam map[string]string, param 
 	}
 }
 
-func (_self *UtilHttp) HttpPostJson(reqUrl string, json string, timeout time.Duration) (resp *HttpResp, err error) {
+func (_self *utilHttp) HttpPostJson(reqUrl string, json string, timeout time.Duration) (resp *HttpResp, err error) {
 	req, err := http.NewRequest("POST", reqUrl, strings.NewReader(json))
 	if err != nil {
 		return &HttpResp{-500, err.Error(), nil}, err
@@ -197,14 +197,14 @@ func (_self *UtilHttp) HttpPostJson(reqUrl string, json string, timeout time.Dur
 
 }
 
-func (_self *UtilHttp) UrlEncode(input string) string {
+func (_self *utilHttp) UrlEncode(input string) string {
 	if String.IsEmpty(input) {
 		return ""
 	}
 	return url.QueryEscape(input)
 }
 
-func (_self *UtilHttp) UrlDecode(input string) string {
+func (_self *utilHttp) UrlDecode(input string) string {
 	if String.IsEmpty(input) {
 		return ""
 	}

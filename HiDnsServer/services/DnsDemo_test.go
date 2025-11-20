@@ -49,7 +49,7 @@ func Test_Insert_Subdomain_demo(t *testing.T) {
 	domainDns.DnsType = dns.TypeA
 	domainDns.TTL = 3600
 	domainDns.TargetAddr = "127.0.0.1"
-	DbServicesS.SaveDomainDns(domainDns)
+	DbDnsServicesS.SaveDomainDns(domainDns)
 }
 
 func Test_Insert_Subdomain_demo2(t *testing.T) {
@@ -59,5 +59,5 @@ func Test_Insert_Subdomain_demo2(t *testing.T) {
 	domainDns.DnsType = dns.TypeA
 	domainDns.TTL = 0
 	domainDns.TargetAddr = "127.0.0.1"
-	DbServicesS.SaveDomainDns(domainDns)
+	DbDnsServicesS.SaveDomainDns(domainDns)
 }

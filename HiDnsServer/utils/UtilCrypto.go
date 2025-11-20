@@ -8,16 +8,16 @@ import (
 )
 
 // 生成32位md5字串
-type UtilCrypto struct {
+type utilCrypto struct {
 }
 
-func (_self *UtilCrypto) GetMd5(input string) string {
+func (_self *utilCrypto) GetMd5(input string) string {
 	hash := md5.New()
 	hash.Write([]byte(input))
 	return hex.EncodeToString(hash.Sum(nil))
 }
 
-func (_self *UtilCrypto) GetSaltMD5(input, salt string) string {
+func (_self *utilCrypto) GetSaltMD5(input, salt string) string {
 	hash := md5.New()
 	//salt = "salt123456" //盐值
 	io.WriteString(hash, input+salt)

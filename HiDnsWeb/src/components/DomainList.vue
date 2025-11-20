@@ -46,7 +46,7 @@
 
 
 
-  <n-modal v-model:show="showModal" preset="card" style="width: 600px; height: 650px;">
+  <n-modal v-model:show="showModal" preset="card" draggable :mask-closable="false" :on-after-leave="handleAfterLeave" style="width: 600px; height: 650px;">
     <template #header>
       <div>
 
@@ -387,6 +387,10 @@ const saveData = () => {
   });
 
 
+}
+
+const handleAfterLeave = () => {
+  query();
 }
 
 // 组件挂载时获取数据

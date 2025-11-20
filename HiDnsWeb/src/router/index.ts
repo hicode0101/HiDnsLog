@@ -5,8 +5,10 @@ import SysLogs from '../components/SysLogs.vue';
 import SysUsers from '../components/SysUsers.vue';
 import DnsLogs from '../components/DnsLogs.vue';
 import DomainList from '../components/DomainList.vue';
+import QuickOpr from '../components/QuickOpr.vue';
 import Configs from '../components/Configs.vue';
-import Others from '../components/Others.vue';
+import ChangePW from '../components/ChangePW.vue';
+import ServerInfo from '../components/ServerInfo.vue';
 import About from '../components/About.vue';
 
 const basePath = import.meta.env.VITE_APP_BASE_PATH;
@@ -40,12 +42,20 @@ const routes = [
         component: Configs
     },
     {
-        path: basePath+'/Others',
-        component: Others
+        path: basePath+'/ServerInfo',
+        component: ServerInfo
+    },
+    {
+        path: basePath+'/ChangePw',
+        component: ChangePW
     },
     {
         path: basePath+'/About',
         component: About
+    },
+    {
+        path: basePath+'/QuickOpr',
+        component: QuickOpr
     },
     {
         path: '/:pathMatch(.*)*',

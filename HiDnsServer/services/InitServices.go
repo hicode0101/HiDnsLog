@@ -3,6 +3,7 @@ package services
 import (
 	"HiDnsServer/logger"
 	"HiDnsServer/models"
+
 	"github.com/muesli/cache2go"
 	//"gorm.io/driver/sqlite"
 	"github.com/glebarez/sqlite"
@@ -14,8 +15,9 @@ var (
 	MemCache *cache2go.CacheTable
 	AppOrm   *gorm.DB
 
-	DbServicesS *DbServices
-	JwtAuthS    *JwtAuthServices
+	DbSysServicesS *DbSysServices
+	DbDnsServicesS *DbDnsServices
+	JwtAuthS       *JwtAuthServices
 
 	DnsServerS *DnsServer
 )
@@ -29,7 +31,8 @@ func init() {
 
 	loadOrm()
 
-	DbServicesS = new(DbServices)
+	DbSysServicesS = new(DbSysServices)
+	DbDnsServicesS = new(DbDnsServices)
 	JwtAuthS = new(JwtAuthServices)
 
 	loadJwt()

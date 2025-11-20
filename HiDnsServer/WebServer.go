@@ -4,18 +4,20 @@ import (
 	"HiDnsServer/controller"
 	"HiDnsServer/logger"
 	"HiDnsServer/models"
+	"HiDnsServer/services"
 	"HiDnsServer/utils"
 	"encoding/gob"
 	"fmt"
-	"github.com/gin-contrib/cors"
-	"github.com/gin-gonic/gin"
-	"github.com/natefinch/lumberjack"
-	"go.uber.org/zap/zapcore"
 	"html/template"
 	"io/ioutil"
 	"net/http"
 	"path"
 	"time"
+
+	"github.com/gin-contrib/cors"
+	"github.com/gin-gonic/gin"
+	"github.com/natefinch/lumberjack"
+	"go.uber.org/zap/zapcore"
 )
 
 type WebServer struct {
@@ -54,6 +56,10 @@ func (_self *WebServer) StartWebServer() {
 
 	//router.StaticFS("/console", http.FS(consoleFiles))
 
+	vueForGinRoute := services.NewVueForGinRoute(consoleFiles, "/console/", "/console/assets/", "/console/index.html")
+	vueForGinRoute.ReadyToWork()
+	router.NoRoute(vueForGinRoute.NoRouteForVueHandler)
+
 	fileServer := http.FileServer(http.FS(consoleFiles))
 	router.NoRoute(func(c *gin.Context) {
 		if utils.String.StartsWith(c.Request.URL.Path, "/console/") {
@@ -84,9 +90,10 @@ func (_self *WebServer) StartWebServer() {
 }
 
 func (_self *WebServer) RegisteRouter(router *gin.Engine) {
-	new(controller.DefaultCtrl).RegisteRouter(router)
-	new(controller.AuthCtrl).RegisteRouter(router)
-	new(controller.ApiCtrl).RegisteRouter(router)
+	new(controller.DefaultCtrl).RegisterRouter(router)
+	new(controller.AuthCtrl).RegisterRouter(router)
+	new(controller.SysApiCtrl).RegisterRouter(router)
+	new(controller.DnsApiCtrl).RegisterRouter(router)
 }
 
 func (_self *WebServer) formatAsDate(t time.Time) string {

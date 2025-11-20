@@ -51,7 +51,7 @@ const handleMenuSelect = (key: string) => {
     //退出登录
     logOut().then((result) => {
       console.log(result);
-      window.open(basePath+'/login', '_self');
+      window.open(basePath+'/login?r=3', '_self');
     });
 
     //
@@ -67,8 +67,11 @@ const handleMenuSelect = (key: string) => {
   }else if (key === 'sys-log'){
     router.push(basePath+'/SysLogs');
     //
-  }else if (key === 'others'){
-    router.push(basePath+'/Others');
+  }else if (key === 'server-info'){
+    router.push(basePath+'/ServerInfo');
+    //
+  }else if (key === 'change-pw'){
+    router.push(basePath+'/ChangePw');
     //
   }else if (key === 'jitang-1'){
     //router.push('/Configs');
@@ -106,6 +109,9 @@ const handleMenuSelect = (key: string) => {
       }
     });
 
+  }else if (key === 'quick-opr'){
+    router.push(basePath+'/QuickOpr');
+    //
   }else if (key === 'about'){
     router.push(basePath+'/About');
     //

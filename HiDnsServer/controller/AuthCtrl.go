@@ -17,7 +17,7 @@ import (
 type AuthCtrl struct {
 }
 
-func (_self *AuthCtrl) RegisteRouter(router *gin.Engine) {
+func (_self *AuthCtrl) RegisterRouter(router *gin.Engine) {
 
 	router.POST("/authLogin", _self.AuthLogin)
 }
@@ -86,7 +86,7 @@ func (_self *AuthCtrl) AuthLogin(c *gin.Context) {
 		}
 	}
 
-	sysUser := services.DbServicesS.GetSysUserByUserName(userName)
+	sysUser := services.DbSysServicesS.GetSysUserByUserName(userName)
 	if sysUser == nil || sysUser.UserId == 0 {
 		//记录登录失败检查到全局缓存
 		var loginFail *models.LoginFail
@@ -137,7 +137,7 @@ func (_self *AuthCtrl) AuthLogin(c *gin.Context) {
 			return
 		} else {
 			//记录失败日志
-			services.DbServicesS.SysLog(sysUser.UserId, sysUser.UserName, constants.LoginFailed, c.ClientIP(), "连续密码错误")
+			services.DbSysServicesS.SysLog(sysUser.UserId, sysUser.UserName, constants.LoginFailed, c.ClientIP(), "连续密码错误")
 
 			//
 			c.JSON(http.StatusOK, gin.H{
@@ -155,7 +155,7 @@ func (_self *AuthCtrl) AuthLogin(c *gin.Context) {
 	services.MemCache.Delete(uKey)
 
 	//登录成功后，记录登录日志
-	services.DbServicesS.SysLog(sysUser.UserId, sysUser.UserName, constants.Login, c.ClientIP(), "登录成功")
+	services.DbSysServicesS.SysLog(sysUser.UserId, sysUser.UserName, constants.Login, c.ClientIP(), "登录成功")
 
 	token := services.JwtAuthS.GenToken(sysUser.UserName)
 	isSuper := sysUser.SuperUser

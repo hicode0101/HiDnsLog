@@ -1,6 +1,7 @@
-
+import axios from 'axios';
+import type {AxiosError, AxiosResponse} from "axios";
 import axiosInstance from './axiosInstance.ts';
-import type {AxiosResponse} from "axios";
+
 import {ref} from "vue";
 import type {MenuMixedOption} from "naive-ui/es/menu/src/interface";
 
@@ -9,57 +10,7 @@ export interface MenuItem {
     key: string;
     children?: MenuItem[];
 }
-export function getMenus1(): MenuMixedOption[] {
 
-
-    // 菜单配置
-    const menuItems = [
-        {
-            label: 'DNS日志',
-            key: 'dns-log'
-        },
-        {
-            label: '域名解析',
-            key: 'domain-list'
-        },
-        {
-            label: '系统用户',
-            key: 'sys-user'
-        },
-        {
-            label: '系统日志',
-            key: 'sys-log'
-        },
-        {
-            label: '其它功能',
-            key: 'others'
-        },
-        {
-            label: '心灵鸡汤',
-            key: 'jitang',
-            children: [
-                {
-                    label: '鸡汤1',
-                    key: 'jitang-1'
-                },
-                {
-                    label: '鸡汤2',
-                    key: 'jitang-2'
-                }
-            ]
-        },
-        {
-            label: '关于',
-            key: 'about'
-        },
-        {
-            label: '退出系统',
-            key: 'logout'
-        }
-    ];
-
-    return menuItems;
-}
 
 export function getMenus(): MenuMixedOption[] {
 
@@ -74,6 +25,10 @@ export function getMenus(): MenuMixedOption[] {
         {
             label: '域名解析',
             key: 'domain-list'
+        },
+        {
+            label: '快捷功能',
+            key: 'quick-opr'
         }
 
 
@@ -94,7 +49,17 @@ export function getMenus(): MenuMixedOption[] {
 
     menuItems.push({
             label: '其它功能',
-            key: 'others'
+            key: 'others',
+            children: [
+                {
+                    label: '修改密码',
+                    key: 'change-pw'
+                },
+                {
+                    label: '服务器信息',
+                    key: 'server-info'
+                }
+            ]
         },
         {
             label: '心灵鸡汤',
@@ -145,7 +110,7 @@ export function getMenus(): MenuMixedOption[] {
 // const data = ref<any>(null);
 // const fetchData = async () => {
 //     try {
-//         const response = await axiosInstance.post('/api/FindDnsLogs');
+//         const response = await axiosInstance.post('/m/api/FindDnsLogs');
 //         data.value = response.data;
 //     } catch (error) {
 //         console.error('请求出错:', error);
@@ -165,15 +130,21 @@ export async function authLogin(userName: string,passWord: string): Promise<any>
         return response.data;
     } catch (error) {
         console.error('请求出错:', error);
+        if (axios.isAxiosError(error)){
+            return {"code":-1, "msg": error.message};
+        }else{
+
+            return {"code":-1, "msg":"auth req error"};
+        }
     }
-    return {"code":-1, "msg":"error"};
+    
 }
 
 export async function logOut(): Promise<boolean> {
     try {
         const token = localStorage.getItem('jwtToken') || '';
         const params: { [key: string]: any } = { token };
-        const response = await axiosInstance.post('/api/Logout', params);
+        const response = await axiosInstance.post('/m/api/Logout', params);
 
         if (response.data.code === 0) {
             localStorage.setItem('jwtToken', "");
@@ -201,7 +172,7 @@ export async function fetchSysUserList(
             params.keyWord = keyWord;
         }
 
-        const response: AxiosResponse = await axiosInstance.post('/api/FindSysUserList', params);
+        const response: AxiosResponse = await axiosInstance.post('/m/api/FindSysUserList', params);
         //console.log(response);
         return response.data;
     } catch (error) {
@@ -221,7 +192,7 @@ export async function fetchSysLogList(
             params.keyWord = keyWord;
         }
 
-        const response: AxiosResponse = await axiosInstance.post('/api/FindSysLogList', params);
+        const response: AxiosResponse = await axiosInstance.post('/m/api/FindSysLogList', params);
         //console.log(response);
         return response.data;
     } catch (error) {
@@ -250,7 +221,7 @@ export async function fetchDnsLogs(
         if (domain) {
             params.domain = domain;
         }
-        const response: AxiosResponse = await axiosInstance.post('/api/FindDnsLogs', params);
+        const response: AxiosResponse = await axiosInstance.post('/m/api/FindDnsLogs', params);
         //console.log(response);
         return response.data;
     } catch (error) {
@@ -275,7 +246,7 @@ export async function fetchDomainList(
         if (DnsType) {
             params.DnsType = DnsType;
         }
-        const response: AxiosResponse = await axiosInstance.post('/api/FindDomainList', params);
+        const response: AxiosResponse = await axiosInstance.post('/m/api/FindDomainList', params);
         //console.log(response);
         return response.data;
     } catch (error) {
@@ -289,7 +260,7 @@ export async function deleteDomain(
 ): Promise<any> {
     try {
 
-        const response: AxiosResponse = await axiosInstance.post('/api/DeleteDomain', {SubDomainName:SubDomainName});
+        const response: AxiosResponse = await axiosInstance.post('/m/api/DeleteDomain', {SubDomainName:SubDomainName});
         //console.log(response);
         return response.data;
     } catch (error) {
@@ -303,7 +274,7 @@ export async function updateDomain(
 ): Promise<any> {
     try {
 
-        const response: AxiosResponse = await axiosInstance.post('/api/UpdateDomain', domainData);
+        const response: AxiosResponse = await axiosInstance.post('/m/api/UpdateDomain', domainData);
         //console.log(response);
         return response.data;
     } catch (error) {
@@ -318,7 +289,7 @@ export async function doClearDnsLogs(
 ): Promise<any> {
     try {
 
-        const response: AxiosResponse = await axiosInstance.post('/api/DelDnsLog', {DomainNameKeyWord:DomainNameKeyWord});
+        const response: AxiosResponse = await axiosInstance.post('/m/api/DelDnsLog', {DomainNameKeyWord:DomainNameKeyWord});
         //console.log(response);
         return response.data;
     } catch (error) {
@@ -330,7 +301,7 @@ export async function doClearDnsLogs(
 export async function doClearAllDnsLog(): Promise<any> {
     try {
 
-        const response: AxiosResponse = await axiosInstance.post('/api/ClearAllDnsLog', {Rnd: Math.random()});
+        const response: AxiosResponse = await axiosInstance.post('/m/api/ClearAllDnsLog', {Rnd: Math.random()});
         //console.log(response);
         return response.data;
     } catch (error) {
@@ -342,7 +313,20 @@ export async function doClearAllDnsLog(): Promise<any> {
 export async function doLoadVersionInfo(): Promise<any> {
     try {
 
-        const response: AxiosResponse = await axiosInstance.post('/api/LoadVersionInfo', {Rnd: Math.random()});
+        const response: AxiosResponse = await axiosInstance.post('/m/api/LoadVersionInfo', {Rnd: Math.random()});
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
+
+export async function doLoadServerInfo(): Promise<any> {
+    try {
+
+        const response: AxiosResponse = await axiosInstance.post('/m/api/LoadServerInfo', {Rnd: Math.random()});
         //console.log(response);
         return response.data;
     } catch (error) {
@@ -354,7 +338,19 @@ export async function doLoadVersionInfo(): Promise<any> {
 export async function doLoadOthersData(): Promise<any> {
     try {
 
-        const response: AxiosResponse = await axiosInstance.post('/api/LoadOthersData', {Rnd: Math.random()});
+        const response: AxiosResponse = await axiosInstance.post('/m/api/LoadOthersData', {Rnd: Math.random()});
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
+export async function doLoadOtherDnsData(): Promise<any> {
+    try {
+
+        const response: AxiosResponse = await axiosInstance.post('/m/api/LoadOtherDnsData', {Rnd: Math.random()});
         //console.log(response);
         return response.data;
     } catch (error) {
@@ -368,7 +364,7 @@ export async function doChangeDnsForward(
 ): Promise<any> {
     try {
 
-        const response: AxiosResponse = await axiosInstance.post('/api/ChangeDnsForward', {NeedDnsForward:NeedDnsForward});
+        const response: AxiosResponse = await axiosInstance.post('/m/api/ChangeDnsForward', {NeedDnsForward:NeedDnsForward});
         //console.log(response);
         return response.data;
     } catch (error) {
@@ -383,7 +379,7 @@ export async function doChangePwd(
 ): Promise<any> {
     try {
 
-        const response: AxiosResponse = await axiosInstance.post('/api/ChangePwd', {CurrPassword:CurrPassword,NewPassword:NewPassword});
+        const response: AxiosResponse = await axiosInstance.post('/m/api/ChangePwd', {CurrPassword:CurrPassword,NewPassword:NewPassword});
         //console.log(response);
         return response.data;
     } catch (error) {

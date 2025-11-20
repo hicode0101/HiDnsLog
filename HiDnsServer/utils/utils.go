@@ -1,15 +1,16 @@
 package utils
 
 var (
-	Sys        = new(UtilSys)
-	Json       = new(UtilJson)
-	String     = new(UtilStr)
-	Date       = new(UtilDate)
-	Crypto     = new(UtilCrypto)
-	Match      = new(UtilMatch)
-	Collection = new(UtilCollection)
-	Http       = new(UtilHttp)
-	File       = new(UtilFile)
+	Sys        = new(utilSys)
+	Json       = new(utilJson)
+	String     = new(utilStr)
+	Date       = new(utilDate)
+	Crypto     = new(utilCrypto)
+	Match      = new(utilMatch)
+	Collection = new(utilCollection)
+	Bytes      = new(utilBytes)
+	Http       = new(utilHttp)
+	File       = new(utilFile)
 )
 
 func init() {
