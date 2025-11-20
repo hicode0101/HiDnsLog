@@ -5,12 +5,10 @@ import (
 	"HiDnsServer/logger"
 	"HiDnsServer/models"
 	"HiDnsServer/services"
-	"HiDnsServer/utils"
 	"encoding/gob"
 	"fmt"
 	"html/template"
 	"io/ioutil"
-	"net/http"
 	"path"
 	"time"
 
@@ -59,17 +57,6 @@ func (_self *WebServer) StartWebServer() {
 	vueForGinRoute := services.NewVueForGinRoute(consoleFiles, "/console/", "/console/assets/", "/console/index.html")
 	vueForGinRoute.ReadyToWork()
 	router.NoRoute(vueForGinRoute.NoRouteForVueHandler)
-
-	fileServer := http.FileServer(http.FS(consoleFiles))
-	router.NoRoute(func(c *gin.Context) {
-		if utils.String.StartsWith(c.Request.URL.Path, "/console/") {
-			fileServer.ServeHTTP(c.Writer, c.Request)
-		} else {
-			//c.HTML(http.StatusNotFound, "404.html", nil)
-			c.Redirect(http.StatusFound, "/console/index.html")
-		}
-
-	})
 
 	// 配置 CORS 中间件
 	config := cors.DefaultConfig()

@@ -17,7 +17,7 @@ export function getMenus(): MenuMixedOption[] {
     let isSuper = localStorage.getItem('isSuper') === 'true'
 
     // 菜单配置
-    const menuItems = [
+    const menuItems: MenuMixedOption[] = [
         {
             label: 'DNS日志',
             key: 'dns-log'

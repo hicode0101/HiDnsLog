@@ -68,7 +68,9 @@ const dialog = useDialog()
 
 
 // 表格列配置
-const columns = [
+const columns = ref<any[]>([]);
+
+columns.value = [
   {
     title: '日志ID',
     key: 'LogId',

@@ -210,7 +210,9 @@ let dnsTypeOptions = [
 
 
 // 表格列配置
-const columns = [
+const columns = ref<any[]>([]);
+
+columns.value = [
   {
     title: '域名',
     key: 'SubDomainName',
