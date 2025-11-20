@@ -34,6 +34,7 @@ func (_self *DnsApiCtrl) RegisterRouter(router *gin.Engine) {
 	apiGroup.POST("/ClearAllDnsLog", _self.ClearAllDnsLog)
 
 	apiGroup.POST("/ChangeDnsForward", _self.ChangeDnsForward)
+	apiGroup.POST("/ChangeDebugLog", _self.ChangeDebugLog)
 
 	apiGroup.POST("/LoadOtherDnsData", _self.LoadOtherDnsData)
 
@@ -306,10 +307,11 @@ func (_self *DnsApiCtrl) LoadOtherDnsData(c *gin.Context) {
 	countDnsLog := services.DbDnsServicesS.CountDnsLog()
 
 	c.IndentedJSON(200, gin.H{
-		"code":           0,
-		"msg":            "success",
-		"CountDnsLog":    countDnsLog,
-		"NeedDnsForward": services.ConfigS.NeedDnsForward,
+		"code":            0,
+		"msg":             "success",
+		"CountDnsLog":     countDnsLog,
+		"NeedDnsForward":  services.ConfigS.NeedDnsForward,
+		"ConsoleDebugLog": services.ConfigS.ConsoleDebugLog,
 	})
 }
 
@@ -332,5 +334,27 @@ func (_self *DnsApiCtrl) ChangeDnsForward(c *gin.Context) {
 		"code":           0,
 		"msg":            "success",
 		"NeedDnsForward": services.ConfigS.NeedDnsForward,
+	})
+}
+
+func (_self *DnsApiCtrl) ChangeDebugLog(c *gin.Context) {
+	var reqForm models.ChangeDebugLogForm
+	err := _self.BindReqParam(c, &reqForm)
+	if err != nil {
+		logger.Error("请求参数非法：", err)
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "请求参数非法",
+		})
+		return
+	}
+
+	services.ConfigS.ConsoleDebugLog = reqForm.ConsoleDebugLog
+	services.StoresConfig()
+
+	c.IndentedJSON(200, gin.H{
+		"code":            0,
+		"msg":             "success",
+		"ConsoleDebugLog": services.ConfigS.ConsoleDebugLog,
 	})
 }

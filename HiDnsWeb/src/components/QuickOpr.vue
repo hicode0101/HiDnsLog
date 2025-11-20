@@ -40,7 +40,13 @@
                 </td>
                 <td></td>
               </tr>
-
+              <tr>
+                <td style="text-align: right;">后端详细日志输出：</td>
+                <td>
+                  <n-switch v-model:value="consoleDebugLog" @update:value="onChangeConsoleDebugLog" />
+                </td>
+                <td></td>
+              </tr>
 
               </tbody>
             </n-table>
@@ -57,6 +63,7 @@
 import Menus from './Menus.vue';
 
 import {
+  doChangeDebugLog,
   doChangeDnsForward,
   doChangePwd,
   doClearAllDnsLog,
@@ -72,6 +79,7 @@ const dialog = useDialog()
 
 const totalDnsLogs = ref<number>(0);
 const needDnsForward = ref<boolean>(true);
+const consoleDebugLog = ref<boolean>(true);
 
 
 const clearDnsLogs = () => {
@@ -103,6 +111,7 @@ const queryData = async () => {
 
     totalDnsLogs.value = fetchResp.CountDnsLog;
     needDnsForward.value = fetchResp.NeedDnsForward;
+    consoleDebugLog.value = fetchResp.ConsoleDebugLog;
 
   });
 }
@@ -111,6 +120,19 @@ function onChangeNeedDnsForward(value: boolean){
   console.log(value);
   needDnsForward.value = value;
   doChangeDnsForward(value).then((resp) => {
+    if(resp.code==0){
+      message.info("操作成功！");
+    }else{
+      message.error("操作失败！");
+    }
+  });
+
+}
+
+function onChangeConsoleDebugLog(value: boolean){
+  console.log(value);
+  consoleDebugLog.value = value;
+  doChangeDebugLog(value).then((resp) => {
     if(resp.code==0){
       message.info("操作成功！");
     }else{

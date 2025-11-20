@@ -33,6 +33,10 @@ type ChangeDnsForwardForm struct {
 	NeedDnsForward bool `json:"NeedDnsForward"`
 }
 
+type ChangeDebugLogForm struct {
+	ConsoleDebugLog bool `json:"ConsoleDebugLog"`
+}
+
 type ChangePwdForm struct {
 	CurrPassword string `json:"CurrPassword"`
 	NewPassword  string `json:"NewPassword"`

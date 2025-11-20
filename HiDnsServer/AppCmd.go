@@ -5,8 +5,9 @@ import (
 	"HiDnsServer/logger"
 	"HiDnsServer/services"
 	"HiDnsServer/utils"
-	"github.com/kardianos/service"
 	"sync"
+
+	"github.com/kardianos/service"
 )
 
 type AppCmd struct {
@@ -14,6 +15,7 @@ type AppCmd struct {
 }
 
 func (_self *AppCmd) CmdHandler(action string) error {
+	logger.Debug("ServiceName", serviceName)
 	logger.Debug("CmdHandler", action)
 	var err error
 

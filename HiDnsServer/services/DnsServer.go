@@ -214,7 +214,9 @@ func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter,
 	rAddr := w.RemoteAddr()
 
 	for _, q := range rMsg.Question {
-		logger.Debug("Query Entrance: ", rAddr.Network(), " Remote：", rAddr.String(), " TQ：", len(rMsg.Question), " Question ", q.String())
+		if ConfigS.ConsoleDebugLog {
+			logger.Debug("Query Entrance: ", rAddr.Network(), " Remote：", rAddr.String(), " TQ：", len(rMsg.Question), " Question ", q.String())
+		}
 
 		if q.Qtype == dns.TypeNS {
 			//如果是NS 查询，直接返回本服务器
@@ -329,7 +331,9 @@ func (_self *DnsServer) NotFindDomain(w dns.ResponseWriter, rMsg *dns.Msg) {
 	errMsg.SetRcode(rMsg, dns.RcodeNameError)
 	//errMsg.SetRcode(rMsg, dns.RcodeRefused)
 	w.WriteMsg(errMsg)
-	logger.Debug("NotFindDomain answered!")
+	if ConfigS.ConsoleDebugLog {
+		logger.Debug("NotFindDomain answered!")
+	}
 }
 
 func (_self *DnsServer) NsQuery(w dns.ResponseWriter, rMsg *dns.Msg) {

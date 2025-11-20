@@ -373,6 +373,20 @@ export async function doChangeDnsForward(
     }
 }
 
+export async function doChangeDebugLog(
+    ConsoleDebugLog: boolean
+): Promise<any> {
+    try {
+
+        const response: AxiosResponse = await axiosInstance.post('/m/api/ChangeDebugLog', {ConsoleDebugLog:ConsoleDebugLog});
+        //console.log(response);
+        return response.data;
+    } catch (error) {
+        console.error('Error:', error);
+        return {code:-1, msg:"error"};
+    }
+}
+
 export async function doChangePwd(
     CurrPassword: string,
     NewPassword: string
