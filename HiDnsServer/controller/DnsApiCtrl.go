@@ -293,6 +293,15 @@ func (_self *DnsApiCtrl) DelDnsLog(c *gin.Context) {
 
 func (_self *DnsApiCtrl) ClearAllDnsLog(c *gin.Context) {
 
+	if !_self.CheckSuperUser(c) {
+		logger.Warn("操作失败，需超管权限")
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "操作失败，需超管权限",
+		})
+		return
+	}
+	
 	result := services.DbDnsServicesS.ClearAllDnsLog()
 
 	c.IndentedJSON(200, gin.H{
@@ -316,6 +325,16 @@ func (_self *DnsApiCtrl) LoadOtherDnsData(c *gin.Context) {
 }
 
 func (_self *DnsApiCtrl) ChangeDnsForward(c *gin.Context) {
+
+	if !_self.CheckSuperUser(c) {
+		logger.Warn("操作失败，需超管权限")
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "操作失败，需超管权限",
+		})
+		return
+	}
+
 	var reqForm models.ChangeDnsForwardForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
@@ -338,6 +357,16 @@ func (_self *DnsApiCtrl) ChangeDnsForward(c *gin.Context) {
 }
 
 func (_self *DnsApiCtrl) ChangeDebugLog(c *gin.Context) {
+
+	if !_self.CheckSuperUser(c) {
+		logger.Warn("操作失败，需超管权限")
+		c.JSON(http.StatusOK, gin.H{
+			"code": 1,
+			"msg":  "操作失败，需超管权限",
+		})
+		return
+	}
+
 	var reqForm models.ChangeDebugLogForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {

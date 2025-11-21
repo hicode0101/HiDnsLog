@@ -227,10 +227,10 @@ func (_self *SysApiCtrl) LoadServerInfo(c *gin.Context) {
 func (_self *SysApiCtrl) FindSysUserList(c *gin.Context) {
 
 	if !_self.CheckSuperUser(c) {
-		logger.ErrorMsg("权限不足")
-		c.JSON(http.StatusForbidden, gin.H{
+		logger.Warn("操作失败，需超管权限")
+		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
-			"msg":  "权限不足",
+			"msg":  "操作失败，需超管权限",
 		})
 		return
 	}
@@ -265,10 +265,10 @@ func (_self *SysApiCtrl) FindSysUserList(c *gin.Context) {
 func (_self *SysApiCtrl) FindSysLogList(c *gin.Context) {
 
 	if !_self.CheckSuperUser(c) {
-		logger.ErrorMsg("权限不足")
+		logger.Warn("操作失败，需超管权限")
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
-			"msg":  "权限不足",
+			"msg":  "操作失败，需超管权限",
 		})
 		return
 	}

@@ -91,11 +91,11 @@ const clearDnsLogs = () => {
     positiveText: '确定',
     onPositiveClick: () => {
       doClearAllDnsLog().then((resp) => {
-        if(resp.result){
+        if(resp.code==0){
           queryData();
           message.info("清除成功！");
         }else{
-          message.error("清除失败！");
+          message.error(resp.msg);
         }
       });
 
@@ -123,8 +123,9 @@ function onChangeNeedDnsForward(value: boolean){
     if(resp.code==0){
       message.info("操作成功！");
     }else{
-      message.error("操作失败！");
+      message.error(resp.msg);
     }
+    queryData();
   });
 
 }
@@ -136,8 +137,10 @@ function onChangeConsoleDebugLog(value: boolean){
     if(resp.code==0){
       message.info("操作成功！");
     }else{
-      message.error("操作失败！");
+      message.error(resp.msg);
+
     }
+    queryData();
   });
 
 }
