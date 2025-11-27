@@ -290,6 +290,10 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 				DbDnsServicesS.SaveDnsLog(q.Name, domainDns.DnsType, ipAddr, _targetAddr)
 			}
 
+			_answeredDomain := subDomainName
+			//兼容任意二级域名的泛域名，都按该二级域名的解析返回
+			_answeredDomain = q.Name
+
 			//
 			aMsg := new(dns.Msg)
 			//执行 SetRcode，会在 SetReply 中会自动复制 Question，
@@ -299,24 +303,24 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			//rQtype := q.Qtype
 			rQtype := domainDns.DnsType
 			if rQtype == dns.TypeA {
-				aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: domainDns.TTL}, A: net.ParseIP(_targetAddr)}}
+				aMsg.Answer = []dns.RR{&dns.A{Hdr: dns.RR_Header{Name: _answeredDomain, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: domainDns.TTL}, A: net.ParseIP(_targetAddr)}}
 			} else if rQtype == dns.TypeAAAA {
-				aMsg.Answer = []dns.RR{&dns.AAAA{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeAAAA, Class: dns.ClassINET, Ttl: domainDns.TTL}, AAAA: net.ParseIP(_targetAddr)}}
+				aMsg.Answer = []dns.RR{&dns.AAAA{Hdr: dns.RR_Header{Name: _answeredDomain, Rrtype: dns.TypeAAAA, Class: dns.ClassINET, Ttl: domainDns.TTL}, AAAA: net.ParseIP(_targetAddr)}}
 			} else if rQtype == dns.TypeCNAME {
-				//aMsg.Question = []dns.Question{{Name: subDomainName, Qtype: dns.TypeCNAME, Qclass: dns.ClassINET}}
-				aMsg.Answer = []dns.RR{&dns.CNAME{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeCNAME, Class: dns.ClassINET, Ttl: domainDns.TTL}, Target: _self.CheckDomainDnsNameEnd(_targetAddr)}}
+				//aMsg.Question = []dns.Question{{Name: _answeredDomain, Qtype: dns.TypeCNAME, Qclass: dns.ClassINET}}
+				aMsg.Answer = []dns.RR{&dns.CNAME{Hdr: dns.RR_Header{Name: _answeredDomain, Rrtype: dns.TypeCNAME, Class: dns.ClassINET, Ttl: domainDns.TTL}, Target: _self.CheckDomainDnsNameEnd(_targetAddr)}}
 			} else if rQtype == dns.TypeMX {
-				aMsg.Answer = []dns.RR{&dns.MX{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeMX, Class: dns.ClassINET, Ttl: domainDns.TTL}, Preference: 10, Mx: _self.CheckDomainDnsNameEnd(_targetAddr)}}
+				aMsg.Answer = []dns.RR{&dns.MX{Hdr: dns.RR_Header{Name: _answeredDomain, Rrtype: dns.TypeMX, Class: dns.ClassINET, Ttl: domainDns.TTL}, Preference: 10, Mx: _self.CheckDomainDnsNameEnd(_targetAddr)}}
 			} else if rQtype == dns.TypeTXT {
-				aMsg.Answer = []dns.RR{&dns.TXT{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeTXT, Class: dns.ClassINET, Ttl: domainDns.TTL}, Txt: []string{_targetAddr}}}
+				aMsg.Answer = []dns.RR{&dns.TXT{Hdr: dns.RR_Header{Name: _answeredDomain, Rrtype: dns.TypeTXT, Class: dns.ClassINET, Ttl: domainDns.TTL}, Txt: []string{_targetAddr}}}
 			} else if rQtype == dns.TypeNS {
-				aMsg.Answer = []dns.RR{&dns.NS{Hdr: dns.RR_Header{Name: subDomainName, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: domainDns.TTL}, Ns: _self.CheckDomainDnsNameEnd(_targetAddr)}}
+				aMsg.Answer = []dns.RR{&dns.NS{Hdr: dns.RR_Header{Name: _answeredDomain, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: domainDns.TTL}, Ns: _self.CheckDomainDnsNameEnd(_targetAddr)}}
 			} else {
 				aMsg.SetRcode(rMsg, dns.RcodeNotImplemented)
 			}
 
 			w.WriteMsg(aMsg)
-			logger.Info("Answered Domain：", subDomainName, " TTL：", domainDns.TTL, " DnsType：", dns.Type(domainDns.DnsType).String(), " Target：", _targetAddr)
+			logger.Info("Answered Domain：", _answeredDomain, " TTL：", domainDns.TTL, " DnsType：", dns.Type(domainDns.DnsType).String(), " Target：", _targetAddr)
 		}
 	}
 
