@@ -200,10 +200,10 @@ func (_self *DnsApiCtrl) UpdateDomain(c *gin.Context) {
 	services.DnsServerS.LoadDomainDnsToMem()
 
 	sysUser := services.DbSysServicesS.GetSysUserByUserName(userName.(string))
-	if sysUser == nil || sysUser.UserId == 0 {
-		sysUser.UserId = 0
-	}
-	services.DbSysServicesS.SysLog(sysUser.UserId, userName.(string), constants.UserOperation, c.ClientIP(), fmt.Sprint("更新域名解析：", entity.SubDomainName, " / ", dns.Type(entity.DnsType).String(), " / ", entity.TTL, " / ", entity.TargetAddr))
+
+	logMsg := fmt.Sprint("更新域名解析：", reqForm.SubDomainName, " / ", dns.Type(reqForm.DnsType).String(), " / ", reqForm.TTL, " / ", reqForm.TargetAddr)
+
+	services.DbSysServicesS.SysLog(sysUser.UserId, userName.(string), constants.UserOperation, c.ClientIP(), logMsg)
 
 	c.IndentedJSON(200, gin.H{
 		"code":   0,
@@ -301,7 +301,7 @@ func (_self *DnsApiCtrl) ClearAllDnsLog(c *gin.Context) {
 		})
 		return
 	}
-	
+
 	result := services.DbDnsServicesS.ClearAllDnsLog()
 
 	c.IndentedJSON(200, gin.H{
