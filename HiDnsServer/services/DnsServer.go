@@ -231,9 +231,18 @@ func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter,
 		//需要处理配置好域名的范域名问题
 
 		if !ConfigS.NeedDnsForward {
-			//如果域名转发开关为关闭状态，则直接跳过
-			_self.NotFindDomain(w, rMsg)
-			return
+			//如果是本机发起的DNS请求，则正常解析
+			ipAddr, _, errAddr := _self.GetIPAndPort(rAddr)
+			if errAddr != nil {
+				logger.Error("GetIPAndPort error", errAddr)
+			}
+
+			if ipAddr != "127.0.0.1" {
+				//如果域名转发开关为关闭状态，且不是本地IP，则直接跳过
+				_self.NotFindDomain(w, rMsg)
+				return
+			}
+
 		}
 
 		if len(ConfigS.DnsForwardTo) == 0 {
