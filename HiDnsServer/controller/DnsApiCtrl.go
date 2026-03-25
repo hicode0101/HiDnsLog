@@ -321,6 +321,8 @@ func (_self *DnsApiCtrl) LoadOtherDnsData(c *gin.Context) {
 		"CountDnsLog":     countDnsLog,
 		"NeedDnsForward":  services.ConfigS.NeedDnsForward,
 		"ConsoleDebugLog": services.ConfigS.ConsoleDebugLog,
+		"MyNS":            services.ConfigS.MyNS,
+		"DnsForwardTo":    services.ConfigS.DnsForwardTo,
 	})
 }
 

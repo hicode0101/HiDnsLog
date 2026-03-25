@@ -18,14 +18,14 @@
             <n-table striped>
               <tbody>
               <tr>
-                <td style="text-align: right;">当前DNS日志数：</td>
+                <td style="text-align: right;width: 600px;height: 60px;">当前DNS日志数：</td>
                 <td>
                   {{ totalDnsLogs }}
                 </td>
                 <td></td>
               </tr>
               <tr>
-                <td style="text-align: right;">清理所有DNS日志：</td>
+                <td style="text-align: right;width: 600px;height: 60px;">清理所有DNS日志：</td>
                 <td>
                   <n-button type="error" @click="clearDnsLogs">
                     清空所有日志
@@ -34,14 +34,24 @@
                 <td></td>
               </tr>
               <tr>
-                <td style="text-align: right;">转发DNS给上游服务器：</td>
+                <td style="text-align: right;width: 600px;height: 60px;">转发DNS给上游服务器：</td>
                 <td>
                   <n-switch v-model:value="needDnsForward" @update:value="onChangeNeedDnsForward" />
+
                 </td>
-                <td></td>
+                <td>
+                  <n-space :vertical="false" >
+
+                    <n-tag type="success" v-for="item in dnsForwardTo" :key="item.DnsServer">
+                      {{ item.DnsServer }} : {{ item.DnsPort }}
+                    </n-tag>
+
+                  </n-space>
+
+                </td>
               </tr>
               <tr>
-                <td style="text-align: right;">后端详细日志输出：</td>
+                <td style="text-align: right;width: 600px;height: 60px;">后端详细日志输出：</td>
                 <td>
                   <n-switch v-model:value="consoleDebugLog" @update:value="onChangeConsoleDebugLog" />
                 </td>
@@ -81,6 +91,8 @@ const totalDnsLogs = ref<number>(0);
 const needDnsForward = ref<boolean>(true);
 const consoleDebugLog = ref<boolean>(true);
 
+const dnsForwardTo = ref<any[]>([]);
+
 
 const clearDnsLogs = () => {
   console.log('清空所有DNS日志');
@@ -112,6 +124,7 @@ const queryData = async () => {
     totalDnsLogs.value = fetchResp.CountDnsLog;
     needDnsForward.value = fetchResp.NeedDnsForward;
     consoleDebugLog.value = fetchResp.ConsoleDebugLog;
+    dnsForwardTo.value = fetchResp.DnsForwardTo;
 
   });
 }

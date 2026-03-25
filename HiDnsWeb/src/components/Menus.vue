@@ -102,7 +102,7 @@ const handleMenuSelect = (key: string) => {
     //
     dialog.success({
       title: '提示',
-      content: '大胆猜想，并验证它！',
+      content: '开启你的脑洞，大胆猜想，并验证它！',
       positiveText: '我知道了',
       onPositiveClick: () => {
         //message.success('Got it！')
