@@ -95,7 +95,7 @@
         <tr>
           <td style="text-align: right;">TTL：</td>
           <td>
-            <n-input-number :show-button="false" v-model:value="detailItem.TTL" placeholder="TTL值，范围为：0~N 秒" />
+            <n-input-number :show-button="false" v-model:value="detailItem.TTL" placeholder="TTL值，范围可以为：0 ~ N 秒" />
           </td>
         </tr>
         <tr>
