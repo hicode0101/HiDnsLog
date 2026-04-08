@@ -81,6 +81,7 @@ func (_self *WebServer) RegisteRouter(router *gin.Engine) {
 	new(controller.AuthCtrl).RegisterRouter(router)
 	new(controller.SysApiCtrl).RegisterRouter(router)
 	new(controller.DnsApiCtrl).RegisterRouter(router)
+	new(controller.LogsApiCtrl).RegisterRouter(router)
 }
 
 func (_self *WebServer) formatAsDate(t time.Time) string {
