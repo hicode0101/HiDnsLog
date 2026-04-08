@@ -46,6 +46,8 @@ func (_self *LogsApiCtrl) WsLogs(c *gin.Context) {
 	defer ws.Close()
 
 	logger.Debug("客户端已连接：/ws/logs")
+	logger.Debug("User-Agent：", c.Request.Header["User-Agent"])
+	logger.Debug("Authorization：", c.GetHeader("Authorization"))
 
 	// 先发送最后 100 行
 	lastLines, err := _self.readLastNLines(logFilePath, 100)
