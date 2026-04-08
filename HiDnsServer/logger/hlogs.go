@@ -46,7 +46,7 @@ func init() {
 	httpFileCore := zapcore.NewCore(
 		zapcore.NewConsoleEncoder(fileConfig),                        // 编码器配置
 		zapcore.NewMultiWriteSyncer(zapcore.AddSync(&debugFileHook)), // 打印到控制台和文件
-		lowLevel,                                                     // 日志级别
+		lowLevel, // 日志级别
 	)
 
 	coreGroup := zapcore.NewTee(httpFileCore)
