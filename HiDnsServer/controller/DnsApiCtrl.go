@@ -304,6 +304,14 @@ func (_self *DnsApiCtrl) ClearAllDnsLog(c *gin.Context) {
 
 	result := services.DbDnsServicesS.ClearAllDnsLog()
 
+	//从当前上下文中取用户名
+	userName, _ := c.Get("userName")
+	logger.Warn("userName：", userName, " ClearAllDnsLog：", result)
+
+	sysUser := services.DbSysServicesS.GetSysUserByUserName(userName.(string))
+	logMsg := fmt.Sprint("清空所有日志：", result)
+	services.DbSysServicesS.SysLog(sysUser.UserId, userName.(string), constants.UserOperation, c.ClientIP(), logMsg)
+
 	c.IndentedJSON(200, gin.H{
 		"code":   0,
 		"msg":    "success",
@@ -351,6 +359,14 @@ func (_self *DnsApiCtrl) ChangeDnsForward(c *gin.Context) {
 	services.ConfigS.NeedDnsForward = reqForm.NeedDnsForward
 	services.StoresConfig()
 
+	//从当前上下文中取用户名
+	userName, _ := c.Get("userName")
+	logger.Warn("userName：", userName, " NeedDnsForward：", reqForm.NeedDnsForward)
+
+	sysUser := services.DbSysServicesS.GetSysUserByUserName(userName.(string))
+	logMsg := fmt.Sprint("转发DNS给上游：", reqForm.NeedDnsForward)
+	services.DbSysServicesS.SysLog(sysUser.UserId, userName.(string), constants.UserOperation, c.ClientIP(), logMsg)
+
 	c.IndentedJSON(200, gin.H{
 		"code":           0,
 		"msg":            "success",
@@ -382,6 +398,14 @@ func (_self *DnsApiCtrl) ChangeDebugLog(c *gin.Context) {
 
 	services.ConfigS.ConsoleDebugLog = reqForm.ConsoleDebugLog
 	services.StoresConfig()
+
+	//从当前上下文中取用户名
+	userName, _ := c.Get("userName")
+	logger.Warn("userName：", userName, " ConsoleDebugLog：", reqForm.ConsoleDebugLog)
+
+	sysUser := services.DbSysServicesS.GetSysUserByUserName(userName.(string))
+	logMsg := fmt.Sprint("后端详细日志：", reqForm.ConsoleDebugLog)
+	services.DbSysServicesS.SysLog(sysUser.UserId, userName.(string), constants.UserOperation, c.ClientIP(), logMsg)
 
 	c.IndentedJSON(200, gin.H{
 		"code":            0,
