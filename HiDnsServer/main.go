@@ -139,7 +139,7 @@ func runHttpServer(config *models.WebServer) {
 
 	httpServers = append(httpServers, server)
 
-	logger.Info("A http server starting on ", config.ListenAddr)
+	logger.HttpInfo("A http server starting on ", config.ListenAddr)
 
 	err := server.StartServer()
 
@@ -176,7 +176,7 @@ func runHttpsServer(config *models.WebServer) {
 
 	httpsServers = append(httpsServers, server)
 
-	logger.Info("A https server starting on ", config.ListenAddr)
+	logger.HttpInfo("A https server starting on ", config.ListenAddr)
 
 	err := server.StartServer()
 

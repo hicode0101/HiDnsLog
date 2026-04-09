@@ -8,9 +8,12 @@ mkdir -p ../HiDnsLog
 # cp -r ./console ../HiDnsLog
 cp -r ./data ../HiDnsLog
 cp -r ./templates ../HiDnsLog
+cp -r ./html ../HiDnsLog
+cp -r ./sslcert ../HiDnsLog
 
 cp ./config.json ../HiDnsLog
+cp ./http.json ../HiDnsLog
 cp ./hidnslog_linux_amd64 ../HiDnsLog
 
 cd ..
-tar -zcvf ./hidnslog_linux_amd64-v1.0.8.tar.gz HiDnsLog
+tar -zcvf ./hidnslog_linux_amd64-v1.2.1.tar.gz HiDnsLog
