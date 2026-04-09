@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Welcome to HiDnsLog</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        /* 数字雨背景效果 */
+        #matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.7;
+        }
+
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* 黑客风格标题 */
+        .hacker-title {
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 3rem;
+            text-shadow: 0 0 10px #0f0, 0 0 20px #0f0;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* 提示文本 */
+        .hacker-text {
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.5rem;
+            text-align: center;
+            max-width: 80%;
+            text-shadow: 0 0 5px #0f0;
+            line-height: 1.6;
+        }
+
+        /* 装饰性元素 */
+        .hacker-decor {
+            margin: 20px 0;
+            width: 60%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #0f0, transparent);
+        }
+
+        /* 黑客图标（盾牌） */
+        .hacker-icon {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 8px #0f0);
+        }
+    </style>
+</head>
+<body>
+<!-- 数字雨背景画布 -->
+<canvas id="matrix-bg"></canvas>
+
+<div class="container">
+    <!-- 修复后的盾牌图标 (base64格式，可正常显示) -->
+    <img class="hacker-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzBmMCIgZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMC00LjQ4LTEwLTEwLTEwUzE3LjUyIDIgMTIgMnptMCAxOGMtNC40MSAwLTgtMy41OS04LTgtMy41OS04LTgtOC04LTggMy41OS04IDgtOC4wMSA4LTggOC0zLjU5IDgtOCA4LTggNC40MS04IDgtOHptNC0xNGgtOFY2aDRWNGg0djJ6bTAgMTRoLTR2LTRoNHY0em02LTZoMnYyaC0yek03IDEwaDJ2MmgtMnYtMnptNCAwaDJ2MmgtMnYtMnoiLz48L3N2Zz4=" alt="Hacker Icon">
+
+    <h1 class="hacker-title">Welcome to HiDnsLog</h1>
+    <div class="hacker-decor"></div>
+    <p class="hacker-text">All bug bounty hunters in the world are family!</p>
+</div>
+
+<script>
+    // 数字雨背景效果（16进制1~F随机）
+    const canvas = document.getElementById('matrix-bg');
+    const ctx = canvas.getContext('2d');
+
+    // 设置画布尺寸
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // 16进制字符集（1~F）
+    const chars = '123456789ABCDEF';
+    const charArray = chars.split('');
+
+    // 列宽
+    const columnWidth = 15;
+    // 列数
+    const columns = Math.floor(canvas.width / columnWidth);
+    // 存储每列的y坐标
+    const drops = [];
+
+    // 初始化每列的起始位置
+    for (let i = 0; i < columns; i++) {
+        drops[i] = Math.random() * -100;
+    }
+
+    function draw() {
+        // 半透明黑色覆盖，产生轨迹效果
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // 设置文字颜色和字体
+        ctx.fillStyle = '#0f0';
+        ctx.font = '15px Courier New';
+
+        // 绘制字符
+        for (let i = 0; i < drops.length; i++) {
+            // 随机选择16进制字符
+            const text = charArray[Math.floor(Math.random() * charArray.length)];
+            // 绘制字符
+            ctx.fillText(text, i * columnWidth, drops[i] * columnWidth);
+
+            // 当字符超出屏幕或随机重置
+            if (drops[i] * columnWidth > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+
+            // 下落速度
+            drops[i]++;
+        }
+    }
+
+    // 动画循环
+    setInterval(draw, 35);
+
+    // 窗口大小改变时重新设置画布尺寸
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+</script>
+</body>
+</html>

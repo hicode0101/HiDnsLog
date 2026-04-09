@@ -1,0 +1,79 @@
+{
+  "HttpModule": "on",
+  "Description": "HttpModule 为 on 时本配置生效，为 off 时 http 模块不运行",
+  "WebServers": [
+    {
+      "ServerType": "HTTP",
+      "ListenAddr": ":80",
+      "RealServers": [
+        {
+          "HostName": "<default>",
+          "SType": "static",
+          "Static": {
+            "WebRoot": "./html",
+            "DefaultPage": "index.html",
+            "ListDir": false
+          }
+        },
+        {
+          "HostName": "text.hicode.top",
+          "SType": "text",
+          "Text": {
+            "TextContent": "OK",
+            "ContentType": "text/plain",
+            "StatusCode": 200
+          }
+        },
+        {
+          "HostName": "ip.hicode.top",
+          "SType": "redirect",
+          "Redirect": {
+            "TargetUrl": "https://t.hicode.top/tools/DevTool",
+            "RedirectCode": 302,
+            "PreservePath": true,
+            "PreserveQuery": true
+          }
+        },
+        {
+          "HostName": "t.hicode.top",
+          "SType": "redirect",
+          "Redirect": {
+            "TargetUrl": "https://t.hicode.top",
+            "RedirectCode": 302,
+            "PreservePath": true,
+            "PreserveQuery": true
+          }
+        }
+      ]
+    },
+    {
+      "ServerType": "HTTPS",
+      "ListenAddr": ":443",
+      "RealServers": [
+        {
+          "HostName": "t.hicode.top",
+          "CertFile": "./sslcert/t.hicode.top.crt",
+          "KeyFile": "./sslcert/t.hicode.top.key",
+          "SType": "text",
+          "Text": {
+            "TextContent": "OK",
+            "ContentType": "text/plain",
+            "StatusCode": 200
+          }
+        },
+        {
+          "HostName": "ip.hicode.top",
+          "CertFile": "./sslcert/ip.hicode.top.crt",
+          "KeyFile": "./sslcert/ip.hicode.top.key",
+          "SType": "redirect",
+          "Redirect": {
+            "TargetUrl": "https://t.hicode.top/tools/DevTool",
+            "RedirectCode": 302,
+            "PreservePath": true,
+            "PreserveQuery": true
+          }
+        }
+      ]
+    }
+  ]
+}

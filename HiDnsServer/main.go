@@ -3,12 +3,16 @@ package main
 import (
 	"HiDnsServer/constants"
 	"HiDnsServer/logger"
+	"HiDnsServer/models"
+	"HiDnsServer/module"
 	"HiDnsServer/services"
 	"embed"
 	"flag"
 	"fmt"
-	"github.com/kardianos/service"
+	"net/http"
 	"os"
+
+	"github.com/kardianos/service"
 )
 
 var (
@@ -17,6 +21,9 @@ var (
 	//go:embed console
 	consoleFiles embed.FS
 	AppCmdS      = new(AppCmd)
+
+	httpServers  []*module.HttpServer
+	httpsServers []*module.HttpsServer
 )
 
 func init() {
@@ -95,4 +102,98 @@ func main() {
 	//识别执行参数
 	AppCmdS.CmdHandler(action)
 
+}
+
+func runHttpModule() {
+	if services.HttpConfigS.HttpModule != "on" {
+		logger.Warn("HttpModule 状态不为 on，不启动该模块！")
+		return
+	}
+
+	for _, _webServer := range services.HttpConfigS.WebServers {
+		if _webServer.ServerType == "HTTPS" {
+			go runHttpsServer(_webServer)
+		} else {
+			//HTTP
+			go runHttpServer(_webServer)
+		}
+	}
+}
+
+func runHttpServer(config *models.WebServer) {
+	server := new(module.HttpServer)
+	server.TargetServers = make(map[string]*models.TargetServer)
+	server.Addr = config.ListenAddr
+
+	for _, v := range config.RealServers {
+		targetServer := new(models.TargetServer)
+
+		targetServer.HostName = v.HostName
+		targetServer.ServerHandler = getHandlerBySType(v)
+
+		server.TargetServers[v.HostName] = targetServer
+
+	}
+
+	server.ReadyToWork()
+
+	httpServers = append(httpServers, server)
+
+	logger.Info("A http server starting on ", config.ListenAddr)
+
+	err := server.StartServer()
+
+	if err != nil {
+		logger.Warn(err.Error())
+
+	}
+
+}
+
+func runHttpsServer(config *models.WebServer) {
+
+	server := new(module.HttpsServer)
+	server.TargetServers = make(map[string]*models.TargetServer)
+	server.TlsServers = make(map[string]*models.TlsServer)
+	server.Addr = config.ListenAddr
+
+	server.DefaultHandler = module.DefaultHandler()
+
+	for _, v := range config.RealServers {
+
+		targetServer := new(models.TargetServer)
+
+		targetServer.HostName = v.HostName
+		targetServer.ServerHandler = getHandlerBySType(v)
+
+		server.TargetServers[v.HostName] = targetServer
+
+		server.TlsServers[v.HostName] = &models.TlsServer{HostName: v.HostName, CertFile: v.CertFile, KeyFile: v.KeyFile}
+
+	}
+
+	server.ReadyToWork()
+
+	httpsServers = append(httpsServers, server)
+
+	logger.Info("A https server starting on ", config.ListenAddr)
+
+	err := server.StartServer()
+
+	if err != nil {
+		logger.Warn(err.Error())
+	}
+}
+
+func getHandlerBySType(v *models.RealServer) http.HandlerFunc {
+	switch v.SType {
+	case "redirect":
+		return module.RedirectHandler(v.Redirect)
+	case "static":
+		return module.StaticV2Handler(v.Static)
+	case "text":
+		return module.TextHandler(v.Text)
+	default:
+		return module.DefaultHandler()
+	}
 }

@@ -68,6 +68,9 @@ func (_self *AppCmd) run() {
 	webServer := &WebServer{BindAddr: services.ConfigS.WebServerAddr}
 	go webServer.StartWebServer()
 
+	//
+	runHttpModule()
+
 	wg.Wait()
 }
 

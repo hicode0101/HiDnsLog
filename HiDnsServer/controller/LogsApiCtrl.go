@@ -120,7 +120,7 @@ func (_self *LogsApiCtrl) WsLogs(c *gin.Context) {
 			line := scanner.Text()
 			// 推送到前端
 			if err := ws.WriteMessage(websocket.TextMessage, []byte(line)); err != nil {
-				logger.Error("客户端断开连接", err)
+				//logger.Error("客户端断开连接", err)
 				return
 			}
 		} else {

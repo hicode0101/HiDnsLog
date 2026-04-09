@@ -1,0 +1,17 @@
+
+HttpModule 开启时，如果您配置了 HTTPS 站点，则需要对应的证书文件，默认建议存放在该目录下。
+
+主机头配置 <default> 为特殊主机头，表示所有域名都匹配不成功时，默认该站点配置。
+
+HTTPS 的 <default> 站点，默认加载下面路径的证书文件：
+
+./sslcert/default.crt
+./sslcert/default.key
+
+注意：HiDnsLog 并不会把 sslcert 目录对外访问，也无法被外部下载，只有服务程序可以读取到。
+
+
+
+
+
+
