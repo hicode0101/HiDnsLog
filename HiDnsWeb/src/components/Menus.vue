@@ -115,6 +115,10 @@ const handleMenuSelect = (key: string) => {
   }else if (key === 'about'){
     router.push(basePath+'/About');
     //
+  }else if (key === 'logs-viewer'){
+    //router.push(basePath+'/LogsViewer');
+    window.open(basePath+'/LogsViewer', '_blank');
+    //
   }else{
     router.push(basePath+'/main');
   }

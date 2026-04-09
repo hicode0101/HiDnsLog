@@ -104,19 +104,19 @@ func (_self *DnsServer) StartServer() {
 
 	listener, err = net.Listen("tcp", _self.BindAddr)
 	if err != nil {
-		logger.ErrorMsg("Listen: ", err.Error())
+		logger.DnsErrorMsg("Listen: ", err.Error())
 		return
 	}
 
-	logger.Info("TCP Server on port [", _self.BindAddr, "]")
+	logger.DnsInfo("TCP Server on port [", _self.BindAddr, "]")
 
 	packConn, err = net.ListenPacket("udp", _self.BindAddr)
 	if err != nil {
-		logger.ErrorMsg("ListenPacket: ", err.Error())
+		logger.DnsErrorMsg("ListenPacket: ", err.Error())
 		return
 	}
 
-	logger.Info("UDP Server on port [", _self.BindAddr, "]")
+	logger.DnsInfo("UDP Server on port [", _self.BindAddr, "]")
 
 	//
 	errChan := make(chan error, 1)
@@ -215,7 +215,7 @@ func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter,
 
 	for _, q := range rMsg.Question {
 		if ConfigS.ConsoleDebugLog {
-			logger.Debug("Query Entrance: ", rAddr.Network(), " Remote：", rAddr.String(), " TQ：", len(rMsg.Question), " Question ", q.String())
+			logger.DnsDebug("Query Entrance: ", rAddr.Network(), " Remote：", rAddr.String(), " TQ：", len(rMsg.Question), " Question ", q.String())
 		}
 
 		if q.Qtype == dns.TypeNS {
@@ -234,7 +234,7 @@ func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter,
 			//如果是本机发起的DNS请求，则正常解析
 			ipAddr, _, errAddr := _self.GetIPAndPort(rAddr)
 			if errAddr != nil {
-				logger.Error("GetIPAndPort error", errAddr)
+				logger.DnsError("GetIPAndPort error", errAddr)
 			}
 
 			if ipAddr != "127.0.0.1" {
@@ -258,12 +258,12 @@ func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter,
 
 		aMsg, err := _self.DnsForwardQuery(rMsg)
 		if err != nil {
-			//logger.Error("DnsForwardQuery error", err)
+			//logger.DnsError("DnsForwardQuery error", err)
 			_self.NotFindDomain(w, rMsg)
 			return
 		} else {
 			w.WriteMsg(aMsg)
-			logger.Debug("Forward answered!")
+			logger.DnsDebug("Forward answered!")
 		}
 
 	}
@@ -292,7 +292,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			rAddr := w.RemoteAddr()
 			ipAddr, _, errAddr := _self.GetIPAndPort(rAddr)
 			if errAddr != nil {
-				logger.Error("GetIPAndPort error", errAddr)
+				logger.DnsError("GetIPAndPort error", errAddr)
 				ipAddr = rAddr.String()
 			}
 			if domainDns.NeedLog {
@@ -329,7 +329,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			}
 
 			w.WriteMsg(aMsg)
-			logger.Info("Answered Domain：", _answeredDomain, " TTL：", domainDns.TTL, " DnsType：", dns.Type(domainDns.DnsType).String(), " Target：", _targetAddr)
+			logger.DnsInfo("Answered Domain：", _answeredDomain, " TTL：", domainDns.TTL, " DnsType：", dns.Type(domainDns.DnsType).String(), " Target：", _targetAddr)
 		}
 	}
 
@@ -345,7 +345,7 @@ func (_self *DnsServer) NotFindDomain(w dns.ResponseWriter, rMsg *dns.Msg) {
 	//errMsg.SetRcode(rMsg, dns.RcodeRefused)
 	w.WriteMsg(errMsg)
 	if ConfigS.ConsoleDebugLog {
-		logger.Debug("NotFindDomain answered!")
+		logger.DnsDebug("NotFindDomain answered!")
 	}
 }
 
@@ -362,11 +362,11 @@ func (_self *DnsServer) NsQuery(w dns.ResponseWriter, rMsg *dns.Msg) {
 		}
 
 		w.WriteMsg(aMsg)
-		logger.Debug("NsQuery answered!", ConfigS.MyNS)
+		logger.DnsDebug("NsQuery answered!", ConfigS.MyNS)
 	} else {
 		aMsg.SetRcode(rMsg, dns.RcodeNotImplemented)
 		w.WriteMsg(aMsg)
-		logger.Debug("NsQuery answered! RcodeNotImplemented")
+		logger.DnsDebug("NsQuery answered! RcodeNotImplemented")
 	}
 
 }
@@ -379,8 +379,8 @@ func (_self *DnsServer) DnsForwardQuery(rMsg *dns.Msg) (*dns.Msg, error) {
 
 	aMsg, rTT, err := _self.DnsClient.Exchange(rMsg, net.JoinHostPort(ConfigS.DnsForwardTo[_self.FServerIdx].DnsServer, ConfigS.DnsForwardTo[_self.FServerIdx].DnsPort))
 	if err != nil {
-		//logger.Error("DnsForwardQuery error", err)
-		logger.Warn("DnsForwardQuery error", err.Error())
+		//logger.DnsError("DnsForwardQuery error", err)
+		logger.DnsWarn("DnsForwardQuery error", err.Error())
 		if _self.FServerIdx >= len(ConfigS.DnsForwardTo)-1 {
 			_self.FServerIdx = 0
 			return nil, err
@@ -389,11 +389,11 @@ func (_self *DnsServer) DnsForwardQuery(rMsg *dns.Msg) (*dns.Msg, error) {
 		return nil, err
 	}
 
-	logger.Debug("Forward Query Rcode: ", aMsg.Rcode, " rTT: ", rTT, " AC：", len(aMsg.Answer))
+	logger.DnsDebug("Forward Query Rcode: ", aMsg.Rcode, " rTT: ", rTT, " AC：", len(aMsg.Answer))
 
 	//
 	for _, answer := range aMsg.Answer {
-		logger.Debug("Forward Answer: ", answer.String())
+		logger.DnsDebug("Forward Answer: ", answer.String())
 
 	}
 
@@ -426,7 +426,7 @@ func (_self *DnsServer) CheckDnsForwardInCache(w dns.ResponseWriter, rMsg *dns.M
 			aMsg := cacItem.Data().(*dns.Msg)
 
 			w.WriteMsg(aMsg)
-			logger.Info("Cache Answer Domain：", q.Name, " DnsType：", dns.Type(q.Qtype).String())
+			logger.DnsInfo("Cache Answer Domain：", q.Name, " DnsType：", dns.Type(q.Qtype).String())
 		}
 	}
 

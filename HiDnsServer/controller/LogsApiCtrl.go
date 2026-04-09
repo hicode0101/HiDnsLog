@@ -2,6 +2,7 @@ package controller
 
 import (
 	"HiDnsServer/logger"
+	"HiDnsServer/services"
 	"bufio"
 	"errors"
 	"io"
@@ -32,10 +33,18 @@ func (_self *LogsApiCtrl) RegisterRouter(router *gin.Engine) {
 	}
 }
 
-func (_self *LogsApiCtrl) WsLogs(c *gin.Context) {
+func (_self *LogsApiCtrl) CheckSuperUser(userName string) bool {
 
-	// 日志文件路径（改成你的真实路径）
-	const logFilePath = "./logs/http.log"
+	//从数据库中查询用户权限
+	sysUser := services.DbSysServicesS.GetSysUserByUserName(userName)
+	if sysUser == nil || sysUser.UserId == 0 {
+		return false
+	}
+
+	return sysUser.SuperUser
+}
+
+func (_self *LogsApiCtrl) WsLogs(c *gin.Context) {
 
 	// 1. 升级 HTTP 为 WebSocket
 	ws, err := _self.upgrader.Upgrade(c.Writer, c.Request, nil)
@@ -45,9 +54,37 @@ func (_self *LogsApiCtrl) WsLogs(c *gin.Context) {
 	}
 	defer ws.Close()
 
-	logger.Debug("客户端已连接：/ws/logs")
-	logger.Debug("User-Agent：", c.Request.Header["User-Agent"])
-	logger.Debug("Authorization：", c.GetHeader("Authorization"))
+	logger.Debug("ws client connected：/ws/logs")
+	//logger.Debug("User-Agent：", c.Request.Header["User-Agent"])
+	//logger.Debug("Authorization：", c.GetHeader("Authorization"))
+
+	token, ok := c.GetQuery("token")
+	if !ok {
+		_ = ws.WriteMessage(websocket.TextMessage, []byte("鉴权失败"))
+		return
+	}
+	logger.Debug("token：", token)
+
+	valid, claims := services.JwtAuthS.CheckToken(token)
+	if !valid {
+		logger.Warn("invalid token!")
+		_ = ws.WriteMessage(websocket.TextMessage, []byte("鉴权失败"))
+		return
+	}
+	logger.Debug("userName：", claims["sub"], " connect logs ws success")
+
+	if !_self.CheckSuperUser(claims["sub"].(string)) {
+		_ = ws.WriteMessage(websocket.TextMessage, []byte("Super 鉴权失败"))
+		return
+	}
+
+	// 日志文件路径
+	logFilePath := "./logs/http.log"
+
+	vType, ok := c.GetQuery("vType")
+	if vType == "DNS" {
+		logFilePath = "./logs/dns.log"
+	}
 
 	// 先发送最后 100 行
 	lastLines, err := _self.readLastNLines(logFilePath, 100)

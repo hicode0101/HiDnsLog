@@ -59,6 +59,7 @@ func (_self *DefaultCtrl) SimpleHello(context *gin.Context) {
 
 	logger.Info("请求Host：", context.Request.Host, " 请求路径：", context.FullPath(), " Method：", context.Request.Method, " Ip：", context.ClientIP())
 	logger.Debug("User-Agent：", context.Request.Header["User-Agent"])
+	logger.Debug("Authorization：", context.GetHeader("Authorization"))
 
 	logger.Debug("========================================")
 

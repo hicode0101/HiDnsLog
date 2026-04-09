@@ -36,13 +36,23 @@ export function getMenus(): MenuMixedOption[] {
 
     if (isSuper) {
         menuItems.push({
-                label: '系统用户',
-                key: 'sys-user'
-            },
-            {
-                label: '系统日志',
-                key: 'sys-log'
-            });
+            label: '管理员功能',
+            key: 'manager',
+            children: [
+                {
+                    label: '系统用户',
+                    key: 'sys-user'
+                },
+                {
+                    label: '系统日志',
+                    key: 'sys-log'
+                },
+                {
+                    label: 'logs日志',
+                    key: 'logs-viewer'
+                }
+            ]
+        });
     }
 
 

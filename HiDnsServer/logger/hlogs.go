@@ -71,7 +71,22 @@ func HttpDebug(f interface{}, v ...interface{}) {
 	hlogs.Debug(getFormatMsg(f, v...))
 }
 
+func HttpInfo(f interface{}, v ...interface{}) {
+
+	hlogs.Info(getFormatMsg(f, v...))
+}
+
+func HttpWarn(f interface{}, v ...interface{}) {
+
+	hlogs.Warn(getFormatMsg(f, v...))
+}
+
 func HttpError(msg string, e error) {
 
 	hlogs.Error(msg, zap.Error(e))
+}
+
+func HttpErrorMsg(f interface{}, v ...interface{}) {
+
+	hlogs.Error(getFormatMsg(f, v...))
 }

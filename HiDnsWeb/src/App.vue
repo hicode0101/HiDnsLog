@@ -10,7 +10,14 @@ const router = useRouter();
 const jwtToken = localStorage.getItem('jwtToken');
 if (jwtToken && jwtToken.length > 0) {
   //console.log('jwtToken 是有效值');
-  router.push(basePath+'/main');
+
+  const currentPath = router.currentRoute.value.path
+  console.log(router.currentRoute)
+  //console.log(currentPath)
+
+  //如果执行这个，任何页面只要F5刷新，都会回到下面页面
+  //router.push(basePath+'/main');
+
 } else {
   //console.log('jwtToken 无效或不存在');
   //router.push('/login');

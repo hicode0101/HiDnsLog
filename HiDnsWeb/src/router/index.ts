@@ -11,6 +11,8 @@ import ChangePW from '../components/ChangePW.vue';
 import ServerInfo from '../components/ServerInfo.vue';
 import About from '../components/About.vue';
 
+import LogsViewer from '../components/LogsViewer.vue';
+
 const basePath = import.meta.env.VITE_APP_BASE_PATH;
 const routes = [
     {
@@ -56,6 +58,10 @@ const routes = [
     {
         path: basePath+'/QuickOpr',
         component: QuickOpr
+    },
+    {
+        path: basePath+'/LogsViewer',
+        component: LogsViewer
     },
     {
         path: '/:pathMatch(.*)*',
