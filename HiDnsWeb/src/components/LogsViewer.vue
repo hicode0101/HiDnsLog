@@ -91,6 +91,7 @@ if (jwtToken && jwtToken.length <= 0) {
 
 }
 
+const wsBasePath = import.meta.env.VITE_WS_BASE_URL;
 
 // WS 地址（带 vType 参数）
 //const getWsUrl = () => `ws://localhost:8053/ws/logs?vType=${logType.value}`
@@ -98,7 +99,7 @@ if (jwtToken && jwtToken.length <= 0) {
 // 拼接WS地址：vType + token
 const getWsUrl = () => {
   const token = getAuthToken()
-  return `ws://localhost:8053/ws/logs?vType=${logType.value}&token=${token}`
+  return wsBasePath+`/ws/logs?vType=${logType.value}&token=${token}`
 }
 
 let socket: WebSocket | null = null
