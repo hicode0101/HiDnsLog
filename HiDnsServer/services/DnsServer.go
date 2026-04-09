@@ -75,6 +75,7 @@ func (_self *DnsServer) GetDomainDnsFromMem(subDomainName string) (*models.Domai
 }
 
 func (_self *DnsServer) GetWildDomainDnsFromMem(subDomainName string) (*models.DomainDnsCache, bool) {
+	//支持二级 泛域名
 	for k, v := range _self.MemWildDomainDns {
 		if utils.String.EndsWith(subDomainName, k) {
 			return v, true
@@ -277,7 +278,8 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 	}
 
 	for _, q := range rMsg.Question {
-
+		//已经增加 范域名 查询逻辑
+		//GetDomainDnsFromMem -> GetWildDomainDnsFromMem
 		domainDns, err := _self.GetDomainDnsFromMem(q.Name)
 
 		if err != nil {

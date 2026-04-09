@@ -3,6 +3,7 @@ package module
 import (
 	"HiDnsServer/logger"
 	"HiDnsServer/models"
+	"HiDnsServer/utils"
 	"context"
 	"fmt"
 	"net/http"
@@ -25,6 +26,7 @@ func (_self *HttpServer) ReadyToWork() {
 }
 
 func (_self *HttpServer) HandleAllRequest(w http.ResponseWriter, r *http.Request) {
+
 	logger.HttpDebug("Req：", fmt.Sprint("http://", r.Host, r.RequestURI), " [", r.Method, "] ", r.Proto, " Ip：", GetRemoteIP(r))
 	logger.HttpDebug("User-Agent：", r.Header.Get("User-Agent"))
 	logger.HttpInfo("----------------------------------------")
@@ -42,6 +44,11 @@ func (_self *HttpServer) HandleAllRequest(w http.ResponseWriter, r *http.Request
 		targetServer.ServerHandler.ServeHTTP(w, r)
 		return
 
+	} else if wildServer, okWild := _self.FindByWildHost(reqHost); okWild {
+		//如果符合泛主机头
+		wildServer.ServerHandler.ServeHTTP(w, r)
+		return
+
 	} else if defaultServer, okDefault := _self.TargetServers["<default>"]; okDefault {
 		//如果配置了默认站点
 		defaultServer.ServerHandler.ServeHTTP(w, r)
@@ -54,6 +61,17 @@ func (_self *HttpServer) HandleAllRequest(w http.ResponseWriter, r *http.Request
 
 	}
 
+}
+
+func (_self *HttpServer) FindByWildHost(reqHost string) (*models.TargetServer, bool) {
+	//支持 泛域名 主机头
+	for k, v := range _self.TargetServers {
+		if utils.String.EndsWith(reqHost, fmt.Sprint(".", k)) {
+			return v, true
+		}
+	}
+
+	return nil, false
 }
 
 func (_self *HttpServer) StartServer() error {
