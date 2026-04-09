@@ -108,19 +108,58 @@ const logs = ref<string[]>([])
 const autoScroll = ref(true)
 const logContentRef = ref<HTMLElement | null>(null)
 
+function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms))
+}
+
 // 切换日志类型
-function onLogTypeChange() {
+async function onLogTypeChange() {
   console.log("当前选择类型：", logType.value) // 调试输出
   clearLogs()
   disconnectWS()
+  await sleep(3000)
   nextTick(() => {
     connectWS()
   })
 }
 
+
+// ======================
+// 心跳包（3秒一次）
+// ======================
+let heartTimer: any = null
+const startHeartbeat = () => {
+  // 先清旧定时器
+  if (heartTimer) clearInterval(heartTimer)
+
+  // 每3秒发送一次心跳
+  heartTimer = setInterval(() => {
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      try {
+        socket.send('ping') // 心跳内容
+        //console.log('📤 发送心跳包')
+      } catch (err) {
+        console.log(err)
+        addLog('❌ 心跳发送失败')
+        socket.close()
+      }
+
+    }
+  }, 3000)
+}
+
+// 停止心跳
+const stopHeartbeat = () => {
+  if (heartTimer) {
+    clearInterval(heartTimer)
+    heartTimer = null
+  }
+}
+
 // 连接
 function connectWS() {
   if (socket) {
+    //console.log("connectWS socket.close")
     socket.close()
     socket = null
   }
@@ -131,21 +170,30 @@ function connectWS() {
   socket = new WebSocket(url)
 
   socket.onopen = () => {
+    //console.log("connectWS socket.onopen")
     isConnected.value = true
+    startHeartbeat() // ✅ 连接成功 → 启动心跳
     addLog(`✅ 连接【${logType.value}】日志服务`)
   }
 
   socket.onmessage = (event) => {
+    // 如果后端返回心跳pong，可以不打印日志
+    if (event.data === 'pong') {
+      return
+    }
     addLog(event.data)
   }
 
   socket.onclose = () => {
     isConnected.value = false
+    stopHeartbeat() // ✅ 断开 → 停止心跳
     socket = null
+    addLog('❌ 与服务器连接断开')
   }
 
   socket.onerror = () => {
     isConnected.value = false
+    stopHeartbeat() // ✅ 断开 → 停止心跳
     socket = null
     addLog('❌ 连接失败')
   }
@@ -156,6 +204,7 @@ function disconnectWS() {
   if (socket) {
     socket.close()
     isConnected.value = false
+    stopHeartbeat() // ✅ 断开 → 停止心跳
     addLog('❌ 已手动断开连接')
   }
 }

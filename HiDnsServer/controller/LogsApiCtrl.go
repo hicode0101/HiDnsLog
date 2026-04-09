@@ -52,7 +52,21 @@ func (_self *LogsApiCtrl) WsLogs(c *gin.Context) {
 		logger.Error("WebSocket 升级失败:", err)
 		return
 	}
-	defer ws.Close()
+
+	// 函数退出时关闭连接
+	defer func() {
+		_ = ws.Close()
+		logger.Debug("❌ 客户端断开连接")
+	}()
+
+	// 设置心跳超时（超过 6 秒没收到心跳则断开）
+	err = ws.SetReadDeadline(time.Now().Add(6 * time.Second))
+	if err != nil {
+		logger.Error("WebSocket :", err)
+		return
+	}
+
+	go _self.heartBeat(ws)
 
 	logger.Debug("ws client connected：/ws/logs")
 	//logger.Debug("User-Agent：", c.Request.Header["User-Agent"])
@@ -131,6 +145,33 @@ func (_self *LogsApiCtrl) WsLogs(c *gin.Context) {
 			scanner.Buffer(buf, 1024*1024)
 		}
 	}
+}
+
+func (_self *LogsApiCtrl) heartBeat(ws *websocket.Conn) {
+
+	// 循环读取前端消息
+	for {
+		// 读取消息
+		msgType, msg, err := ws.ReadMessage()
+		if err != nil {
+			logger.Error("读取消息错误：", err)
+			break
+		}
+
+		// 收到心跳包 → 回复 pong（自动维持连接）
+		if string(msg) == "ping" {
+			// 回复心跳
+			_ = ws.WriteMessage(websocket.TextMessage, []byte("pong"))
+			ws.SetReadDeadline(time.Now().Add(6 * time.Second))
+			//logger.Debug("❤️  收到客户端心跳 → 已回复 pong")
+			continue
+		}
+
+		// 其他业务消息（你可以自己扩展）
+		logger.Debug("📩 收到客户端消息：", msgType, string(msg))
+
+	}
+
 }
 
 // 读取文件最后 N 行
