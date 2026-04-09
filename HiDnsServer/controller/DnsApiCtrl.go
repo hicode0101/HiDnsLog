@@ -61,7 +61,7 @@ func (_self *DnsApiCtrl) FindDnsLogs(c *gin.Context) {
 	var reqForm models.FindDnsLogsForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
-		logger.Error("查询请求参数非法：", err)
+		logger.ErrorMsg("查询请求参数非法：", err.Error())
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "查询请求参数非法",
@@ -90,7 +90,7 @@ func (_self *DnsApiCtrl) FindDomainList(c *gin.Context) {
 	var reqForm models.FindDomainForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
-		logger.Error("查询请求参数非法：", err)
+		logger.ErrorMsg("查询请求参数非法：", err.Error())
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "查询请求参数非法",
@@ -119,7 +119,7 @@ func (_self *DnsApiCtrl) DeleteDomain(c *gin.Context) {
 	var reqForm models.DelDomainDnsForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
-		logger.Error("请求参数非法：", err)
+		logger.ErrorMsg("请求参数非法：", err.Error())
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "请求参数非法",
@@ -167,7 +167,7 @@ func (_self *DnsApiCtrl) UpdateDomain(c *gin.Context) {
 	var reqForm models.DomainDns
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
-		logger.Error("请求参数非法：", err)
+		logger.ErrorMsg("请求参数非法：", err.Error())
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "请求参数非法",
@@ -176,7 +176,7 @@ func (_self *DnsApiCtrl) UpdateDomain(c *gin.Context) {
 	}
 
 	if err = _self.CheckDomainForm(&reqForm); err != nil {
-		logger.Error("请求参数非法：", err)
+		logger.ErrorMsg("请求参数非法：", err.Error())
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  err.Error(),
@@ -266,7 +266,7 @@ func (_self *DnsApiCtrl) DelDnsLog(c *gin.Context) {
 	var reqForm models.DelDnsLogForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
-		logger.Error("请求参数非法：", err)
+		logger.ErrorMsg("请求参数非法：", err.Error())
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "请求参数非法",
@@ -348,7 +348,7 @@ func (_self *DnsApiCtrl) ChangeDnsForward(c *gin.Context) {
 	var reqForm models.ChangeDnsForwardForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
-		logger.Error("请求参数非法：", err)
+		logger.ErrorMsg("请求参数非法：", err.Error())
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "请求参数非法",
@@ -388,7 +388,7 @@ func (_self *DnsApiCtrl) ChangeDebugLog(c *gin.Context) {
 	var reqForm models.ChangeDebugLogForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
-		logger.Error("请求参数非法：", err)
+		logger.ErrorMsg("请求参数非法：", err.Error())
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "请求参数非法",

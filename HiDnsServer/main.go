@@ -106,7 +106,7 @@ func main() {
 
 func runHttpModule() {
 	if services.HttpConfigS.HttpModule != "on" {
-		logger.Warn("HttpModule 状态不为 on，不启动该模块！")
+		logger.HttpWarn("HttpModule 状态不为 on，不启动该模块！")
 		return
 	}
 

@@ -74,7 +74,7 @@ func (_self *SysApiCtrl) ChangePwd(c *gin.Context) {
 	var reqForm models.ChangePwdForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
-		logger.Error("请求参数非法：", err)
+		logger.ErrorMsg("请求参数非法：", err.Error())
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "请求参数非法",
@@ -238,7 +238,7 @@ func (_self *SysApiCtrl) FindSysUserList(c *gin.Context) {
 	var reqForm models.FindKeyWordForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
-		logger.Error("查询请求参数非法：", err)
+		logger.ErrorMsg("查询请求参数非法：", err.Error())
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "查询请求参数非法",
@@ -276,7 +276,7 @@ func (_self *SysApiCtrl) FindSysLogList(c *gin.Context) {
 	var reqForm models.FindKeyWordForm
 	err := _self.BindReqParam(c, &reqForm)
 	if err != nil {
-		logger.Error("查询请求参数非法：", err)
+		logger.ErrorMsg("查询请求参数非法：", err.Error())
 		c.JSON(http.StatusOK, gin.H{
 			"code": 1,
 			"msg":  "查询请求参数非法",
