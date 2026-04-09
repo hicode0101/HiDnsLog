@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"HiDnsServer/constants"
 	"HiDnsServer/logger"
 	"io/ioutil"
 	"time"
@@ -16,6 +17,7 @@ func (_self *DefaultCtrl) RegisterRouter(router *gin.Engine) {
 	router.GET("/", _self.Index)
 	router.GET("/ping", _self.Ping)
 	router.GET("/health", _self.Health)
+	router.GET("/version", _self.Version)
 	//router.GET("/ShowInfo", _self.ShowInfo)
 	//router.GET("/SimpleHello", _self.SimpleHello)
 	//router.GET("/FormParam", _self.FormParam)
@@ -41,6 +43,12 @@ func (_self *DefaultCtrl) Ping(c *gin.Context) {
 func (_self *DefaultCtrl) Health(c *gin.Context) {
 
 	c.String(200, "ok")
+
+}
+
+func (_self *DefaultCtrl) Version(c *gin.Context) {
+
+	c.String(200, constants.Version)
 
 }
 
