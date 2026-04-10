@@ -28,6 +28,14 @@ func (_self *WebServer) StartWebServer() {
 
 	router := gin.Default()
 
+	// 全局中间件：给所有响应添加 X-Server 头
+	router.Use(func(c *gin.Context) {
+		// 设置响应头
+		c.Header("X-Server", "HiDnsLog Web")
+		// 继续执行后续处理
+		c.Next()
+	})
+
 	debugFileHook := lumberjack.Logger{
 		//Filename:   path.Join("logs", time.Now().Format("2006-01-02")+".log"), // 日志文件路径
 		Filename:   path.Join("logs", "gin.log"), // 日志文件路径
