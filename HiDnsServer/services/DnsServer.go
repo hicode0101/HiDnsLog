@@ -331,7 +331,7 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 			}
 
 			w.WriteMsg(aMsg)
-			logger.DnsInfo("Answered Domain：", _answeredDomain, " TTL：", domainDns.TTL, " DnsType：", dns.Type(domainDns.DnsType).String(), " Target：", _targetAddr)
+			logger.DnsInfo(" From：", ipAddr, " Query：", _answeredDomain, " TTL：", domainDns.TTL, " DnsType：", dns.Type(domainDns.DnsType).String(), " Target：", _targetAddr)
 		}
 	}
 
