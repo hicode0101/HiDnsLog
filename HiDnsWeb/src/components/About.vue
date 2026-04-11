@@ -20,6 +20,10 @@
                 </td>
               </tr>
               <tr>
+                <td style="text-align: right;">界面语言：</td>
+                <td>{{ locale }}</td>
+              </tr>
+              <tr>
                 <td style="text-align: right;">后端端版本：</td>
                 <td>{{ apiServerVersion }}</td>
               </tr>
@@ -44,9 +48,11 @@
 <script setup lang="ts">
 import Menus from './Menus.vue';
 import {onMounted, ref} from "vue";
+import { useI18n } from 'vue-i18n'
 import {doLoadVersionInfo} from "@/utils/api.ts";
 
-const apiServerVersion = ref<string>("v1.0.5");
+const { t, locale } = useI18n()
+const apiServerVersion = ref<string>("v1.0.0");
 const authWX = ref<string>("hicode0101");
 
 const queryData = async () => {
