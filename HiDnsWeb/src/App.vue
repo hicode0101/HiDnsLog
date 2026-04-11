@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n'
+
+const { t, locale } = useI18n()
 
 const basePath = import.meta.env.VITE_APP_BASE_PATH;
 
@@ -25,7 +28,9 @@ if (jwtToken && jwtToken.length > 0) {
 }
 
 onMounted(() => {
-  document.title = 'HiDnsLog';
+  //document.title = 'HiDnsLog';
+  document.title = t('AppName');
+  console.log('cur lang：', locale.value)
 });
 
 </script>
@@ -38,6 +43,7 @@ onMounted(() => {
       </n-dialog-provider>
     </n-message-provider>
   </n-config-provider>
+
 </template>
 
 <style scoped>

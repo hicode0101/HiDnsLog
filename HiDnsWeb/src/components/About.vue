@@ -13,7 +13,7 @@
             <n-table striped>
               <tbody>
               <tr text="xxxxx">
-                <td style="text-align: right;">项目地址：</td>
+                <td style="text-align: right;">{{ $t('About.project.url') }}：</td>
                 <td>
                   <a target="_blank"
                      href="https://github.com/hicode0101/HiTools">https://github.com/hicode0101/HiTools</a>
