@@ -16,7 +16,7 @@
 
           <!-- 表单区域 -->
           <n-form inline :model="formData">
-            <n-form-item label="域名">
+            <n-form-item :label="t('DnsLogs.form.domain')">
               <n-input v-model:value="formData.domain" :placeholder="t('DnsLogs.form.domain.tips')" />
             </n-form-item>
             <n-form-item>

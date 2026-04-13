@@ -31,7 +31,7 @@
               </tr>
               <tr>
                 <td style="text-align: right;">{{ t('About.front.ver') }}：</td>
-                <td>v1.2.1</td>
+                <td>{{ uiVersion }}</td>
               </tr>
               <tr>
                 <td style="text-align: right;">{{ t('About.author.weixin') }}：</td>
@@ -55,6 +55,7 @@ import { useI18n } from 'vue-i18n'
 const { t, locale } = useI18n()
 
 const apiServerVersion = ref<string>("v1.0.0");
+const uiVersion = ref<string>("v1.2.2");
 const authWX = ref<string>("hicode0101");
 
 
