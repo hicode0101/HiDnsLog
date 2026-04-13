@@ -16,17 +16,17 @@
 
           <!-- 表单区域 -->
           <n-form inline :model="formData">
-            <n-form-item label="用户名">
-              <n-input v-model:value="formData.keyWord" placeholder="请输入用户名关键字" />
+            <n-form-item :label="t('SysUsers.form.keyWord')">
+              <n-input v-model:value="formData.keyWord" :placeholder="t('SysUsers.form.keyWord.tips')" />
             </n-form-item>
             <n-form-item>
-              <n-button type="success" @click="handleSearch">搜索</n-button>
+              <n-button type="success" @click="handleSearch">{{t('SysUsers.form.search.btn')}}</n-button>
             </n-form-item>
 
           </n-form>
 
 
-          <n-card title="系统用户">
+          <n-card :title="t('SysUsers.form.title')">
             <n-data-table
                 :columns="columns"
                 :data="tableData"
@@ -48,6 +48,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
+const { t, locale } = useI18n()
 
 import {
   NLayout,
@@ -75,26 +77,26 @@ const columns = ref<any[]>([]);
 
 columns.value = [
   {
-    title: '用户ID',
+    title: t('SysUsers.column.UserId'),
     key: 'UserId',
     width: 80,
     align: 'center'
   },
   {
-    title: '用户名',
+    title: t('SysUsers.column.UserName'),
     key: 'UserName',
     width: 150,
     align: 'center',
     resizable: false
   },
   {
-    title: '昵称',
+    title: t('SysUsers.column.NickName'),
     key: 'NickName',
     width: 150,
     align: 'center'
   },
   {
-    title: '用户状态',
+    title: t('SysUsers.column.Status'),
     key: 'Status',
     width: 80,
     align: 'center',
@@ -104,8 +106,8 @@ columns.value = [
       }
       //
       const typeMap :TypeMap = {
-        0: '禁用',
-        1: '启用'
+        0: t('SysUsers.type-1'),
+        1: t('SysUsers.type-2')
       }
       const colorMap :TypeMap = {
         0: '#ff0000',
@@ -117,23 +119,23 @@ columns.value = [
     }
   },
   {
-    title: '是否超管',
+    title: t('SysUsers.column.SuperUser'),
     key: 'SuperUser',
     width: 80,
     align: 'center',
     render: (row :any) => {
 
       if (row.SuperUser == true) {
-        return h(NText,{ type: "success" },{default: () => '是'});
+        return h(NText,{ type: "success" },{default: () => t('SysUsers.super-1')});
       }else{
-        return h(NText,{ type: "info" },{default: () => '否'});
+        return h(NText,{ type: "info" },{default: () => t('SysUsers.super-2')});
       }
 
 
     }
   },
   {
-    title: '创建时间',
+    title: t('SysUsers.column.CreateTime'),
     key: 'CreateTime',
     width: 180,
     align: 'center',
@@ -142,7 +144,7 @@ columns.value = [
     }
   },
   {
-    title: '更新时间',
+    title: t('SysUsers.column.LastUpdate'),
     key: 'LastUpdate',
     width: 180,
     align: 'center',

@@ -17,7 +17,7 @@
         />
 
         <n-button type="primary" @click="connectWS" :disabled="isConnected">
-          连接日志
+          {{t('LogsViewer.form.connectWS')}}
         </n-button>
 
         <!-- 断开连接 -->
@@ -26,7 +26,7 @@
             @click="disconnectWS"
             :disabled="!isConnected"
         >
-          断开连接
+          {{t('LogsViewer.form.disconnectWS')}}
         </n-button>
 
         <!-- 清空日志 -->
@@ -35,7 +35,7 @@
             @click="clearLogs"
             :disabled="logs.length === 0"
         >
-          清空日志
+          {{t('LogsViewer.form.clearLogs')}}
         </n-button>
 
         <!-- 开关 + 鼠标悬停提示 -->
@@ -46,15 +46,15 @@
                 :disabled="!isConnected"
             />
           </template>
-          <span>开启后日志自动滚动到底部</span>
+          <span>{{t('LogsViewer.form.autoScroll.tips')}}</span>
         </n-tooltip>
 
       </n-space>
 
       <div class="status">
-        状态：
+        {{t('LogsViewer.form.status')}}：
         <n-tag :type="isConnected ? 'success' : 'default'">
-          {{ isConnected ? '已连接' : '未连接' }}
+          {{ isConnected ? t('LogsViewer.form.status-1') : t('LogsViewer.form.status-2') }}
         </n-tag>
       </div>
     </div>
@@ -73,6 +73,8 @@
 
 <script setup lang="ts">
 import {ref, nextTick, onMounted} from 'vue'
+import { useI18n } from 'vue-i18n'
+const { t, locale } = useI18n()
 
 // 日志类型
 const logType = ref('HTTP')
@@ -140,7 +142,7 @@ const startHeartbeat = () => {
         //console.log('📤 发送心跳包')
       } catch (err) {
         console.log(err)
-        addLog('❌ 心跳发送失败')
+        addLog(t('LogsViewer.msg.HeartBeat.sendFail'))
         socket.close()
       }
 
@@ -173,7 +175,7 @@ function connectWS() {
     //console.log("connectWS socket.onopen")
     isConnected.value = true
     startHeartbeat() // ✅ 连接成功 → 启动心跳
-    addLog(`✅ 连接【${logType.value}】日志服务`)
+    addLog(`✅ connected to 【${logType.value}】logs`)
   }
 
   socket.onmessage = (event) => {
@@ -188,14 +190,14 @@ function connectWS() {
     isConnected.value = false
     stopHeartbeat() // ✅ 断开 → 停止心跳
     socket = null
-    addLog('❌ 与服务器连接断开')
+    addLog(t('LogsViewer.msg.conn.close'))
   }
 
   socket.onerror = () => {
     isConnected.value = false
     stopHeartbeat() // ✅ 断开 → 停止心跳
     socket = null
-    addLog('❌ 连接失败')
+    addLog(t('LogsViewer.msg.conn.error'))
   }
 }
 
@@ -205,7 +207,7 @@ function disconnectWS() {
     socket.close()
     isConnected.value = false
     stopHeartbeat() // ✅ 断开 → 停止心跳
-    addLog('❌ 已手动断开连接')
+    addLog(t('LogsViewer.msg.conn.disconn'))
   }
 }
 
@@ -242,7 +244,8 @@ function getLogClass(log: string) {
 connectWS()
 
 onMounted(() => {
-  document.title = 'HiDnsLog 日志查看器';
+  //document.title = 'HiDnsLog 日志查看器';
+  document.title = t('LogsViewer.form.title');
 });
 
 </script>

@@ -40,10 +40,10 @@ func (_self *HttpsServer) LoadDefaultTlsCert() {
 	cert, err := tls.LoadX509KeyPair(defaultCertFile, defaultKeyFile)
 	if err != nil {
 		logger.HttpError("load tls server error:", err)
-		logger.HttpWarn("默认证书加载失败：", " 证书文件：", defaultCertFile, defaultKeyFile)
+		logger.HttpWarn("default cert load failed：", " cert files：", defaultCertFile, defaultKeyFile)
 	} else {
 		_self.defaultCert = &cert
-		logger.HttpDebug("默认证书加载成功：", " 证书文件：", defaultCertFile, defaultKeyFile, " Issued：", cert.Leaf.NotBefore, " Expired：", cert.Leaf.NotAfter)
+		logger.HttpDebug("default cert load success：", " cert files：", defaultCertFile, defaultKeyFile, " Issued：", cert.Leaf.NotBefore, " Expired：", cert.Leaf.NotAfter)
 	}
 
 	logger.HttpInfo("----------------------------------------")
@@ -55,10 +55,10 @@ func (_self *HttpsServer) LoadTlsCertFiles() {
 		cert, err := tls.LoadX509KeyPair(tlsServer.CertFile, tlsServer.KeyFile)
 		if err != nil {
 			logger.HttpError("load tls server error:", err)
-			logger.HttpWarn("证书加载失败：", tlsServer.HostName, " 证书文件：", tlsServer.CertFile, tlsServer.KeyFile)
+			logger.HttpWarn("cert load failed：", tlsServer.HostName, " cert files：", tlsServer.CertFile, tlsServer.KeyFile)
 		} else {
 			_self.certMap[tlsServer.HostName] = &cert
-			logger.HttpDebug("证书加载成功：", tlsServer.HostName, " 证书文件：", tlsServer.CertFile, tlsServer.KeyFile, " Issued：", cert.Leaf.NotBefore, " Expired：", cert.Leaf.NotAfter)
+			logger.HttpDebug("cert load success：", tlsServer.HostName, " cert files：", tlsServer.CertFile, tlsServer.KeyFile, " Issued：", cert.Leaf.NotBefore, " Expired：", cert.Leaf.NotAfter)
 		}
 
 	}

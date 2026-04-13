@@ -184,7 +184,7 @@ const clearDnsLogs = () => {
   console.log('清空现有日志');
 
   if(formData.value.domain.length == 0){
-    message.error("请输入过滤的条件进行删除");
+    message.error(t('DnsLogs.msg.clear.check-1'));
     return;
   }
 

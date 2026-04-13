@@ -79,13 +79,13 @@
         </tr>
 
         <tr>
-          <td style="text-align: right;">域名{{t('DomainList.form.edit.SubDomainName')}}：</td>
+          <td style="text-align: right;width: 130px;">{{t('DomainList.form.edit.SubDomainName')}}：</td>
           <td>
             <n-input v-model:value="detailItem.SubDomainName" :placeholder="t('DomainList.form.edit.SubDomainName.tips')" :disabled="isEdit" />
           </td>
         </tr>
         <tr>
-          <td style="text-align: right;">解析类型{{t('DomainList.form.edit.DnsType')}}：</td>
+          <td style="text-align: right;">{{t('DomainList.form.edit.DnsType')}}：</td>
           <td>
 
             <n-select v-model:value="detailItem.DnsType" :style="{ width: '120px',margin: '0 5px' }" :options="dnsTypeOptions" />
@@ -93,7 +93,7 @@
         </tr>
 
         <tr>
-          <td style="text-align: right;">TTL{{t('DomainList.form.edit.TTL')}}：</td>
+          <td style="text-align: right;">{{t('DomainList.form.edit.TTL')}}：</td>
           <td>
             <n-input-number :show-button="false" v-model:value="detailItem.TTL" :placeholder="t('DomainList.form.edit.TTL.tips')" />
           </td>
@@ -255,9 +255,9 @@ columns.value = [
     width: 100,
     render: (row :any) => {
       if(row.NeedLog === true){
-        return h(NTag, { size: 'tiny', type: 'success', round: true}, {default: () => '是'});
+        return h(NTag, { size: 'tiny', type: 'success', round: true}, {default: () => t('DomainList.NeedLog-1')});
       }else{
-        return h(NTag, { size: 'tiny', type: 'default', round: true}, {default: () => '否'});
+        return h(NTag, { size: 'tiny', type: 'default', round: true}, {default: () => t('DomainList.NeedLog-2')});
       }
     }
   },
@@ -272,8 +272,8 @@ columns.value = [
     title: t('DomainList.column.oprations'),
     key: 'oprations',
     render: (row :any) => [
-      h(NButton, { size: 'tiny', type: 'default', onClick: () => editData(row) }, {default: () => '编辑'}),
-      h(NButton, { size: 'tiny', type: 'default',onClick: () => delData(row) }, {default: () => '删除'})
+      h(NButton, { size: 'tiny', type: 'default', onClick: () => editData(row) }, {default: () => t('DomainList.Opr-1')}),
+      h(NButton, { size: 'tiny', type: 'default',onClick: () => delData(row) }, {default: () => t('DomainList.Opr-2')})
     ]
   }
 ]

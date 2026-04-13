@@ -74,7 +74,7 @@ func (_self *LogsApiCtrl) WsLogs(c *gin.Context) {
 
 	token, ok := c.GetQuery("token")
 	if !ok {
-		_ = ws.WriteMessage(websocket.TextMessage, []byte("鉴权失败"))
+		_ = ws.WriteMessage(websocket.TextMessage, []byte("Auth failed."))
 		return
 	}
 	logger.Debug("token：", token)
@@ -82,13 +82,13 @@ func (_self *LogsApiCtrl) WsLogs(c *gin.Context) {
 	valid, claims := services.JwtAuthS.CheckToken(token)
 	if !valid {
 		logger.Warn("invalid token!")
-		_ = ws.WriteMessage(websocket.TextMessage, []byte("鉴权失败"))
+		_ = ws.WriteMessage(websocket.TextMessage, []byte("Auth failed."))
 		return
 	}
 	logger.Debug("userName：", claims["sub"], " connect logs ws success")
 
 	if !_self.CheckSuperUser(claims["sub"].(string)) {
-		_ = ws.WriteMessage(websocket.TextMessage, []byte("Super 鉴权失败"))
+		_ = ws.WriteMessage(websocket.TextMessage, []byte("Super Auth failed."))
 		return
 	}
 
@@ -111,7 +111,7 @@ func (_self *LogsApiCtrl) WsLogs(c *gin.Context) {
 	// 2. 打开日志文件
 	file, err := os.Open(logFilePath)
 	if err != nil {
-		_ = ws.WriteMessage(websocket.TextMessage, []byte("ERROR: 无法打开日志文件: "+err.Error()))
+		_ = ws.WriteMessage(websocket.TextMessage, []byte("ERROR: failed to open log file: "+err.Error()))
 		return
 	}
 	defer file.Close()
@@ -119,7 +119,7 @@ func (_self *LogsApiCtrl) WsLogs(c *gin.Context) {
 	// 3. 跳到文件末尾，只读取新增内容
 	_, err = file.Seek(0, io.SeekEnd)
 	if err != nil {
-		_ = ws.WriteMessage(websocket.TextMessage, []byte("ERROR: 文件定位失败: "+err.Error()))
+		_ = ws.WriteMessage(websocket.TextMessage, []byte("ERROR: failed seek log file: "+err.Error()))
 		return
 	}
 

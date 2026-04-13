@@ -155,7 +155,7 @@ func (_self *AuthCtrl) AuthLogin(c *gin.Context) {
 	services.MemCache.Delete(uKey)
 
 	//登录成功后，记录登录日志
-	services.DbSysServicesS.SysLog(sysUser.UserId, sysUser.UserName, constants.Login, c.ClientIP(), "登录成功")
+	services.DbSysServicesS.SysLog(sysUser.UserId, sysUser.UserName, constants.Login, c.ClientIP(), "Login success")
 
 	token := services.JwtAuthS.GenToken(sysUser.UserName)
 	isSuper := sysUser.SuperUser

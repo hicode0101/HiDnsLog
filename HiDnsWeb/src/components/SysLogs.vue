@@ -16,17 +16,17 @@
 
           <!-- 表单区域 -->
           <n-form inline :model="formData">
-            <n-form-item label="日志内容">
-              <n-input v-model:value="formData.keyWord" placeholder="请输入日志内容关键字" />
+            <n-form-item :label="t('SysLogs.form.keyWord')">
+              <n-input v-model:value="formData.keyWord" :placeholder="t('SysLogs.form.keyWord.tips')" />
             </n-form-item>
             <n-form-item>
-              <n-button type="success" @click="handleSearch">搜索</n-button>
+              <n-button type="success" @click="handleSearch">{{t('SysLogs.form.search.btn')}}</n-button>
             </n-form-item>
 
           </n-form>
 
 
-          <n-card title="系统日志">
+          <n-card :title="t('SysLogs.form.title')">
             <n-data-table
                 :columns="columns"
                 :data="tableData"
@@ -48,6 +48,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 
+import { useI18n } from 'vue-i18n'
+const { t, locale } = useI18n()
+
 import {
   NLayout,
   NLayoutHeader,
@@ -58,7 +61,6 @@ import {
 } from 'naive-ui'
 
 import Menus from './Menus.vue';
-import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
 
 import {deleteDomain, doClearDnsLogs, fetchDnsLogs, fetchSysLogList} from '../utils/api.ts';
 import dayjs from "dayjs";
@@ -72,19 +74,19 @@ const columns = ref<any[]>([]);
 
 columns.value = [
   {
-    title: '日志ID',
+    title: t('SysLogs.column.LogId'),
     key: 'LogId',
     width: 80,
     align: 'center'
   },
   {
-    title: '用户名',
+    title: t('SysLogs.column.UserName'),
     key: 'UserName',
     width: 150,
     align: 'center'
   },
   {
-    title: '日志类型',
+    title: t('SysLogs.column.LogType'),
     key: 'LogType',
     width: 120,
     align: 'center',
@@ -93,28 +95,41 @@ columns.value = [
         [key: number]: number | string;
       }
       //
-      const typeMap :TypeMap = {
+      const type_zh_Map :TypeMap = {
         0: '系统日志',
         1: '登录日志',
         2: '操作日志',
         3: '登录失败'
       }
-      return typeMap[row.LogType] || '未知'
+
+      const type_en_Map :TypeMap = {
+        0: 'System',
+        1: 'Login',
+        2: 'Operation',
+        3: 'LogFailed'
+      }
+
+      if (locale.value.startsWith("zh")){
+        return type_zh_Map[row.LogType] || '未知'
+      }else{
+        return type_en_Map[row.LogType] || 'unknow'
+      }
+
     }
   },
   {
-    title: '日志信息',
+    title: t('SysLogs.column.LogDesc'),
     key: 'LogDesc',
     titleAlign: 'center'
   },
   {
-    title: '用户IP',
+    title: t('SysLogs.column.IpAddr'),
     key: 'IpAddr',
     width: 150,
     titleAlign: 'center'
   },
   {
-    title: '记录时间',
+    title: t('SysLogs.column.LogTime'),
     key: 'LogTime',
     width: 180,
     align: 'center',
