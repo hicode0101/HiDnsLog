@@ -13,26 +13,28 @@
             <n-table striped>
               <tbody>
               <tr text="xxxxx">
-                <td style="text-align: right;">{{ $t('About.project.url') }}：</td>
+                <td style="text-align: right;">{{ t('About.project.url') }}：</td>
                 <td>
                   <a target="_blank"
                      href="https://github.com/hicode0101/HiTools">https://github.com/hicode0101/HiTools</a>
                 </td>
               </tr>
               <tr>
-                <td style="text-align: right;">界面语言：</td>
-                <td>{{ locale }}</td>
+                <td style="text-align: right;">{{ t('About.ui.lang') }}：</td>
+                <td>
+                  {{ locale }}
+                </td>
               </tr>
               <tr>
-                <td style="text-align: right;">后端端版本：</td>
+                <td style="text-align: right;">{{ t('About.backend.ver') }}：</td>
                 <td>{{ apiServerVersion }}</td>
               </tr>
               <tr>
-                <td style="text-align: right;">前端版本：</td>
+                <td style="text-align: right;">{{ t('About.front.ver') }}：</td>
                 <td>v1.2.1</td>
               </tr>
               <tr>
-                <td style="text-align: right;">作者微信：</td>
+                <td style="text-align: right;">{{ t('About.author.weixin') }}：</td>
                 <td>{{ authWX }}</td>
               </tr>
 
@@ -48,12 +50,13 @@
 <script setup lang="ts">
 import Menus from './Menus.vue';
 import {onMounted, ref} from "vue";
-import { useI18n } from 'vue-i18n'
 import {doLoadVersionInfo} from "@/utils/api.ts";
-
+import { useI18n } from 'vue-i18n'
 const { t, locale } = useI18n()
+
 const apiServerVersion = ref<string>("v1.0.0");
 const authWX = ref<string>("hicode0101");
+
 
 const queryData = async () => {
   doLoadVersionInfo().then((fetchResp) => {
@@ -68,6 +71,7 @@ const queryData = async () => {
 // 组件挂载时获取数据
 onMounted(() => {
   queryData();
+
 });
 
 </script>

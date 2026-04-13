@@ -12,43 +12,43 @@
 
 
           <n-divider title-placement="left">
-            用户密码修改
+            {{ t('ChangePW.form.title') }}
           </n-divider>
 
           <n-space vertical>
             <n-table striped>
               <tbody>
               <tr>
-                <td style="text-align: right;">当前用户：</td>
+                <td style="text-align: right;">{{ t('ChangePW.form.username') }}：</td>
                 <td>
                   {{ userName }}
                 </td>
                 <td></td>
               </tr>
               <tr>
-                <td style="text-align: right;">原密码：</td>
+                <td style="text-align: right;">{{ t('ChangePW.form.curPwd') }}：</td>
                 <td>
-                  <n-input type="password" show-password-on="mousedown" placeholder="请输入原密码" :maxlength="32" v-model:value="curPassword" />
+                  <n-input type="password" show-password-on="mousedown" :placeholder="t('ChangePW.form.curPwd.tips')" :maxlength="32" v-model:value="curPassword" />
                 </td>
               </tr>
               <tr>
-                <td style="text-align: right;">新密码：</td>
+                <td style="text-align: right;">{{ t('ChangePW.form.newPwd') }}：</td>
                 <td>
-                  <n-input type="password" show-password-on="mousedown" placeholder="请输入新的密码" :maxlength="32" v-model:value="newPassword" />
+                  <n-input type="password" show-password-on="mousedown" :placeholder="t('ChangePW.form.newPwd.tips')" :maxlength="32" v-model:value="newPassword" />
                 </td>
                 <td></td>
               </tr>
               <tr>
-                <td style="text-align: right;">确认新密码：</td>
+                <td style="text-align: right;">{{ t('ChangePW.form.rePwd') }}：</td>
                 <td>
 
-                  <n-input type="password" show-password-on="mousedown" placeholder="请再次输入新的密码" :maxlength="32" v-model:value="newPassword2" />
+                  <n-input type="password" show-password-on="mousedown" :placeholder="t('ChangePW.form.rePwd.tips')" :maxlength="32" v-model:value="newPassword2" />
                 </td>
               </tr>
               <tr>
                 <td colspan="2" style="text-align: center;">
                   <n-button type="error" @click="changePassword">
-                    修改密码
+                    {{ t('ChangePW.form.btn') }}
                   </n-button>
                 </td>
                 <td></td>
@@ -70,7 +70,8 @@ import Menus from './Menus.vue';
 import {doChangePwd, doLoadOthersData} from '../utils/api.ts';
 import {useDialog, useMessage} from "naive-ui";
 import {ref,onMounted} from "vue";
-
+import { useI18n } from 'vue-i18n'
+const { t, locale } = useI18n()
 const message = useMessage()
 const dialog = useDialog()
 
@@ -97,7 +98,7 @@ const changePassword = () => {
   console.log('修改密码');
 
   if (newPassword.value != newPassword2.value) {
-    message.error("两次输入的密码不一致！");
+    message.error(t('ChangePW.msg.pwd.notmatch'));
     return;
   }
 
@@ -106,15 +107,15 @@ const changePassword = () => {
     if (resp.code == 0) {
       //message.success("修改成功！");
       dialog.success({
-        title: '提示',
-        content: '密码修改成功！',
-        positiveText: '确定',
+        title: t('ChangePW.msg.pwd.tips'),
+        content: t('ChangePW.msg.pwd.notice'),
+        positiveText: t('ChangePW.msg.pwd.suc-btn'),
         onPositiveClick: () => {
 
         }
       });
     } else {
-      message.error("修改失败："+resp.msg);
+      message.error(t('ChangePW.msg.opr.fail')+resp.msg);
     }
 
   });

@@ -11,30 +11,30 @@
         <div class="main-content">
 
           <n-divider title-placement="left">
-            数据功能
+            {{ t('QuickOpr.form.title') }}
           </n-divider>
 
           <n-space vertical>
             <n-table striped>
               <tbody>
               <tr>
-                <td style="text-align: right;width: 600px;height: 60px;">当前DNS日志数：</td>
+                <td style="text-align: right;width: 600px;height: 60px;">{{ t('QuickOpr.form.total-dnslogs') }}：</td>
                 <td>
                   {{ totalDnsLogs }}
                 </td>
                 <td></td>
               </tr>
               <tr>
-                <td style="text-align: right;width: 600px;height: 60px;">清理所有DNS日志：</td>
+                <td style="text-align: right;width: 600px;height: 60px;">{{ t('QuickOpr.form.clear-dnslogs') }}：</td>
                 <td>
                   <n-button type="error" @click="clearDnsLogs">
-                    清空所有日志
+                    {{ t('QuickOpr.form.clear-dnslogs.btn') }}
                   </n-button>
                 </td>
                 <td></td>
               </tr>
               <tr>
-                <td style="text-align: right;width: 600px;height: 60px;">转发DNS给上游服务器：</td>
+                <td style="text-align: right;width: 600px;height: 60px;">{{ t('QuickOpr.form.dns-forward') }}：</td>
                 <td>
                   <n-switch v-model:value="needDnsForward" @update:value="onChangeNeedDnsForward" />
 
@@ -51,7 +51,7 @@
                 </td>
               </tr>
               <tr>
-                <td style="text-align: right;width: 600px;height: 60px;">后端详细日志输出：</td>
+                <td style="text-align: right;width: 600px;height: 60px;">{{ t('QuickOpr.form.debug-log') }}：</td>
                 <td>
                   <n-switch v-model:value="consoleDebugLog" @update:value="onChangeConsoleDebugLog" />
                 </td>
@@ -70,6 +70,9 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t, locale } = useI18n()
+
 import Menus from './Menus.vue';
 
 import {
@@ -98,14 +101,14 @@ const clearDnsLogs = () => {
   console.log('清空所有DNS日志');
 
   dialog.warning({
-    title: '提示',
-    content: '您确定要清空所有DNS的请求日志吗？',
-    positiveText: '确定',
+    title: t('QuickOpr.msg.clear.tips'),
+    content: t('QuickOpr.msg.clear.notice'),
+    positiveText: t('QuickOpr.msg.clear.suc-btn'),
     onPositiveClick: () => {
       doClearAllDnsLog().then((resp) => {
         if(resp.code==0){
           queryData();
-          message.info("清除成功！");
+          message.info(t('QuickOpr.msg.clear.success'));
         }else{
           message.error(resp.msg);
         }
@@ -134,7 +137,7 @@ function onChangeNeedDnsForward(value: boolean){
   needDnsForward.value = value;
   doChangeDnsForward(value).then((resp) => {
     if(resp.code==0){
-      message.info("操作成功！");
+      message.info(t('QuickOpr.msg.opr.success'));
     }else{
       message.error(resp.msg);
     }
@@ -148,7 +151,7 @@ function onChangeConsoleDebugLog(value: boolean){
   consoleDebugLog.value = value;
   doChangeDebugLog(value).then((resp) => {
     if(resp.code==0){
-      message.info("操作成功！");
+      message.info(t('QuickOpr.msg.opr.success'));
     }else{
       message.error(resp.msg);
 

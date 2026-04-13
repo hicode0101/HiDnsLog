@@ -18,16 +18,107 @@
 
 import {NMenu} from "naive-ui";
 import { ref} from 'vue';
+import { useI18n } from 'vue-i18n'
 import { useDialog, useMessage } from 'naive-ui';
-
-import {getMenus, logOut} from '../utils/api.ts';
-
+import type {MenuMixedOption} from "naive-ui/es/menu/src/interface";
 import { useRouter } from 'vue-router';
-import DnsLogs from "@/components/DnsLogs.vue";
+import {logOut} from '../utils/api.ts';
+const { t, locale } = useI18n()
+
 
 const basePath = import.meta.env.VITE_APP_BASE_PATH;
 
 const router = useRouter();
+
+
+function getMenus(): MenuMixedOption[] {
+
+  let isSuper = localStorage.getItem('isSuper') === 'true'
+
+  // 菜单配置
+  const menuItems: MenuMixedOption[] = [
+    {
+      label: t('Mneus.item.dns-log'),
+      key: 'dns-log'
+    },
+    {
+      label: t('Mneus.item.domain-list'),
+      key: 'domain-list'
+    },
+    {
+      label: t('Mneus.item.quick-opr'),
+      key: 'quick-opr'
+    }
+
+
+  ];
+
+  if (isSuper) {
+    menuItems.push({
+      label: t('Mneus.item.manager'),
+      key: 'manager',
+      children: [
+        {
+          label: t('Mneus.item.sys-user'),
+          key: 'sys-user'
+        },
+        {
+          label: t('Mneus.item.sys-log'),
+          key: 'sys-log'
+        },
+        {
+          label: t('Mneus.item.logs-viewer'),
+          key: 'logs-viewer'
+        }
+      ]
+    });
+  }
+
+
+
+  menuItems.push({
+        label: t('Mneus.item.others'),
+        key: 'others',
+        children: [
+          {
+            label: t('Mneus.item.change-pw'),
+            key: 'change-pw'
+          },
+          {
+            label: t('Mneus.item.server-info'),
+            key: 'server-info'
+          }
+        ]
+      },
+      {
+        label: t('Mneus.item.jitang'),
+        key: 'jitang',
+        children: [
+          {
+            label: t('Mneus.item.jitang-1'),
+            key: 'jitang-1'
+          },
+          {
+            label: t('Mneus.item.jitang-2'),
+            key: 'jitang-2'
+          },
+          {
+            label: t('Mneus.item.jitang-3'),
+            key: 'jitang-3'
+          }
+        ]
+      },
+      {
+        label: t('Mneus.item.about'),
+        key: 'about'
+      },
+      {
+        label: t('Mneus.item.logout'),
+        key: 'logout'
+      });
+
+  return menuItems;
+}
 
 // 菜单配置
 const menuItems = getMenus();
@@ -77,9 +168,9 @@ const handleMenuSelect = (key: string) => {
     //router.push('/Configs');
     //
     dialog.success({
-      title: '提示',
-      content: '坚信有输入的地方就有漏洞！',
-      positiveText: '我知道了',
+      title: t('Menus.jitang.title'),
+      content: t('Menus.jitang1'),
+      positiveText: t('Menus.jitang.okBtn'),
       onPositiveClick: () => {
         //message.success('Got it！')
       }
@@ -89,9 +180,9 @@ const handleMenuSelect = (key: string) => {
     //router.push('/Configs');
     //
     dialog.success({
-      title: '提示',
-      content: '当你做白帽子时，请切换到“坏”人模式！',
-      positiveText: '我知道了',
+      title: t('Menus.jitang.title'),
+      content: t('Menus.jitang2'),
+      positiveText: t('Menus.jitang.okBtn'),
       onPositiveClick: () => {
         //message.success('Got it！')
       }
@@ -101,9 +192,9 @@ const handleMenuSelect = (key: string) => {
     //router.push('/Configs');
     //
     dialog.success({
-      title: '提示',
-      content: '开启你的脑洞，大胆猜想，并验证它！',
-      positiveText: '我知道了',
+      title: t('Menus.jitang.title'),
+      content: t('Menus.jitang3'),
+      positiveText: t('Menus.jitang.okBtn'),
       onPositiveClick: () => {
         //message.success('Got it！')
       }

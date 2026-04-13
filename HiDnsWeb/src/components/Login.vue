@@ -4,10 +4,10 @@
         <!-- 添加 logo 图标 -->
         <img src="@/assets/logo.png" alt="Logo" class="login-logo">
 
-        <h2>登录</h2>
+        <h2>{{ t('Login.title') }}</h2>
         <form @submit.prevent="login">
           <div class="form-group">
-            <label for="username">用户名:</label>
+            <label for="username">{{ t('Login.username') }}:</label>
             <input
               type="text"
               id="username"
@@ -17,7 +17,7 @@
             <div v-if="usernameError" class="invalid-feedback">{{ usernameError }}</div>
           </div>
           <div class="form-group">
-            <label for="password">密码:</label>
+            <label for="password">{{ t('Login.password') }}:</label>
             <input
               type="password"
               id="password"
@@ -26,20 +26,58 @@
             />
             <div v-if="passwordError" class="invalid-feedback">{{ passwordError }}</div>
           </div>
-          <button type="submit" :disabled="isSubmitting">登录</button>
+          <div class="form-group">
+
+          <button type="submit" :disabled="isSubmitting">{{ t('Login.loginbtn') }}</button>
+          </div>
+          <div class="form-group">
+            <n-select
+                v-model:value="selectedLocale"
+                :options="localeOptions"
+                style="width: 160px;"
+                placeholder="Select Language"
+                @update:value="handleLocaleChange"
+            />
+          </div>
         </form>
       </div>
     </div>
   </template>
   
   <script setup lang="ts">
-  import { ref, watch } from 'vue';
+  import {onMounted, ref, watch} from 'vue';
   import { useRouter } from 'vue-router';
   import {authLogin} from '../utils/api.ts';
+
+  import { useI18n } from 'vue-i18n'
+  const { t, locale } = useI18n()
 
   const router = useRouter();
 
   const basePath = import.meta.env.VITE_APP_BASE_PATH;
+
+
+  const localeOptions = [
+    { label: '中文', value: 'zh-CN' },
+    { label: 'English', value: 'en-US' },
+  ];
+
+  // 响应式绑定选中的语言
+  const selectedLocale = ref<string>('');
+
+  // 关键：获取浏览器语言
+  const getBrowserLang = () => {
+    const lang = navigator.language || 'zh-CN'
+    return lang.startsWith('zh') ? 'zh-CN' : 'en-US'
+  }
+
+
+  const handleLocaleChange = (newLocale: 'zh-CN' | 'en-US') => {
+    if (!newLocale) return;
+    locale.value = newLocale;
+    localStorage.setItem('uilang', newLocale);
+    selectedLocale.value = newLocale;
+  }
 
   // 表单数据
   const formData = ref({
@@ -57,7 +95,7 @@
   // 验证用户名
   const validateUsername = () => {
     if (formData.value.username.trim() === '') {
-      usernameError.value = '用户名不能为空';
+      usernameError.value = t('Login.err.username');
       return false;
     }
     usernameError.value = '';
@@ -67,7 +105,7 @@
   // 验证密码
   const validatePassword = () => {
     if (formData.value.password.trim() === '') {
-      passwordError.value = '密码不能为空';
+      passwordError.value = t('Login.err.password');
       return false;
     }
     passwordError.value = '';
@@ -114,6 +152,12 @@
     },
     { deep: true }
   );
+
+  onMounted(() => {
+    selectedLocale.value = locale.value;
+
+  });
+
   </script>
   
   <style scoped>

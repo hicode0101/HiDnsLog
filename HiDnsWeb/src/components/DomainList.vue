@@ -11,23 +11,23 @@
         <div class="main-content">
           <!-- 表单区域 -->
           <n-form inline :model="formData">
-            <n-form-item label="域名">
-              <n-input v-model:value="formData.domain" placeholder="请输入域名" />
+            <n-form-item :label="t('DomainList.form.domain')">
+              <n-input v-model:value="formData.domain" :placeholder="t('DomainList.form.domain.tips')" />
             </n-form-item>
-            <n-form-item label="类型">
-              <n-select v-model:value="formData.dnsType" placeholder="请选择类型" :options="dnsTypeOptionsQuery" :style="{ width: '100px',margin: '0 5px' }" >
+            <n-form-item :label="t('DomainList.form.dnsType')">
+              <n-select v-model:value="formData.dnsType" :placeholder="t('DomainList.form.dnsType.tips')" :options="dnsTypeOptionsQuery" :style="{ width: '100px',margin: '0 5px' }" >
               </n-select>
             </n-form-item>
             <n-form-item>
-              <n-button type="success" @click="handleSearch">搜索</n-button>
+              <n-button type="success" @click="handleSearch">{{t('DomainList.form.search.btn')}}</n-button>
             </n-form-item>
             <n-form-item>
-              <n-button type="warning" round @click="addData">添加</n-button>
+              <n-button type="warning" round @click="addData">{{t('DomainList.form.add.btn')}}</n-button>
             </n-form-item>
           </n-form>
 
 
-          <n-card title="域名解析配置">
+          <n-card :title="t('DomainList.form.title')">
             <n-data-table
                 :columns="columns"
                 :data="tableData"
@@ -51,13 +51,13 @@
       <div>
 
         <n-tag v-if="isEdit" round :bordered="false" type="info">
-          修改
+          {{t('DomainList.form.edit.title2')}}
           <template #icon>
             <n-icon :component="CheckmarkCircle" />
           </template>
         </n-tag>
         <n-tag v-else round :bordered="false" type="success">
-          新增
+          {{t('DomainList.form.edit.title1')}}
           <template #icon>
             <n-icon :component="CheckmarkCircle" />
           </template>
@@ -72,20 +72,20 @@
         <tr>
           <td colspan="2">
             <n-alert type="info">
-              域名解析服务，如需公网全用户生效，需将域名NS记录指向本服务器。
+              {{t('DomainList.form.edit.notice')}}
             </n-alert>
           </td>
 
         </tr>
 
         <tr>
-          <td style="text-align: right;">域名：</td>
+          <td style="text-align: right;">域名{{t('DomainList.form.edit.SubDomainName')}}：</td>
           <td>
-            <n-input v-model:value="detailItem.SubDomainName" placeholder="请输入完整的域名，例如：nice.qq.com" :disabled="isEdit" />
+            <n-input v-model:value="detailItem.SubDomainName" :placeholder="t('DomainList.form.edit.SubDomainName.tips')" :disabled="isEdit" />
           </td>
         </tr>
         <tr>
-          <td style="text-align: right;">解析类型：</td>
+          <td style="text-align: right;">解析类型{{t('DomainList.form.edit.DnsType')}}：</td>
           <td>
 
             <n-select v-model:value="detailItem.DnsType" :style="{ width: '120px',margin: '0 5px' }" :options="dnsTypeOptions" />
@@ -93,17 +93,17 @@
         </tr>
 
         <tr>
-          <td style="text-align: right;">TTL：</td>
+          <td style="text-align: right;">TTL{{t('DomainList.form.edit.TTL')}}：</td>
           <td>
-            <n-input-number :show-button="false" v-model:value="detailItem.TTL" placeholder="TTL值，范围可以为：0 ~ N 秒" />
+            <n-input-number :show-button="false" v-model:value="detailItem.TTL" :placeholder="t('DomainList.form.edit.TTL.tips')" />
           </td>
         </tr>
         <tr>
-          <td style="text-align: right;">解析目标：</td>
+          <td style="text-align: right;">{{t('DomainList.form.edit.TargetAddr')}}：</td>
           <td>
             <n-input
                 v-model:value="detailItem.TargetAddr"
-                placeholder="解析目标每行一个，可以多个"
+                :placeholder="t('DomainList.form.edit.TargetAddr.tips')"
                 type="textarea"
                 :autosize="{ minRows: 5, maxRows: 50}"
                 :style="{ width: '360px',margin: '0 5px' }"
@@ -112,7 +112,7 @@
           </td>
         </tr>
         <tr>
-          <td style="text-align: right;">记录请求日志：</td>
+          <td style="text-align: right;">{{t('DomainList.form.edit.NeedLog')}}：</td>
           <td>
             <n-switch v-model:value="detailItem.NeedLog" />
           </td>
@@ -127,10 +127,10 @@
         <n-popover trigger="hover">
           <template #trigger>
             <n-button strong round type="success" @click="saveData">
-              保存
+              {{t('DomainList.form.edit.btn')}}
             </n-button>
           </template>
-          <span>点击可保存DNS的解析配置</span>
+          <span>{{t('DomainList.form.edit.btn.tips')}}</span>
         </n-popover>
       </div>
     </template>
@@ -153,7 +153,8 @@ import {
 } from 'naive-ui'
 import { CheckmarkCircle } from '@vicons/ionicons5'
 import Menus from './Menus.vue';
-import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
+import { useI18n } from 'vue-i18n'
+const { t, locale } = useI18n()
 
 import {deleteDomain, doClearAllDnsLog, fetchDomainList, updateDomain} from '../utils/api.ts';
 import dayjs from 'dayjs';
@@ -214,12 +215,12 @@ const columns = ref<any[]>([]);
 
 columns.value = [
   {
-    title: '域名',
+    title: t('DomainList.column.SubDomainName'),
     key: 'SubDomainName',
     width: 180
   },
   {
-    title: '类型',
+    title: t('DomainList.column.DnsType'),
     key: 'DnsType',
     width: 100,
     render: (row :any) => {
@@ -239,17 +240,17 @@ columns.value = [
     }
   },
   {
-    title: '解析目标',
+    title: t('DomainList.column.TargetAddr'),
     key: 'TargetAddr',
     width: 200
   },
   {
-    title: 'TTL',
+    title: t('DomainList.column.TTL'),
     key: 'TTL',
     width: 100
   },
   {
-    title: '记录日志',
+    title: t('DomainList.column.NeedLog'),
     key: 'NeedLog',
     width: 100,
     render: (row :any) => {
@@ -261,14 +262,14 @@ columns.value = [
     }
   },
   {
-    title: '配置时间',
+    title: t('DomainList.column.LastUpdate'),
     key: 'LastUpdate',
     render: (row :any) => {
       return dayjs(row.LastUpdate).format('YYYY-MM-DD HH:mm:ss');
     }
   },
   {
-    title: '操作',
+    title: t('DomainList.column.oprations'),
     key: 'oprations',
     render: (row :any) => [
       h(NButton, { size: 'tiny', type: 'default', onClick: () => editData(row) }, {default: () => '编辑'}),
@@ -348,16 +349,16 @@ const delData = (row:any) => {
   console.log(row);
 
   dialog.warning({
-    title: '提示',
-    content: '您确定要删除 '+row.SubDomainName+' 吗？',
-    positiveText: '确定',
+    title: t('DomainList.msg.del.tips'),
+    content: t('DomainList.msg.del.notice1')+row.SubDomainName+t('DomainList.msg.del.notice2'),
+    positiveText: t('DomainList.msg.del.suc-btn'),
     onPositiveClick: () => {
       deleteDomain(row.SubDomainName).then((resp) => {
         if(resp.code == 0){
-          message.info("删除成功！");
+          message.info(t('DomainList.msg.del.success'));
           query();
         }else{
-          message.error("删除失败！" + resp.msg);
+          message.error(t('DomainList.msg.del.fail') + resp.msg);
         }
 
       });
@@ -374,7 +375,7 @@ const saveData = () => {
 
     if(resp.code == 0){
 
-      message.info("保存成功！");
+      message.info(t('DomainList.msg.save.success'));
 
       //重置各种数据状态
       showModal.value = false;
@@ -383,7 +384,7 @@ const saveData = () => {
       //刷新列表
       query();
     }else{
-      message.error("保存失败！" + resp.msg);
+      message.error(t('DomainList.msg.save.fail') + resp.msg);
     }
 
   });

@@ -2,6 +2,7 @@ import axios from 'axios';
 import type {AxiosError, AxiosResponse} from "axios";
 import axiosInstance from './axiosInstance.ts';
 
+
 import {ref} from "vue";
 import type {MenuMixedOption} from "naive-ui/es/menu/src/interface";
 
@@ -12,94 +13,6 @@ export interface MenuItem {
 }
 
 
-export function getMenus(): MenuMixedOption[] {
-
-    let isSuper = localStorage.getItem('isSuper') === 'true'
-
-    // 菜单配置
-    const menuItems: MenuMixedOption[] = [
-        {
-            label: 'DNS日志',
-            key: 'dns-log'
-        },
-        {
-            label: '域名解析',
-            key: 'domain-list'
-        },
-        {
-            label: '快捷功能',
-            key: 'quick-opr'
-        }
-
-
-    ];
-
-    if (isSuper) {
-        menuItems.push({
-            label: '管理员功能',
-            key: 'manager',
-            children: [
-                {
-                    label: '系统用户',
-                    key: 'sys-user'
-                },
-                {
-                    label: '系统日志',
-                    key: 'sys-log'
-                },
-                {
-                    label: 'logs日志',
-                    key: 'logs-viewer'
-                }
-            ]
-        });
-    }
-
-
-
-    menuItems.push({
-            label: '其它功能',
-            key: 'others',
-            children: [
-                {
-                    label: '修改密码',
-                    key: 'change-pw'
-                },
-                {
-                    label: '服务器信息',
-                    key: 'server-info'
-                }
-            ]
-        },
-        {
-            label: '心灵鸡汤',
-            key: 'jitang',
-            children: [
-                {
-                    label: '鸡汤1',
-                    key: 'jitang-1'
-                },
-                {
-                    label: '鸡汤2',
-                    key: 'jitang-2'
-                },
-                {
-                    label: '鸡汤3',
-                    key: 'jitang-3'
-                }
-            ]
-        },
-        {
-            label: '关于',
-            key: 'about'
-        },
-        {
-            label: '退出系统',
-            key: 'logout'
-        });
-
-    return menuItems;
-}
 
 // axiosInstance.post('/authLogin').then(response => {
 //   console.log(response.data);

@@ -17,30 +17,30 @@
           <!-- 表单区域 -->
           <n-form inline :model="formData">
             <n-form-item label="域名">
-              <n-input v-model:value="formData.domain" placeholder="请输入域名关键字" />
+              <n-input v-model:value="formData.domain" :placeholder="t('DnsLogs.form.domain.tips')" />
             </n-form-item>
             <n-form-item>
-              <n-button type="success" @click="handleSearch">搜索/刷新</n-button>
+              <n-button type="success" @click="handleSearch">{{t('DnsLogs.form.search.btn')}}</n-button>
             </n-form-item>
             <n-form-item>
               <n-button type="error" @click="clearDnsLogs">
-                删除日志
+                {{t('DnsLogs.form.clear.btn')}}
               </n-button>
             </n-form-item>
             <n-form-item>
               <n-switch v-model:value="autoFresh" @update:value="handleAutoFresh">
                 <template #checked>
-                  自动刷新中...
+                  {{t('DnsLogs.form.switch.autofresh')}}
                 </template>
                 <template #unchecked>
-                  自动刷新已关闭
+                  {{t('DnsLogs.form.switch.stopfresh')}}
                 </template>
               </n-switch>
             </n-form-item>
           </n-form>
 
 
-          <n-card title="DNS解析日志">
+          <n-card :title="t('DnsLogs.form.title')">
             <n-data-table
                 :columns="columns"
                 :data="tableData"
@@ -71,7 +71,8 @@ import {
 } from 'naive-ui'
 
 import Menus from './Menus.vue';
-import type { FormInst, FormItemInst, FormItemRule, FormRules } from 'naive-ui'
+import { useI18n } from 'vue-i18n'
+const { t, locale } = useI18n()
 
 import {deleteDomain, doClearDnsLogs, fetchDnsLogs} from '../utils/api.ts';
 import dayjs from "dayjs";
@@ -95,12 +96,12 @@ let dnsTypeOptions = ['A', 'AAAA', 'CNAME', 'MX'].map(
 // 表格列配置
 const columns = [
   {
-    title: '域名',
+    title: t('DnsLogs.column.DomainName'),
     key: 'DomainName',
     width: 180
   },
   {
-    title: '类型',
+    title: t('DnsLogs.column.QType'),
     key: 'QType',
     width: 180,
     render: (row :any) => {
@@ -120,12 +121,12 @@ const columns = [
     }
   },
   {
-    title: '请求源IP',
+    title: t('DnsLogs.column.RemoteAddr'),
     key: 'RemoteAddr',
     width: 180
   },
   {
-    title: '记录时间',
+    title: t('DnsLogs.column.LogTime'),
     key: 'LogTime',
     width: 180,
     render: (row :any) => {
@@ -133,7 +134,7 @@ const columns = [
     }
   },
   {
-    title: '备注信息/解析',
+    title: t('DnsLogs.column.LogDesc'),
     key: 'LogDesc'
   }
 ]
@@ -188,13 +189,13 @@ const clearDnsLogs = () => {
   }
 
   dialog.warning({
-    title: '提示',
-    content: '您确定要删除含 '+ formData.value.domain +' 的日志吗？',
-    positiveText: '确定',
+    title: t('DnsLogs.msg.clear.tips'),
+    content: t('DnsLogs.msg.clear.notice1')+ formData.value.domain +t('DnsLogs.msg.clear.notice2'),
+    positiveText: t('DnsLogs.msg.clear.suc-btn'),
     onPositiveClick: () => {
       doClearDnsLogs(formData.value.domain).then((resp) => {
         if(resp.code == 0){
-          message.info("删除成功！");
+          message.info(t('DnsLogs.msg.clear.success'));
           query();
         }else{
           message.error(resp.msg);

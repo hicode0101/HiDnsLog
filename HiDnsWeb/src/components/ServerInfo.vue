@@ -13,7 +13,7 @@
 
 
           <n-divider title-placement="left">
-            服务器信息
+            {{t('ServerInfo.form.title')}}
 
             <n-text style="background: #d5d5d5; padding: 3px 8px; border-radius: 2px; margin-left: 10px;">
             {{serverInfo.CurrentTime}}
@@ -30,7 +30,7 @@
                 <td>
                   <n-row>
                     <n-col :span="12">
-                      <n-statistic label="CPU使用率" :value="serverInfo.CPUUsage">
+                      <n-statistic :label="t('ServerInfo.form.cpu.usage')" :value="serverInfo.CPUUsage">
                         <template #prefix>
                           <n-icon>
                             <MdSave />
@@ -42,7 +42,7 @@
                       </n-statistic>
                     </n-col>
                     <n-col :span="12">
-                      <n-statistic label="CPU核数">
+                      <n-statistic :label="t('ServerInfo.form.cpu.cores')">
                         {{serverInfo.CPUCore}}
                         <n-text style="font-size: 12px">
                           （{{serverInfo.CPUName}}）
@@ -54,7 +54,7 @@
                   <n-divider/>
                   <n-row>
                     <n-col :span="12">
-                      <n-statistic label="内存使用率" :value="serverInfo.MemUsage">
+                      <n-statistic :label="t('ServerInfo.form.mem.usage')" :value="serverInfo.MemUsage">
                         <template #prefix>
                           <n-icon>
                             <MdSave />
@@ -66,7 +66,7 @@
                       </n-statistic>
                     </n-col>
                     <n-col :span="12">
-                      <n-statistic label="内存使用" :value="serverInfo.MemUsed">
+                      <n-statistic :label="t('ServerInfo.form.mem.used')" :value="serverInfo.MemUsed">
                         <template #prefix>
                           <n-icon>
                             <MdSave />
@@ -83,7 +83,7 @@
                   <n-divider/>
                   <n-row>
                     <n-col :span="12">
-                      <n-statistic label="磁盘使用率" :value="serverInfo.DiskUsage">
+                      <n-statistic :label="t('ServerInfo.form.disk.usage')" :value="serverInfo.DiskUsage">
                         <template #prefix>
                           <n-icon>
                             <MdSave />
@@ -95,7 +95,7 @@
                       </n-statistic>
                     </n-col>
                     <n-col :span="12">
-                      <n-statistic label="磁盘使用" :value="serverInfo.DiskUsed">
+                      <n-statistic :label="t('ServerInfo.form.disk.used')" :value="serverInfo.DiskUsed">
                         <template #prefix>
                           <n-icon>
                             <MdSave />
@@ -116,7 +116,9 @@
               </tbody>
             </n-table>
 
-            <n-button type="success" :disabled="freshBtnDisabled" @click="queryData">刷新</n-button>
+            <n-button type="success" :disabled="freshBtnDisabled" @click="queryData">
+              {{t('ServerInfo.form.refresh')}}
+            </n-button>
           </n-space>
         </div>
       </n-layout-content>
@@ -126,6 +128,9 @@
 
 <script setup lang="ts">
 import Menus from './Menus.vue';
+
+import { useI18n } from 'vue-i18n'
+const { t, locale } = useI18n()
 
 import { MdSave } from '@vicons/ionicons4'
 
