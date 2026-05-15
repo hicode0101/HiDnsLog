@@ -10,6 +10,10 @@ npm run build
 
 注意，build之前，需要把 HiDnsServer 下的 console 目录先删除，让 build 脚本自动去创建文件夹，否则会提示没有权限。
 
+如果 npm 安装失败，可以尝试使用 pnpm
+
+
+
 -----------------------------------
 
 Linux systemd-resolve占用53端口的解决方法
