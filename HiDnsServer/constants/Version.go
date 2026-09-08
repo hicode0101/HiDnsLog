@@ -1,4 +1,4 @@
 package constants
 
-const Version = "v1.2.5"
+const Version = "v1.2.6"
 const AuthWX = "hicode0101"

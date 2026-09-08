@@ -7,6 +7,8 @@
 		"ns1.39.104.76.181.nip.io",
 		"ns2.39.104.76.181.nip.io"
 	],
+	"KeyLen": 8,
+	"ApiKey": "",
 	"ConsoleDebugLog": true,
 	"NeedDnsForward": false,
 	"DnsForwardTo": [

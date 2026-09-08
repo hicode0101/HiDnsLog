@@ -3,6 +3,9 @@ package services
 import (
 	"HiDnsServer/logger"
 	"HiDnsServer/models"
+	"HiDnsServer/utils"
+	"crypto/rand"
+	"math/big"
 
 	"github.com/muesli/cache2go"
 	//"gorm.io/driver/sqlite"
@@ -36,6 +39,7 @@ func init() {
 	JwtAuthS = new(JwtAuthServices)
 
 	loadJwt()
+	initApiKey()
 
 	DnsServerS = new(DnsServer)
 
@@ -56,7 +60,33 @@ func loadOrm() {
 
 func loadJwt() {
 
-	//JWT服务，初始化
+	//JWT服务，初始化，每次运行随机生成JWT的KEY
 	JwtAuthS.InitReady()
 
+}
+
+func initApiKey() {
+	//程序首次运行，需要随机生成一个 ApiKey
+	if utils.String.IsEmpty(ConfigS.ApiKey) {
+		ConfigS.ApiKey = genApiKey(ConfigS.KeyLen)
+		//保存到配置文件
+		StoresConfig()
+	}
+}
+
+func genApiKey(length int) string {
+	// 字符池：大写+小写+数字
+	const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+	charsetLen := big.NewInt(int64(len(charset)))
+
+	b := make([]byte, length)
+	for i := 0; i < length; i++ {
+		// 安全随机获取下标
+		idx, err := rand.Int(rand.Reader, charsetLen)
+		if err != nil {
+			return ""
+		}
+		b[i] = charset[idx.Int64()]
+	}
+	return string(b)
 }
