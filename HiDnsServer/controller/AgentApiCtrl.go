@@ -77,7 +77,7 @@ func (_self *AgentApiCtrl) QueryDomain(c *gin.Context) {
 	if domainDns == nil {
 		c.IndentedJSON(200, gin.H{
 			"code": 1,
-			"msg":  "get domain info failed",
+			"msg":  "get domain info empty",
 		})
 		return
 	}
@@ -111,7 +111,7 @@ func (_self *AgentApiCtrl) QueryDnsLogs(c *gin.Context) {
 	if len(listData) == 0 {
 		c.IndentedJSON(200, gin.H{
 			"code": 1,
-			"msg":  "get dns log failed",
+			"msg":  "get dns log empty",
 		})
 		return
 	}
