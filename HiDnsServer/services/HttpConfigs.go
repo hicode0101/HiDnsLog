@@ -4,7 +4,6 @@ import (
 	"HiDnsServer/logger"
 	"HiDnsServer/models"
 	"HiDnsServer/utils"
-	"fmt"
 	"os"
 )
 
@@ -19,9 +18,7 @@ func init() {
 
 func LoadHttpConfig() {
 	//加载配置文件
-	workPath, _ := os.Getwd()
-	logger.Debug("Http Config Path：", workPath)
-	configData, configErr := os.ReadFile(fmt.Sprint(workPath, "/http.json"))
+	configData, configErr := os.ReadFile(resolveDataPath("http.json"))
 	if configErr != nil {
 		logger.Error("Read config File err:", configErr)
 		return

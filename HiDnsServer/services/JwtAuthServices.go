@@ -7,6 +7,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"io"
 	"math/rand"
+	"sync"
 	"time"
 )
 
@@ -43,11 +44,14 @@ import (
 */
 type JwtAuthServices struct {
 	SecretKey []byte
-	BlackList map[string]bool
+	//主动失效的黑名单：token -> 过期时间戳，读写并发须加锁；
+	//过期项在校验时顺带清理，避免 map 无限增长
+	blackMu   sync.RWMutex
+	BlackList map[string]int64
 }
 
 func (_self *JwtAuthServices) InitReady() {
-	_self.BlackList = make(map[string]bool)
+	_self.BlackList = make(map[string]int64)
 	//每次启动服务，都使用新的随机密钥
 	_self.SecretKey = _self.RandomSafeNewKey()
 }
@@ -147,15 +151,38 @@ func (_self *JwtAuthServices) CheckToken(jwtToken string) (bool, jwt.MapClaims) 
 }
 
 func (_self *JwtAuthServices) ExpireToken(jwtToken string) bool {
-	//主动失效的token 加入黑名单
-	_self.BlackList[jwtToken] = true
+	//主动失效的token 加入黑名单，记录其原过期时间
+	exp := time.Now().Add(24 * time.Hour).Unix()
+	if token, _, err := new(jwt.Parser).ParseUnverified(jwtToken, jwt.MapClaims{}); err == nil {
+		if claims, ok := token.Claims.(jwt.MapClaims); ok {
+			if v, ok := claims["exp"].(float64); ok && v > 0 {
+				exp = int64(v)
+			}
+		}
+	}
+
+	_self.blackMu.Lock()
+	_self.BlackList[jwtToken] = exp
+	_self.blackMu.Unlock()
 	return true
 }
 
 func (_self *JwtAuthServices) IsExpireToken(jwtToken string) bool {
-	if _, ok := _self.BlackList[jwtToken]; ok {
-		return true
-	} else {
+	_self.blackMu.RLock()
+	exp, ok := _self.BlackList[jwtToken]
+	_self.blackMu.RUnlock()
+
+	if !ok {
 		return false
 	}
+
+	if time.Now().Unix() > exp {
+		//黑名单项本身已过期，token 自然失效，顺带清理避免 map 无限增长
+		_self.blackMu.Lock()
+		delete(_self.BlackList, jwtToken)
+		_self.blackMu.Unlock()
+		return false
+	}
+
+	return true
 }

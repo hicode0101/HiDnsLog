@@ -1,14 +1,19 @@
 package models
 
-import "HiDnsServer/utils"
+import (
+	"sync/atomic"
+
+	"HiDnsServer/utils"
+)
 
 type DomainDnsCache struct {
 	SubDomainName string   `json:"SubDomainName"`
 	DnsType       uint16   `json:"DnsType"`
 	TargetAddrs   []string `json:"TargetAddrs"`
-	TargetIndex   int      `json:"TargetIndex"`
-	TTL           uint32   `json:"TTL"`
-	NeedLog       bool     `json:"NeedLog"`
+	//多目标轮询下标，多个查询 goroutine 并发访问，须用 atomic
+	TargetIndex atomic.Int32 `json:"TargetIndex"`
+	TTL         uint32       `json:"TTL"`
+	NeedLog     bool         `json:"NeedLog"`
 }
 
 func (_self *DomainDnsCache) FromDomainDns(domainDns *DomainDns) {
@@ -17,26 +22,22 @@ func (_self *DomainDnsCache) FromDomainDns(domainDns *DomainDns) {
 	_self.TTL = domainDns.TTL
 	_self.NeedLog = domainDns.NeedLog
 
-	_self.TargetIndex = 0
+	_self.TargetIndex.Store(0)
 	_self.TargetAddrs = utils.String.Split(domainDns.TargetAddr, "\n")
 }
 
+// PopTarget 并发安全的多目标轮询取址
 func (_self *DomainDnsCache) PopTarget() string {
-	if len(_self.TargetAddrs) == 0 {
+	targetCount := len(_self.TargetAddrs)
+	if targetCount == 0 {
 		return ""
 	}
 
-	if _self.TargetIndex >= len(_self.TargetAddrs) {
-		_self.TargetIndex = 0
-		return _self.TargetAddrs[_self.TargetIndex]
-	}
-
-	defer func() { _self.TargetIndex++ }()
-
-	return _self.TargetAddrs[_self.TargetIndex]
-
+	//uint32 转换保证下标溢出回绕后仍为非负数
+	index := int(uint32(_self.TargetIndex.Add(1)-1) % uint32(targetCount))
+	return _self.TargetAddrs[index]
 }
 
 func (_self *DomainDnsCache) ResetIndex() {
-	_self.TargetIndex = 0
+	_self.TargetIndex.Store(0)
 }

@@ -145,6 +145,7 @@ func (_self *DnsApiCtrl) DeleteDomain(c *gin.Context) {
 			"code": 1,
 			"msg":  "删除失败",
 		})
+		return
 	}
 
 	//重新刷新缓存
@@ -245,6 +246,10 @@ func (_self *DnsApiCtrl) checkTargetValid(dnsType uint16, targetAddr string) err
 			return errors.New("MX记录目标应该要为域名格式")
 		}
 	case dns.TypeTXT:
+		//单段 TXT 字符串超过 255 字节会导致应答报文打包失败
+		if len(targetAddr) > 255 {
+			return errors.New("TXT记录单条目标长度不能超过255字节")
+		}
 		return nil
 	default:
 		return errors.New("不支持的记录类型")

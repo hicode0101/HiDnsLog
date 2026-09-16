@@ -43,11 +43,16 @@ func init() {
 
 	DnsServerS = new(DnsServer)
 
+	//DNS 日志表定期清理，防止无限膨胀
+	startDnsLogCleaner()
+
 }
 
 func loadOrm() {
 	var err error
-	AppOrm, err = gorm.Open(sqlite.Open("./data/hidns.db"), &gorm.Config{})
+	//SQLite 单写者模型：开启 WAL 提升读写并发，并设置 busy_timeout
+	//缓解 DNS 日志写入与控制台操作并发时的 database is locked 问题
+	AppOrm, err = gorm.Open(sqlite.Open(resolveDataPath("./data/hidns.db")+"?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)"), &gorm.Config{})
 
 	if err != nil {
 		logger.Error("loadOrm error", err)

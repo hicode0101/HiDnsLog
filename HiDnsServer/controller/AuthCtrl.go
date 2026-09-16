@@ -91,7 +91,7 @@ func (_self *AuthCtrl) AuthLogin(c *gin.Context) {
 		//记录登录失败检查到全局缓存
 		var loginFail *models.LoginFail
 		if cacItem == nil {
-			loginFail = &models.LoginFail{1, time.Now(), c.ClientIP()}
+			loginFail = &models.LoginFail{FailCount: 1, FailTime: time.Now(), Geoip: c.ClientIP()}
 			services.MemCache.Add(uKey, 4000*time.Second, loginFail)
 		} else {
 			loginFail = cacItem.Data().(*models.LoginFail)
@@ -116,7 +116,7 @@ func (_self *AuthCtrl) AuthLogin(c *gin.Context) {
 		//记录登录失败检查到全局缓存
 		var loginFail *models.LoginFail
 		if cacItem == nil {
-			loginFail = &models.LoginFail{1, time.Now(), c.ClientIP()}
+			loginFail = &models.LoginFail{FailCount: 1, FailTime: time.Now(), Geoip: c.ClientIP()}
 			services.MemCache.Add(uKey, 4000*time.Second, loginFail)
 		} else {
 			loginFail = cacItem.Data().(*models.LoginFail)
