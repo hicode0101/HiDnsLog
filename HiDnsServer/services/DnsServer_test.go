@@ -70,6 +70,7 @@ func setupTestDomains(t *testing.T) {
 		addTestDomain("a"+testZoneSuffix, dns.TypeA, "1.2.3.4", 60)
 		addTestDomain("aaaa"+testZoneSuffix, dns.TypeAAAA, "2001:db8::1", 60)
 		addTestDomain("txt"+testZoneSuffix, dns.TypeTXT, "hello-log", 60)
+		addTestDomain("cname"+testZoneSuffix, dns.TypeCNAME, "target.example.com", 60)
 		addTestDomain("wild"+testZoneSuffix, dns.TypeA, "5.6.7.8", 60)
 		addTestDomain("deep.wild"+testZoneSuffix, dns.TypeA, "9.9.9.9", 60)
 
@@ -133,6 +134,24 @@ func TestDnsQueryTypeMismatchNodata(t *testing.T) {
 	reply = exchangeQuery(t, serverAddr, "aaaa"+testZoneSuffix, dns.TypeA, nil)
 	if reply.Rcode != dns.RcodeSuccess || len(reply.Answer) != 0 {
 		t.Fatalf("expect NOERROR/NODATA, got rcode=%s answers=%d", dns.RcodeToString[reply.Rcode], len(reply.Answer))
+	}
+}
+
+// 验证 CNAME 记录对任意查询类型都返回 CNAME 记录（RFC 1034 §3.6.2），
+// 而不是 NODATA：dig 不带类型默认查 A，若回空应答客户端将无法解析
+func TestDnsCnameAnswersAnyQtype(t *testing.T) {
+	setupTestDomains(t)
+	serverAddr := startTestDnsServer(t)
+
+	for _, qtype := range []uint16{dns.TypeA, dns.TypeAAAA, dns.TypeTXT, dns.TypeCNAME} {
+		reply := exchangeQuery(t, serverAddr, "cname"+testZoneSuffix, qtype, nil)
+		if reply.Rcode != dns.RcodeSuccess || len(reply.Answer) != 1 {
+			t.Fatalf("qtype %s: expect NOERROR with 1 answer, got rcode=%s answers=%d",
+				dns.Type(qtype), dns.RcodeToString[reply.Rcode], len(reply.Answer))
+		}
+		if cn, ok := reply.Answer[0].(*dns.CNAME); !ok || cn.Target != "target.example.com." {
+			t.Fatalf("qtype %s: expect CNAME target.example.com., got %v", dns.Type(qtype), reply.Answer[0])
+		}
 	}
 }
 

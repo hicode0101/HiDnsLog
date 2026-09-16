@@ -126,30 +126,20 @@ func (_self *DbDnsServices) ListAllDomainDns() []*models.DomainDns {
 	return entities
 }
 
+// SaveDnsLog 立即同步落库：NeedLog 开启的域名每次查询都必须立刻写入数据库（平台核心功能），
+// 不做任何去重、缓存或异步处理；
+// 域名归一化后入库，保证大小写不同、是否带尾点的同一域名可被统一检索
 func (_self *DbDnsServices) SaveDnsLog(domainName string, qType uint16, remoteAddr string, logDesc string) {
-	//域名归一化后入库，保证大小写不同、是否带尾点的同一域名可被统一检索
-	task := &dnsLogTask{
-		DomainName: NormalizeDnsDomainName(domainName),
-		QType:      qType,
-		RemoteAddr: remoteAddr,
-		LogDesc:    logDesc,
-		LogTime:    time.Now(),
-	}
+	log := new(models.DnsLog)
+	log.DomainName = NormalizeDnsDomainName(domainName)
+	log.QType = qType
+	log.RemoteAddr = remoteAddr
+	log.LocationInfo = ""
+	log.LogDesc = logDesc
+	log.LogTime = time.Now()
 
-	//按 域名+来源IP 在时间窗口内去重，防止重复回连刷爆日志表
-	dedupKey := task.DomainName + "|" + task.RemoteAddr
-	if !dnsLogDedupCache.getOrPut(dedupKey, struct{}{}, dnsLogDedupWindow) {
-		return
-	}
-
-	startDnsLogWorker()
-
-	select {
-	case dnsLogQueue <- task:
-	default:
-		//队列已满时降级为同步写入并告警，宁可短暂阻塞也不静默丢日志
-		logger.DnsWarn("dns log queue full, fallback to sync save")
-		saveDnsLogSync(task)
+	if err := AppOrm.Create(log).Error; err != nil {
+		logger.DnsError("SaveDnsLog error", err)
 	}
 }
 

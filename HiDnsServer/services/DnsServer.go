@@ -15,12 +15,16 @@ import (
 	"github.com/miekg/dns"
 )
 
+// 本文件是 DNS 解析服务的核心实现，请求处理流水线：
+//  1. 报文合法性过滤（nil / QR=1 / 非 QUERY Opcode）
+//  2. NS 查询特判：仅本机托管域名返回权威 NS
+//  3. 本地内存域名表匹配：命中则记录日志并按查询类型构造应答（含泛域名最长后缀匹配）
+//  4. 未命中：按转发开关决定 转发上游（带 TTL 应答缓存）/ NXDOMAIN / SERVFAIL
+
 const (
 	//转发应答缓存 TTL 上下限：取应答记录的最小 TTL，并做钳制
 	dnsForwardCacheMaxTTL = 600 * time.Second
 	dnsForwardCacheMinTTL = 30 * time.Second
-	//DNS 回连日志去重窗口：同 域名+来源IP 在窗口内只记一条
-	dnsLogDedupWindow = 60 * time.Second
 	//转发应答缓存最大条目数
 	dnsForwardCacheMaxEntries = 4096
 	//UDP 未携带 EDNS0 时的默认报文上限
@@ -38,10 +42,14 @@ func NormalizeDnsDomainName(domainName string) string {
 }
 
 type DnsServer struct {
+	//UDP/TCP 两个监听服务实例，由 StartServer 创建并启动
 	UdpServer *dns.Server
 	TcpServer *dns.Server
-	WGroup    *sync.WaitGroup
-	BindAddr  string
+	//等待 UDP/TCP 两个服务退出的计数器
+	WGroup *sync.WaitGroup
+	//DNS 监听地址，取自 config.json 的 DnsServerAddr，例如 ":53"
+	BindAddr string
+	//转发上游用的 DNS 客户端，零值即为默认 UDP 客户端、2s 超时
 	DnsClient *dns.Client
 
 	//上游服务器轮询下标，多个请求 goroutine 并发访问，须用 atomic
@@ -56,6 +64,7 @@ type DnsServer struct {
 	forwardCache     *ttlCache[*dns.Msg]
 }
 
+// GetDomainDnsKeyName 精确匹配表的 key：归一化后的完整域名（小写 + 尾点）
 func (_self *DnsServer) GetDomainDnsKeyName(subDomainName string) string {
 	return NormalizeDnsDomainName(subDomainName)
 }
@@ -65,6 +74,9 @@ func (_self *DnsServer) GetWildDomainDnsKeyName(subDomainName string) string {
 	return "." + NormalizeDnsDomainName(subDomainName)
 }
 
+// LoadDomainDnsToMem 全量加载数据库中的解析记录并重建内存表。
+// 每条记录同时进 精确表 与 泛域名表，两表引用同一份 DomainDnsCache；
+// 控制台每次增删改域名后都会整体重建，配置因此即时生效，无需重启
 func (_self *DnsServer) LoadDomainDnsToMem() {
 	exactMap := make(map[string]*models.DomainDnsCache)
 	wildMap := make(map[string]*models.DomainDnsCache)
@@ -77,18 +89,22 @@ func (_self *DnsServer) LoadDomainDnsToMem() {
 		wildMap[_self.GetWildDomainDnsKeyName(domainDns.SubDomainName)] = domainDnsCache
 	}
 
+	//构建完成后一次性替换：查询方要么看到旧表要么看到新表，不会读到半空表
 	_self.domainMu.Lock()
 	_self.MemDomainDns = exactMap
 	_self.MemWildDomainDns = wildMap
 	_self.domainMu.Unlock()
 }
 
+// snapshotDomainMaps 读锁内取两张内存表的引用。
+// 表发布后内容只读（刷新走整体替换），锁外持有引用读取是安全的
 func (_self *DnsServer) snapshotDomainMaps() (map[string]*models.DomainDnsCache, map[string]*models.DomainDnsCache) {
 	_self.domainMu.RLock()
 	defer _self.domainMu.RUnlock()
 	return _self.MemDomainDns, _self.MemWildDomainDns
 }
 
+// GetDomainDnsFromMem 内存域名查询入口：先精确匹配，未命中再泛域名匹配
 func (_self *DnsServer) GetDomainDnsFromMem(subDomainName string) (*models.DomainDnsCache, error) {
 	exactMap, wildMap := _self.snapshotDomainMaps()
 
@@ -103,6 +119,7 @@ func (_self *DnsServer) GetDomainDnsFromMem(subDomainName string) (*models.Domai
 	return nil, errors.New("not find subDomain")
 }
 
+// GetWildDomainDnsFromMem 仅做泛域名（最长后缀）匹配
 func (_self *DnsServer) GetWildDomainDnsFromMem(subDomainName string) (*models.DomainDnsCache, bool) {
 	_, wildMap := _self.snapshotDomainMaps()
 	return findLongestWildDomain(wildMap, subDomainName)
@@ -128,6 +145,8 @@ func findLongestWildDomain(wildMap map[string]*models.DomainDnsCache, subDomainN
 	return nil, false
 }
 
+// StartServer 启动 DNS 服务：初始化转发客户端与内存域名表，
+// 并在同一地址上同时监听 TCP（大报文/长连接）与 UDP（常规查询）
 func (_self *DnsServer) StartServer() {
 
 	atomic.StoreInt32(&_self.FServerIdx, 0)
@@ -163,6 +182,7 @@ func (_self *DnsServer) StartServer() {
 	logger.DnsInfo("UDP Server on port [", _self.BindAddr, "]")
 
 	//
+	//errChan 收集两个 Server 的运行错误；stopChan 在两者全部退出后结束收集协程
 	errChan := make(chan error, 1)
 	stopChan := make(chan bool, 1)
 	_self.WGroup.Add(2)
@@ -201,6 +221,8 @@ func (_self *DnsServer) StartServer() {
 
 }
 
+// startTcpServer 基于已就绪的 listener 启动 TCP 服务。
+// MaxTCPQueries=-1 允许单连接承载多个查询（长连接），由 IdleTimeout 控制连接回收
 func (_self *DnsServer) startTcpServer(listener net.Listener) error {
 	tcpMaxQueries := -1
 
@@ -221,6 +243,7 @@ func (_self *DnsServer) startTcpServer(listener net.Listener) error {
 	return _self.TcpServer.ActivateAndServe()
 }
 
+// startUdpServer 基于已就绪的 PacketConn 启动 UDP 服务，是 DNS 查询的主要入口
 func (_self *DnsServer) startUdpServer(packConn net.PacketConn) error {
 	_self.UdpServer = &dns.Server{PacketConn: packConn, Net: "udp", Handler: dns.HandlerFunc(func(w dns.ResponseWriter, r *dns.Msg) {
 		ctx := context.WithValue(context.Background(), LoopKey{}, 0)
@@ -230,6 +253,7 @@ func (_self *DnsServer) startUdpServer(packConn net.PacketConn) error {
 	return _self.UdpServer.ActivateAndServe()
 }
 
+// GetIPAndPort 从对端地址提取 来源IP 与端口，用于日志记录与本机来源（127.0.0.1/::1）判断
 func (_self *DnsServer) GetIPAndPort(addr net.Addr) (string, int, error) {
 	switch v := addr.(type) {
 	case *net.IPAddr:
@@ -246,6 +270,8 @@ func (_self *DnsServer) GetIPAndPort(addr net.Addr) (string, int, error) {
 	}
 }
 
+// ProcessDnsMsg 所有 DNS 请求的统一入口：
+// 本地命中则记录日志并应答；未命中按转发开关走 转发 / NXDOMAIN / SERVFAIL
 func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter, rMsg *dns.Msg) {
 
 	//miekg 不会传入 nil，此处防御性直接返回，避免对 nil 解引用
@@ -337,6 +363,9 @@ func (_self *DnsServer) ProcessDnsMsg(ctx context.Context, w dns.ResponseWriter,
 
 }
 
+// CheckDomainQueryInDbMem 在内存域名表中匹配并完成本地应答。
+// 返回 true 表示已命中并写出应答；false 表示未命中，由调用方继续转发流程。
+// 函数名沿用历史命名：当前只查内存表，不再回源数据库
 func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.Msg) bool {
 
 	if len(rMsg.Question) == 0 {
@@ -377,8 +406,15 @@ func (_self *DnsServer) CheckDomainQueryInDbMem(w dns.ResponseWriter, rMsg *dns.
 	//避免出现 Question 为 AAAA 而 Answer 为 A 的畸形应答
 	if q.Qtype == domainDns.DnsType {
 		aMsg.Answer = buildAnswerRR(q.Name, q.Qtype, _targetAddr, domainDns.TTL)
+	} else if domainDns.DnsType == dns.TypeCNAME {
+		//CNAME 例外（RFC 1034 §3.6.2 / RFC 6604）：存在 CNAME 的节点必须以 CNAME 记录
+		//应答任意类型的查询（dig 不带类型默认查 A），由递归解析器自行追踪目标，
+		//否则 A 查询会得到空应答，客户端无法解析
+		//aMsg.Answer = buildAnswerRR(q.Name, dns.TypeCNAME, _targetAddr, domainDns.TTL)
 	}
-
+	//配置类型非 CNAME 且与查询类型不一致时，Answer 保持 new(dns.Msg) 的零值 nil：
+	//发出去的报文即 NOERROR + 0 条应答（ANCOUNT=0），这正是 NODATA（RFC 2308 §2.2）；
+	//buildAnswerRR 因目标为空/地址族不匹配返回 nil 时，同样落到这个效果
 	_self.writeMsgReply(w, rMsg, aMsg)
 	logger.DnsInfo(" From：", ipAddr, " Query：", q.Name, " TTL：", domainDns.TTL, " DnsType：", dns.Type(q.Qtype).String(), " Target：", _targetAddr)
 	return true
@@ -422,6 +458,7 @@ func buildAnswerRR(name string, qtype uint16, target string, ttl uint32) []dns.R
 	}
 }
 
+// NotFindDomain 回 NXDOMAIN：确定性的“域名不存在”，与瞬态故障的 SERVFAIL 相区分
 func (_self *DnsServer) NotFindDomain(w dns.ResponseWriter, rMsg *dns.Msg) {
 	//Non-Existent Domain
 	errMsg := new(dns.Msg)
@@ -433,6 +470,9 @@ func (_self *DnsServer) NotFindDomain(w dns.ResponseWriter, rMsg *dns.Msg) {
 	}
 }
 
+// ServerFailDomain 回 SERVFAIL：用于无可用上游或转发全部失败等服务器自身故障。
+// 客户端/上游对 SERVFAIL 不做负缓存，服务恢复后可立即重试，
+// 避免像 NXDOMAIN 一样把打点域名“判死”一段时间
 func (_self *DnsServer) ServerFailDomain(w dns.ResponseWriter, rMsg *dns.Msg) {
 	errMsg := new(dns.Msg)
 	errMsg.SetRcode(rMsg, dns.RcodeServerFailure)
@@ -442,6 +482,9 @@ func (_self *DnsServer) ServerFailDomain(w dns.ResponseWriter, rMsg *dns.Msg) {
 	}
 }
 
+// NsQuery 以 config.json 的 MyNS 作为权威 NS 应答（TTL 固定 60s）。
+// 调用前 ProcessDnsMsg 已确认查询域名属于本机托管；
+// 该应答用于引导白帽子把域名 NS 指向本服务器，使子域名解析流量进入平台
 func (_self *DnsServer) NsQuery(w dns.ResponseWriter, rMsg *dns.Msg) {
 	//
 	aMsg := new(dns.Msg)
@@ -461,6 +504,7 @@ func (_self *DnsServer) NsQuery(w dns.ResponseWriter, rMsg *dns.Msg) {
 	logger.DnsDebug("NsQuery answered! MyNS：", ConfigS.MyNS)
 }
 
+// DnsForwardReady 初始化上游转发客户端（dns.Client 零值：UDP、2s 超时、无 TCP 回退）
 func (_self *DnsServer) DnsForwardReady() {
 	_self.DnsClient = new(dns.Client)
 }
@@ -507,6 +551,7 @@ func (_self *DnsServer) DnsForwardQuery(rMsg *dns.Msg) (*dns.Msg, error) {
 	return nil, lastErr
 }
 
+// getForwardCache 惰性创建转发应答缓存（sync.Once 保证仅创建一次）
 func (_self *DnsServer) getForwardCache() *ttlCache[*dns.Msg] {
 	_self.forwardCacheOnce.Do(func() {
 		_self.forwardCache = newTTLCache[*dns.Msg](dnsForwardCacheMaxEntries)
@@ -520,6 +565,7 @@ func (_self *DnsServer) forwardCacheKeyName(q dns.Question) string {
 	return fmt.Sprintf("%s|%d|%d", NormalizeDnsDomainName(q.Name), q.Qtype, q.Qclass)
 }
 
+// cacheForwardReply 将上游应答写入转发缓存（key 区分 Qname/Qtype/Qclass）
 func (_self *DnsServer) cacheForwardReply(aMsg *dns.Msg) {
 	//仅缓存成功且未截断的应答，避免失败应答被长期复用
 	if aMsg.Rcode != dns.RcodeSuccess || aMsg.Truncated || len(aMsg.Question) == 0 {
@@ -574,6 +620,8 @@ func replyFromCache(req *dns.Msg, cached *dns.Msg) *dns.Msg {
 	return aMsg
 }
 
+// CheckDnsForwardInCache 查询转发缓存：命中则按当前请求重建应答并写出，返回 true；
+// 未命中返回 false，由调用方继续真实转发
 func (_self *DnsServer) CheckDnsForwardInCache(w dns.ResponseWriter, rMsg *dns.Msg) bool {
 	if !ConfigS.DnsForwardCache {
 		//缓存开关未开启
