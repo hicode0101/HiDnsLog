@@ -38,15 +38,12 @@
     "others": "Others",
     "changePwd": "Change Password",
     "serverInfo": "Server Info",
-    "jitang": "Food for Thought",
-    "jitang1": "Quote 1",
-    "jitang2": "Quote 2",
-    "jitang3": "Quote 3",
     "jitangText1": "Where there is input, there is a vulnerability!",
     "jitangText2": "Switch to the \"evil\" mode when you act as a white hat!",
     "jitangText3": "Open your mind, make bold guesses and verify them!",
     "about": "About",
-    "logout": "Logout"
+    "logout": "Logout",
+    "logoutConfirm": "Are you sure you want to log out?"
   },
   "dnsLogs": {
     "title": "DNS Resolution Logs",
@@ -185,7 +182,6 @@
   },
   "changePwd": {
     "title": "Change Password",
-    "username": "Current User",
     "currPwd": "Current Password",
     "currPwdTips": "Enter current password",
     "newPwd": "New Password",
@@ -201,15 +197,12 @@
     "title": "About",
     "projectName": "Project",
     "version": "Version",
-    "backendVer": "Backend Version",
-    "frontendVer": "Frontend Version",
-    "stack": "Tech Stack",
-    "desc": "HiDnsLog is a DNS resolution log platform for white hats: host your domains, record subdomain resolution requests, and complete DNS/HTTP dual-channel callbacks with the HTTP capture module.",
-    "features": "Key Features",
-    "feature1": "Realtime DNS log push (WebSocket + heartbeat + auto reconnect)",
-    "feature2": "Domain DNS config cached in memory; every change syncs DB and cache instantly",
-    "feature3": "UI internationalization (中文 / English)",
-    "feature4": "HTTP capture module (static/text/redirect sites, wildcard hosts, SNI certs)"
+    "browserLang": "Browser Language",
+    "uiLang": "Interface Language",
+    "langAuto": "Follow Browser Language",
+    "langAutoTip": "When interface language is \"Follow Browser Language\", this language is used",
+    "langChangeTip": "Changes apply to the entire interface immediately",
+    "desc": "HiDnsLog is a DNS resolution log platform for white hats: host your domains, record subdomain resolution requests, and complete DNS/HTTP dual-channel callbacks with the HTTP capture module."
   },
   "ws": {
     "statusConnected": "Connected",

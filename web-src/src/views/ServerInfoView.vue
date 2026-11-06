@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 服务器信息页
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { NCard, NButton, NProgress, NStatistic, NSpace, NSpin, NDescriptions, NDescriptionsItem } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import { loadServerInfo } from '../api'
@@ -10,7 +10,6 @@ const { t } = useI18n()
 
 const info = ref<ServerInfo | null>(null)
 const loading = ref(false)
-let timer: number | null = null
 
 async function refresh() {
   loading.value = true
@@ -26,14 +25,6 @@ async function refresh() {
 
 onMounted(() => {
   refresh()
-  //每 10 秒自动刷新
-  timer = window.setInterval(refresh, 10000)
-})
-
-onBeforeUnmount(() => {
-  if (timer !== null) {
-    clearInterval(timer)
-  }
 })
 </script>
 
@@ -46,16 +37,16 @@ onBeforeUnmount(() => {
     <n-spin :show="loading">
       <n-space :size="48" vertical>
         <n-space :size="80" align="center">
-          <n-statistic :label="t('serverInfo.cpuUsage')">
+          <n-statistic class="stat-item" :label="t('serverInfo.cpuUsage')">
             <n-progress type="circle" :stroke-width="8" :percentage="info?.CPUUsage ?? 0" />
           </n-statistic>
-          <n-statistic :label="t('serverInfo.memUsage')">
+          <n-statistic class="stat-item" :label="t('serverInfo.memUsage')">
             <n-progress type="circle" :stroke-width="8" :percentage="info?.MemUsage ?? 0" />
           </n-statistic>
-          <n-statistic :label="t('serverInfo.diskUsage')">
+          <n-statistic class="stat-item" :label="t('serverInfo.diskUsage')">
             <n-progress type="circle" :stroke-width="8" :percentage="info?.DiskUsage ?? 0" />
           </n-statistic>
-          <n-statistic :label="t('serverInfo.swapUsage')">
+          <n-statistic class="stat-item" :label="t('serverInfo.swapUsage')">
             <n-progress type="circle" :stroke-width="8" :percentage="info?.SwapUsage ?? 0" />
           </n-statistic>
         </n-space>
@@ -76,5 +67,16 @@ onBeforeUnmount(() => {
 <style scoped>
 .page-card {
   border-radius: 8px;
+}
+
+/* 统计项纵向排列并水平居中，使标签文字位于圆环正上方 */
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-item :deep(.n-statistic__label) {
+  text-align: center;
 }
 </style>

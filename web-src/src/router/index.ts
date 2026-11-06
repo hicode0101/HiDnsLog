@@ -19,7 +19,6 @@ const routes = [
       { path: 'sys/logs', component: () => import('../views/SysLogsView.vue') },
       { path: 'console', component: () => import('../views/ConsoleLogsView.vue') },
       { path: 'serverinfo', component: () => import('../views/ServerInfoView.vue') },
-      { path: 'changepwd', component: () => import('../views/ChangePwdView.vue') },
       { path: 'about', component: () => import('../views/AboutView.vue') }
     ]
   },

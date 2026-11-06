@@ -38,15 +38,12 @@
     "others": "其它功能",
     "changePwd": "修改密码",
     "serverInfo": "服务器信息",
-    "jitang": "心灵鸡汤",
-    "jitang1": "鸡汤1",
-    "jitang2": "鸡汤2",
-    "jitang3": "鸡汤3",
     "jitangText1": "坚信有输入的地方就有漏洞！",
     "jitangText2": "当你做白帽子时，请切换到“坏”人模式！",
     "jitangText3": "开启你的脑洞，大胆猜想，并验证它！",
     "about": "关于",
-    "logout": "退出系统"
+    "logout": "退出系统",
+    "logoutConfirm": "确定要退出当前用户吗？"
   },
   "dnsLogs": {
     "title": "DNS解析日志",
@@ -185,7 +182,6 @@
   },
   "changePwd": {
     "title": "用户密码修改",
-    "username": "当前用户",
     "currPwd": "原密码",
     "currPwdTips": "请输入原密码",
     "newPwd": "新密码",
@@ -200,16 +196,13 @@
   "about": {
     "title": "关于",
     "projectName": "项目名称",
-    "version": "版本信息",
-    "backendVer": "后端版本",
-    "frontendVer": "前端版本",
-    "stack": "技术栈",
-    "desc": "HiDnsLog 是面向白帽子的 DNS 解析日志平台：托管域名解析、记录子域名解析请求，配合 HTTP 捕获模块完成 DNS/HTTP 双通道打点。",
-    "features": "核心特性",
-    "feature1": "DNS 解析日志实时推送（WebSocket + 心跳 + 断线重连）",
-    "feature2": "域名解析配置缓存常驻内存，增删改同步缓存即时生效",
-    "feature3": "界面国际化（中文 / English）",
-    "feature4": "HTTP 捕获模块（静态/文本/跳转站点，泛主机头，SNI 多证书）"
+    "version": "版本",
+    "browserLang": "当前浏览器语言",
+    "uiLang": "界面语言",
+    "langAuto": "浏览器当前语言",
+    "langAutoTip": "界面语言选择「浏览器当前语言」时，按此语言显示",
+    "langChangeTip": "切换后整个系统界面立即生效",
+    "desc": "HiDnsLog 是面向白帽子的 DNS 解析日志平台：托管域名解析、记录子域名解析请求，配合 HTTP 捕获模块完成 DNS/HTTP 双通道打点。"
   },
   "ws": {
     "statusConnected": "已连接",

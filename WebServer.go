@@ -29,7 +29,7 @@ func (_self *WebServer) StartWebServer() {
 
 	//全局中间件：给所有响应添加 X-Server 头
 	router.Use(func(c *gin.Context) {
-		c.Header("X-Server", services.ConfigS.AppName+" Web")
+		c.Header("X-Server", "HiDnsLog Web")
 		c.Next()
 	})
 
