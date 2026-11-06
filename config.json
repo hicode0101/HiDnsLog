@@ -1,0 +1,27 @@
+{
+	"AppName": "HiDnsLog",
+	"ServiceName": "hidns",
+	"ServiceDesc": "HiDnsLog - DNS Log Platform for WhiteHats",
+	"WebServerAddr": ":8053",
+	"DnsServerAddr": ":53",
+	"MyNS": [
+		"ns1.example.com",
+		"ns2.example.com"
+	],
+	"KeyLen": 16,
+	"ApiKey": "OTg2rODAAAgkxNug",
+	"ConsoleDebugLog": false,
+	"NeedDnsForward": true,
+	"DnsForwardTo": [
+		{
+			"DnsServer": "8.8.8.8",
+			"DnsPort": "53"
+		},
+		{
+			"DnsServer": "223.5.5.5",
+			"DnsPort": "53"
+		}
+	],
+	"DnsForwardCache": true,
+	"LogRetentionDays": 30
+}

@@ -1,0 +1,54 @@
+/* 单体模式欢迎页样式（web-src/dist 缺失时的回退页面） */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.welcome {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #f8fafc 0%, #eef4f1 55%, #e6f2ec 100%);
+}
+
+.hero { text-align: center; }
+
+.eyebrow {
+    margin-bottom: 18px;
+    color: #8a9b93;
+    font-size: 13px;
+    letter-spacing: 0.25em;
+}
+
+.app-name {
+    margin-bottom: 20px;
+    color: #1e2a5a;
+    font-size: 56px;
+    font-weight: 700;
+}
+
+.app-name .dns { color: #4caf50; }
+.app-name .log { color: #8bc34a; }
+
+.version {
+    font-family: Consolas, monospace;
+    font-size: 16px;
+    color: #4caf50;
+}
+
+.build {
+    margin-top: 10px;
+    color: #9aa7a1;
+    font-size: 12px;
+}
+
+.footer {
+    position: absolute;
+    bottom: 24px;
+    color: #b7c4be;
+    font-size: 12px;
+}
