@@ -74,6 +74,25 @@ type FindKeyWordReq struct {
 	KeyWord string `json:"keyWord"`
 }
 
+// SaveSysUserReq 新增/编辑系统用户表单：UserId 为 0 表示新增；
+// 编辑时 PassWord 留空表示不修改密码，超级管理员不可经此接口编辑（保护唯一超管）
+type SaveSysUserReq struct {
+	UserId   int64  `json:"UserId"`
+	UserName string `json:"UserName"`
+	NickName string `json:"NickName"`
+	PassWord string `json:"PassWord"`
+}
+
+type DelSysUserReq struct {
+	UserId int64 `json:"UserId"`
+}
+
+// ChangeSysUserStatusReq 启用/禁用用户：Status 0 禁用 1 启用（超级管理员不可禁用）
+type ChangeSysUserStatusReq struct {
+	UserId int64 `json:"UserId"`
+	Status int   `json:"Status"`
+}
+
 // LoginFail 登录失败锁定信息（缓存在 go-cache，TTL 自动过期）。
 // FailCount 达到阈值后 LockedUntil 起锁定作用，比旧版手工计算时间差更可靠
 type LoginFail struct {

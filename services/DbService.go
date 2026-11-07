@@ -113,6 +113,50 @@ func (_self *DbService) ChangePwdByUserName(userName, newPassword string) error 
 	return result.Error
 }
 
+// GetSysUserByUserId 按用户 ID 查询用户，未命中返回 nil
+func (_self *DbService) GetSysUserByUserId(userId int64) *models.SysUser {
+	sysUser := new(models.SysUser)
+	result := _self.orm.Take(sysUser, "UserId = ?", userId)
+	if result.Error != nil {
+		return nil
+	}
+	return sysUser
+}
+
+// SaveSysUser 新增系统用户（调用方须先完成用户名查重与密码 MD5，用户名唯一由索引兜底）
+func (_self *DbService) SaveSysUser(entity *models.SysUser) error {
+	return _self.orm.Create(entity).Error
+}
+
+// UpdateSysUser 编辑用户基础字段（用户名/昵称/密码）；passWord 为空时保持原密码
+func (_self *DbService) UpdateSysUser(userId int64, userName, nickName, passWord string) error {
+	updates := map[string]interface{}{
+		"UserName":   userName,
+		"NickName":   nickName,
+		"LastUpdate": time.Now(),
+	}
+	if len(passWord) > 0 {
+		updates["PassWord"] = passWord
+	}
+	result := _self.orm.Model(&models.SysUser{}).Where("UserId = ?", userId).Updates(updates)
+	return result.Error
+}
+
+// UpdateSysUserStatus 更新用户启用状态（0 禁用 1 启用）
+func (_self *DbService) UpdateSysUserStatus(userId int64, status int) error {
+	result := _self.orm.Model(&models.SysUser{}).Where("UserId = ?", userId).Updates(map[string]interface{}{
+		"Status":     status,
+		"LastUpdate": time.Now(),
+	})
+	return result.Error
+}
+
+// DeleteSysUser 删除系统用户（超级管理员在 controller 层拦截，不落库删除）
+func (_self *DbService) DeleteSysUser(userId int64) error {
+	result := _self.orm.Where("UserId = ?", userId).Delete(&models.SysUser{})
+	return result.Error
+}
+
 // ListSysUserByPage 分页查询系统用户
 func (_self *DbService) ListSysUserByPage(pageParam models.PageParam, userName string) *models.PageData {
 	var entities []*models.SysUser

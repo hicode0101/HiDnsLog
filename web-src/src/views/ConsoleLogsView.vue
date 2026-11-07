@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // 运行日志查看器（超管）：WebSocket 连接 /ws/console 实时 tail 运行日志，
 // 带心跳与断线重连（复用 utils/ws.ts）
-import { nextTick, onBeforeUnmount, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { NCard, NButton, NSwitch, NTag, NSpace, useMessage } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
+import { loadDnsStats, changeDebugLog } from '../api'
 import { WsClient, type WsStatus } from '../utils/ws'
 import { escapeHtml } from '../utils/format'
 
@@ -14,6 +15,10 @@ const connected = ref(false)
 const autoScroll = ref(true)
 const logLines = ref<string[]>([])
 const consoleBox = ref<HTMLElement | null>(null)
+
+const isSuper = localStorage.getItem('isSuper') === 'true'
+// 后端详细日志输出开关状态（挂到运行日志页，由快捷功能页迁入）
+const debugLog = ref(false)
 
 const wsStatus = ref<WsStatus>('closed')
 const wsRetry = ref(0)
@@ -78,6 +83,32 @@ function handleClear() {
   logLines.value = []
 }
 
+// 切换后端详细日志输出；失败时回读真实状态，避免界面与后端不一致
+async function handleDebugChange(value: boolean) {
+  const resp = await changeDebugLog(value)
+  if (resp.code === 0) {
+    message.success(t('common.success'))
+    debugLog.value = value
+  } else {
+    message.error(resp.msg || t('common.failed'))
+    refreshDebugLog()
+  }
+}
+
+// 读取当前详细日志开关状态（复用快捷功能的 stats 接口，无独立查询端点）
+async function refreshDebugLog() {
+  try {
+    const resp = await loadDnsStats()
+    if (resp.code === 0) {
+      debugLog.value = resp.ConsoleDebugLog ?? false
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+onMounted(refreshDebugLog)
+
 onBeforeUnmount(() => {
   handleDisconnect()
 })
@@ -94,6 +125,11 @@ onBeforeUnmount(() => {
       <n-switch v-model:value="autoScroll">
         <template #checked>{{ t('consoleLogs.autoScrollTips') }}</template>
         <template #unchecked>{{ t('consoleLogs.autoScrollTips') }}</template>
+      </n-switch>
+
+      <n-switch :value="debugLog" :disabled="!isSuper" @update:value="handleDebugChange">
+        <template #checked>{{ t('consoleLogs.debugLog') }}</template>
+        <template #unchecked>{{ t('consoleLogs.debugLog') }}</template>
       </n-switch>
 
       <n-tag :type="statusTag().type" size="small" round>{{ statusTag().text }}</n-tag>

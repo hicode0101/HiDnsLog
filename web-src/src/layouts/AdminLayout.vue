@@ -121,6 +121,7 @@ function handleUserMenuSelect(key: string) {
   if (key === 'logout') {
     //退出前二次确认，避免误触；确认后令牌失效并跳转登录页
     dialog.warning({
+      maskClosable: false,
       title: t('common.tips'),
       content: t('menu.logoutConfirm'),
       positiveText: t('common.confirm'),
@@ -202,7 +203,8 @@ async function handleChangePwd() {
     </n-layout-content>
 
     <!-- 修改密码对话框（不显示当前用户名） -->
-    <n-modal v-model:show="showChangePwd" preset="card" :title="t('changePwd.title')" style="width: 480px">
+    <!-- 遮罩不可点击关闭：避免密码输入一半误点遮罩导致数据丢失 -->
+    <n-modal v-model:show="showChangePwd" preset="card" :title="t('changePwd.title')" :mask-closable="false" style="width: 480px">
       <n-form label-placement="left" label-width="auto" @keyup.enter="handleChangePwd">
         <n-form-item :label="t('changePwd.currPwd')">
           <n-input v-model:value="currPwd" type="password" show-password-on="click" :placeholder="t('changePwd.currPwdTips')" />

@@ -35,6 +35,9 @@ async function handleLogin() {
       //账号锁定中：展示剩余等待分钟数
       const minutes = resp.leftMilsec ? Math.max(1, Math.ceil(resp.leftMilsec / 60000)) : 0
       message.error(minutes > 0 ? t('login.lockedTips', { n: minutes }) : t('login.locked'))
+    } else if (resp.code === 2) {
+      //账号被禁用（密码正确但 Status=0）
+      message.error(t('login.disabled'))
     } else if (typeof resp.leftTime === 'number' && resp.leftTime > 0) {
       //未锁定：提示剩余可尝试次数（连续失败 10 次锁定 1 小时）
       message.error(t('login.leftTips', { n: resp.leftTime }))

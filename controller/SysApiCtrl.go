@@ -4,6 +4,7 @@ import (
 	"HiDnsLog/constants"
 	"HiDnsLog/models"
 	"HiDnsLog/services"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/hicode0101/go-logger"
@@ -27,6 +28,9 @@ func (_self *SysApiCtrl) RegisterRouter(router *gin.Engine) {
 	apiGroup.POST("/changepwd", _self.ChangePwd)
 
 	apiGroup.POST("/users", _self.FindSysUserList)
+	apiGroup.POST("/user/save", _self.SaveSysUser)
+	apiGroup.POST("/user/delete", _self.DeleteSysUser)
+	apiGroup.POST("/user/status", _self.ChangeSysUserStatus)
 	apiGroup.POST("/syslogs", _self.FindSysLogList)
 }
 
@@ -102,6 +106,179 @@ func (_self *SysApiCtrl) FindSysUserList(c *gin.Context) {
 	}, reqForm.KeyWord)
 
 	_self.ok(c, gin.H{"pageData": pageData})
+}
+
+// SaveSysUser 新增/编辑系统用户（超管权限）。
+// 规则：超级用户全局仅一个——新增用户一律为普通管理员（SuperUser 强制 false），
+// 且唯一超管自身不可经本接口编辑（改密走右上角修改密码）；
+// 编辑用户名后其旧 token 因按用户名查库失败而立即失效，需重新登录
+func (_self *SysApiCtrl) SaveSysUser(c *gin.Context) {
+	if !_self.CheckSuperUser(c) {
+		_self.fail(c, "super user permission required")
+		return
+	}
+
+	var reqForm models.SaveSysUserReq
+	if err := _self.BindJSON(c, &reqForm); err != nil {
+		_self.fail(c, "invalid request params")
+		return
+	}
+
+	userName := utils.String.FilterSpecialChar(utils.String.Trim(reqForm.UserName))
+	nickName := utils.String.Trim(reqForm.NickName)
+
+	if utils.String.IsBlank(userName) {
+		_self.fail(c, "username is empty")
+		return
+	}
+	if utils.String.IsBlank(nickName) {
+		_self.fail(c, "nickname is empty")
+		return
+	}
+
+	now := time.Now()
+
+	//新增：用户名查重，密码必填，一律普通管理员
+	if reqForm.UserId == 0 {
+		if utils.String.IsBlank(reqForm.PassWord) {
+			_self.fail(c, "password is empty")
+			return
+		}
+		if services.DbS.GetSysUserByUserName(userName) != nil {
+			_self.fail(c, "username already exists")
+			return
+		}
+
+		entity := &models.SysUser{
+			UserName:   userName,
+			NickName:   nickName,
+			PassWord:   utils.Crypto.MD5(reqForm.PassWord),
+			Status:     1,
+			SuperUser:  false,
+			CreateTime: now,
+			LastUpdate: now,
+		}
+		if err := services.DbS.SaveSysUser(entity); err != nil {
+			logger.Error("SaveSysUser error: ", err)
+			_self.fail(c, "save failed")
+			return
+		}
+
+		_self.logOperation(c, "Add user: "+userName)
+		_self.ok(c, gin.H{"entity": entity})
+		return
+	}
+
+	//编辑：唯一超管受保护，不可经用户管理修改
+	target := services.DbS.GetSysUserByUserId(reqForm.UserId)
+	if target == nil {
+		_self.fail(c, "user not found")
+		return
+	}
+	if target.SuperUser {
+		_self.fail(c, "super user cannot be modified here")
+		return
+	}
+	//用户名查重：排除自身后不得与他人生重
+	if owner := services.DbS.GetSysUserByUserName(userName); owner != nil && owner.UserId != target.UserId {
+		_self.fail(c, "username already exists")
+		return
+	}
+
+	passWord := ""
+	if !utils.String.IsBlank(reqForm.PassWord) {
+		passWord = utils.Crypto.MD5(reqForm.PassWord)
+	}
+	if err := services.DbS.UpdateSysUser(target.UserId, userName, nickName, passWord); err != nil {
+		logger.Error("UpdateSysUser error: ", err)
+		_self.fail(c, "save failed")
+		return
+	}
+
+	_self.logOperation(c, "Update user: "+userName)
+	_self.ok(c, nil)
+}
+
+// DeleteSysUser 删除系统用户（超管权限）；唯一超管不可删除
+func (_self *SysApiCtrl) DeleteSysUser(c *gin.Context) {
+	if !_self.CheckSuperUser(c) {
+		_self.fail(c, "super user permission required")
+		return
+	}
+
+	var reqForm models.DelSysUserReq
+	if err := _self.BindJSON(c, &reqForm); err != nil {
+		_self.fail(c, "invalid request params")
+		return
+	}
+
+	target := services.DbS.GetSysUserByUserId(reqForm.UserId)
+	if target == nil {
+		_self.fail(c, "user not found")
+		return
+	}
+	if target.SuperUser {
+		_self.fail(c, "super user cannot be deleted")
+		return
+	}
+
+	if err := services.DbS.DeleteSysUser(target.UserId); err != nil {
+		logger.Error("DeleteSysUser error: ", err)
+		_self.fail(c, "delete failed")
+		return
+	}
+
+	//被删用户若持有 token，按用户名查库即失败，会话随之失效
+	_self.logOperation(c, "Delete user: "+target.UserName)
+	_self.ok(c, nil)
+}
+
+// ChangeSysUserStatus 启用/禁用系统用户（超管权限）；禁用后登录与会话均立即失效
+func (_self *SysApiCtrl) ChangeSysUserStatus(c *gin.Context) {
+	if !_self.CheckSuperUser(c) {
+		_self.fail(c, "super user permission required")
+		return
+	}
+
+	var reqForm models.ChangeSysUserStatusReq
+	if err := _self.BindJSON(c, &reqForm); err != nil {
+		_self.fail(c, "invalid request params")
+		return
+	}
+
+	if reqForm.Status != 0 && reqForm.Status != 1 {
+		_self.fail(c, "invalid status value")
+		return
+	}
+
+	target := services.DbS.GetSysUserByUserId(reqForm.UserId)
+	if target == nil {
+		_self.fail(c, "user not found")
+		return
+	}
+	if target.SuperUser {
+		_self.fail(c, "super user cannot be disabled")
+		return
+	}
+
+	if err := services.DbS.UpdateSysUserStatus(target.UserId, reqForm.Status); err != nil {
+		logger.Error("UpdateSysUserStatus error: ", err)
+		_self.fail(c, "update status failed")
+		return
+	}
+
+	_self.logOperation(c, "Change user status: "+target.UserName)
+	_self.ok(c, nil)
+}
+
+// logOperation 记录用户操作日志（取当前登录用户）
+func (_self *SysApiCtrl) logOperation(c *gin.Context, logMsg string) {
+	userName := _self.GetUserName(c)
+	userId := int64(0)
+	if sysUser := services.DbS.GetSysUserByUserName(userName); sysUser != nil {
+		userId = sysUser.UserId
+	}
+	services.SysS.SysLog(userId, userName, models.LogTypeUserOperation, c.ClientIP(), logMsg)
 }
 
 // FindSysLogList 分页查询系统日志（超管权限）

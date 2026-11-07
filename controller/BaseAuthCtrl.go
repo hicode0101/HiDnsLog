@@ -43,6 +43,16 @@ func (_self *BaseAuthCtrl) ConsoleAuthIntercepter() gin.HandlerFunc {
 
 		//将用户名存储到上下文，方便后续处理使用
 		context.Set("userName", claims["sub"])
+
+		//校验用户仍存在且未被禁用：禁用/删除用户后其已有 token 立即失效，
+		//否则被禁用者可凭旧 token 继续操作到 token 自然过期（统一 401，前端自动跳登录页）
+		if sysUser := services.DbS.GetSysUserByUserName(context.GetString("userName")); sysUser == nil || sysUser.Status == 0 {
+			logger.Warn("User disabled or deleted, session rejected: ", context.GetString("userName"))
+			context.JSON(http.StatusUnauthorized, gin.H{"code": http.StatusUnauthorized, "msg": "user disabled or deleted"})
+			context.Abort()
+			return
+		}
+
 		context.Next()
 	}
 }

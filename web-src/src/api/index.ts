@@ -149,6 +149,21 @@ export async function findSysUsers(page: number, pageSize: number, keyWord?: str
   return post('/api/sys/users', params)
 }
 
+// ---------- 系统用户管理（超管） ----------
+
+// UserId 为 0 表示新增；编辑时 PassWord 留空表示不修改密码
+export async function saveSysUser(userData: { UserId: number; UserName: string; NickName: string; PassWord?: string }): Promise<ApiResponse> {
+  return post('/api/sys/user/save', userData)
+}
+
+export async function deleteSysUser(userId: number): Promise<ApiResponse> {
+  return post('/api/sys/user/delete', { UserId: userId })
+}
+
+export async function changeSysUserStatus(userId: number, status: number): Promise<ApiResponse> {
+  return post('/api/sys/user/status', { UserId: userId, Status: status })
+}
+
 export async function findSysLogs(page: number, pageSize: number, keyWord?: string): Promise<ApiResponse> {
   const params: Record<string, unknown> = { page, pageSize }
   if (keyWord) params.keyWord = keyWord

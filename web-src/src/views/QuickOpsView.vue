@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// 快捷功能页：日志统计、清空日志、转发开关、调试开关（后两项超管）
+// 快捷功能页：日志统计、清空日志、转发开关（后两项超管；调试开关已移至运行日志页）
 import { onMounted, ref } from 'vue'
 import { NCard, NStatistic, NButton, NSwitch, NSpace, NList, NListItem, NTag, useDialog, useMessage } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
-import { loadDnsStats, clearDnsLogs, changeDnsForward, changeDebugLog } from '../api'
+import { loadDnsStats, clearDnsLogs, changeDnsForward } from '../api'
 import type { DnsStats } from '../types'
 
 const { t } = useI18n()
@@ -23,6 +23,7 @@ async function refresh() {
 
 function handleClearAll() {
   dialog.warning({
+    maskClosable: false,
     title: t('common.tips'),
     content: t('quickOps.clearNotice'),
     positiveText: t('common.confirm'),
@@ -41,17 +42,6 @@ function handleClearAll() {
 
 async function handleForwardChange(value: boolean) {
   const resp = await changeDnsForward(value)
-  if (resp.code === 0) {
-    message.success(t('common.success'))
-    refresh()
-  } else {
-    message.error(resp.msg || t('common.failed'))
-    refresh()
-  }
-}
-
-async function handleDebugChange(value: boolean) {
-  const resp = await changeDebugLog(value)
   if (resp.code === 0) {
     message.success(t('common.success'))
     refresh()
@@ -87,11 +77,6 @@ onMounted(refresh)
         <n-space align="center">
           <span>{{ t('quickOps.dnsForward') }}</span>
           <n-switch :value="stats?.NeedDnsForward ?? false" :disabled="!isSuper" @update:value="handleForwardChange" />
-        </n-space>
-
-        <n-space align="center">
-          <span>{{ t('quickOps.debugLog') }}</span>
-          <n-switch :value="stats?.ConsoleDebugLog ?? false" :disabled="!isSuper" @update:value="handleDebugChange" />
         </n-space>
       </n-space>
 

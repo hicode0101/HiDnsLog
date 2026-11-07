@@ -14,7 +14,7 @@ const browserLang = navigator.language || '-'
 // 当前界面语言设置：auto / zh-CN / en-US
 const uiLang = ref<string>(getLangSetting())
 
-// 语言选项：跟随浏览器 + 两种支持语言（语言名按惯例固定显示原生写法）
+// 语言选项：跟随系统 + 两种支持语言（语言名按惯例固定显示原生写法）
 const langOptions = computed(() => [
   { label: t('about.langAuto'), value: 'auto' },
   { label: 'English', value: 'en-US' },

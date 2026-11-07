@@ -285,6 +285,9 @@ sequenceDiagram
 | `/api/sys/serverinfo` | POST | 登录 | CPU / 内存 / 磁盘信息 |
 | `/api/sys/changepwd` | POST | 登录 | 修改当前用户密码 |
 | `/api/sys/users` | POST | 超管 | 系统用户分页列表 |
+| `/api/sys/user/save` | POST | 超管 | 新增 / 编辑用户（UserId=0 新增；编辑可改用户名/昵称/密码，密码留空不修改；新增一律普通管理员，唯一超管不可编辑） |
+| `/api/sys/user/delete` | POST | 超管 | 删除用户（唯一超管不可删除） |
+| `/api/sys/user/status` | POST | 超管 | 启用 / 禁用用户（唯一超管不可禁用；禁用后登录被拒、已有会话立即失效） |
 | `/api/sys/syslogs` | POST | 超管 | 系统日志分页列表 |
 
 ### WebSocket

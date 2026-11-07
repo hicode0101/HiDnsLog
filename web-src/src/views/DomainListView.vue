@@ -3,7 +3,7 @@
 import { computed, h, onMounted, reactive, ref } from 'vue'
 import {
   NCard, NDataTable, NForm, NFormItem, NInput, NButton, NSelect, NSwitch,
-  NModal, NInputNumber, NAlert, useDialog, useMessage
+  NModal, NInputNumber, NAlert, NPopover, useDialog, useMessage
 } from 'naive-ui'
 import type { DataTableColumns } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
@@ -44,7 +44,7 @@ const editForm = reactive<DomainDns>({
   SubDomainName: '',
   DnsType: 1,
   TargetAddr: '',
-  TTL: 600,
+  TTL: 0,
   NeedLog: true
 })
 
@@ -110,7 +110,8 @@ function openAdd() {
   editForm.SubDomainName = ''
   editForm.DnsType = 1
   editForm.TargetAddr = ''
-  editForm.TTL = 600
+  //默认 TTL 为 0：解析器不缓存，配合随机子域名查询避免机房强制缓存漏打点
+  editForm.TTL = 0
   editForm.NeedLog = true
   showModal.value = true
 }
@@ -147,6 +148,7 @@ async function handleSave() {
 
 function handleDelete(row: DomainDns) {
   dialog.warning({
+    maskClosable: false,
     title: t('common.tips'),
     content: `${t('domainList.delNotice1')}"${row.SubDomainName}"${t('domainList.delNotice2')}`,
     positiveText: t('common.confirm'),
@@ -185,7 +187,8 @@ onMounted(() => {
     <n-data-table remote :columns="columns" :data="tableData" :pagination="pagination" :bordered="false" style="width: 100%" />
 
     <!-- 新增/编辑弹窗 -->
-    <n-modal v-model:show="showModal" preset="card" :title="editIsAdd ? t('domainList.editTitleAdd') : t('domainList.editTitleEdit')" style="width: 560px">
+    <!-- 遮罩不可点击关闭：避免输入一半误点遮罩导致数据丢失 -->
+    <n-modal v-model:show="showModal" preset="card" :title="editIsAdd ? t('domainList.editTitleAdd') : t('domainList.editTitleEdit')" :mask-closable="false" style="width: 560px">
       <n-alert type="info" :show-icon="true" style="margin-bottom: 16px">{{ t('domainList.editNotice') }}</n-alert>
 
       <n-form label-placement="left" label-width="110">
@@ -197,6 +200,20 @@ onMounted(() => {
         </n-form-item>
         <n-form-item :label="t('domainList.formTTL')">
           <n-input-number v-model:value="editForm.TTL" :min="0" :max="604800" style="width: 100%" :placeholder="t('domainList.formTTLTips')" />
+          <!-- TTL 帮助：点击问号图标浮出单位/范围/0 值含义，比悬停提示更易发现和回看 -->
+          <n-popover trigger="click" placement="top-end" :width="280">
+            <template #trigger>
+              <span class="help-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z" />
+                </svg>
+              </span>
+            </template>
+            <div class="help-line">{{ t('domainList.ttlHelpUnit') }}</div>
+            <div class="help-line">{{ t('domainList.ttlHelpRange') }}</div>
+            <div class="help-line">{{ t('domainList.ttlHelpZero') }}</div>
+            <div class="help-line">{{ t('domainList.ttlHelpForceCache') }}</div>
+          </n-popover>
         </n-form-item>
         <n-form-item :label="t('domainList.formTarget')">
           <n-input v-model:value="editForm.TargetAddr" type="textarea" :rows="4" :placeholder="t('domainList.formTargetTips')" />
@@ -219,5 +236,34 @@ onMounted(() => {
 <style scoped>
 .page-card {
   border-radius: 8px;
+}
+
+/* TTL 帮助问号图标：悬停变主题绿，提示可点击 */
+.help-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  color: #999;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.2s;
+}
+
+.help-icon:hover {
+  color: #18a058;
+}
+
+.help-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.help-line {
+  line-height: 1.7;
+}
+
+.help-line + .help-line {
+  margin-top: 4px;
 }
 </style>

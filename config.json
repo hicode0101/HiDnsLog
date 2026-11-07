@@ -10,7 +10,7 @@
 	],
 	"KeyLen": 16,
 	"ApiKey": "OTg2rODAAAgkxNug",
-	"ConsoleDebugLog": false,
+	"ConsoleDebugLog": true,
 	"NeedDnsForward": true,
 	"DnsForwardTo": [
 		{

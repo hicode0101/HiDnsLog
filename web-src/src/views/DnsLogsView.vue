@@ -139,6 +139,7 @@ function handleDelLogs() {
   }
 
   dialog.warning({
+    maskClosable: false,
     title: t('common.tips'),
     content: `${t('dnsLogs.clearNotice1')}"${keyword}"${t('dnsLogs.clearNotice2')}`,
     positiveText: t('common.confirm'),

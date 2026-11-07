@@ -77,6 +77,13 @@ func (_self *AuthCtrl) Login(c *gin.Context) {
 		return
 	}
 
+	//禁用用户禁止登录（Status:0 禁用 1 启用）；密码校验通过后再判，避免向未持密者泄露账号状态
+	if sysUser.Status == 0 {
+		services.SysS.SysLog(sysUser.UserId, sysUser.UserName, models.LogTypeLoginFailed, c.ClientIP(), "login denied (user disabled)")
+		c.JSON(http.StatusOK, gin.H{"code": 2, "msg": "user disabled"})
+		return
+	}
+
 	//登录成功，清空失败缓存
 	services.CacheS.ClearLoginFail(userName)
 
