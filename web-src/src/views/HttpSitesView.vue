@@ -199,9 +199,15 @@ const renderHostLabel = (option: SelectOption) =>
   ])
 
 //下拉显示策略：AutoComplete 默认输入非空才显示菜单，这里放开为
-//空值聚焦时也显示（方便直接点选 <default>）；输入 < 开头时保持显示（正在挑兜底主机头）；
-//输入普通域名时隐藏，避免空菜单干扰
-const hostMenuShow = (inputValue: string) => inputValue === "" || inputValue.toLowerCase().startsWith("<")
+//空值聚焦时也显示（方便直接点选 <default>）；输入 < 开头但尚未选完时保持显示；
+//输入普通域名或已完整选中 <default> 时隐藏，避免菜单滞留
+const hostMenuShow = (inputValue: string) => {
+  const v = inputValue.toLowerCase()
+  return v === "" || (v.startsWith("<") && v !== HttpDefaultHostName)
+}
+
+//兜底主机头完整值：选中后视为已定，不再弹下拉
+const HttpDefaultHostName = "<default>"
 
 const columns = computed<DataTableColumns<HttpSite>>(() => [
   { title: t('httpSites.colHost'), key: 'HostName', width: 220, ellipsis: { tooltip: true } },
