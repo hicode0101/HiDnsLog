@@ -109,7 +109,7 @@ func (_self *DbService) seedDefaultHttpSite() {
 			ContentType: "text/plain",
 			StatusCode:  200,
 		},
-		NeedLog:    false,
+		NeedLog:    true,
 		Enabled:    true,
 		CreateTime: now,
 		LastUpdate: now,

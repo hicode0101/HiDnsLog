@@ -3,7 +3,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { NCard, NStatistic, NButton, NSwitch, NSpace, NList, NListItem, NTag, NInputNumber, useDialog, useMessage } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
-import { loadDnsStats, clearDnsLogs, changeDnsForward, changeKeyLen, regenApiKey } from '../api'
+import { loadDnsStats, clearDnsLogs, clearHttpLogs, changeDnsForward, changeKeyLen, regenApiKey } from '../api'
 import type { DnsStats } from '../types'
 
 const { t } = useI18n()
@@ -86,6 +86,25 @@ function handleClearAll() {
   })
 }
 
+//清空所有 HTTP 请求日志：与 DNS 清空同模式（二次确认 + 超管按钮禁用，后端 /api/http/logs/clear 同样超管拦截）
+function handleClearHttpLogs() {
+  dialog.warning({
+    maskClosable: false,
+    title: t('common.tips'),
+    content: t('quickOps.clearHttpNotice'),
+    positiveText: t('common.confirm'),
+    negativeText: t('common.cancel'),
+    onPositiveClick: async () => {
+      const resp = await clearHttpLogs()
+      if (resp.code === 0) {
+        message.success(t('quickOps.clearSuccess'))
+      } else {
+        message.error(resp.msg || t('common.failed'))
+      }
+    }
+  })
+}
+
 async function handleForwardChange(value: boolean) {
   const resp = await changeDnsForward(value)
   if (resp.code === 0) {
@@ -156,6 +175,12 @@ onMounted(refresh)
       <n-space align="center">
         <span>{{ t('quickOps.clearDnsLogs') }}</span>
         <n-button type="error" ghost :disabled="!isSuper" @click="handleClearAll">{{ t('quickOps.clearBtn') }}</n-button>
+      </n-space>
+
+      <!-- 清空所有 HTTP 请求日志 -->
+      <n-space align="center">
+        <span>{{ t('quickOps.clearHttpLogs') }}</span>
+        <n-button type="error" ghost :disabled="!isSuper" @click="handleClearHttpLogs">{{ t('quickOps.clearBtn') }}</n-button>
       </n-space>
 
       <!-- NS 与上游配置展示：转发开关紧随上游列表，语义上同属一组 -->

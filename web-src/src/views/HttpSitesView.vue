@@ -6,9 +6,9 @@ import { computed, h, onMounted, reactive, ref } from 'vue'
 import {
   NCard, NDataTable, NForm, NFormItem, NInput, NButton, NSelect, NSwitch,
   NModal, NInputNumber, NTag, NTabs, NTabPane, NTooltip, NStatistic,
-  NNumberAnimation, NDivider, NSpace, NInputGroup, NTree, NEmpty, NIcon, useDialog, useMessage
+  NNumberAnimation, NDivider, NSpace, NInputGroup, NTree, NEmpty, NIcon, NAutoComplete, useDialog, useMessage
 } from 'naive-ui'
-import type { DataTableColumns, TreeOption } from 'naive-ui'
+import type { DataTableColumns, TreeOption, SelectOption } from 'naive-ui'
 import { FolderOutline, DocumentOutline } from '@vicons/ionicons5'
 import { useI18n } from 'vue-i18n'
 import {
@@ -186,6 +186,22 @@ function createEmptySite(): HttpSite {
 const listenTypeOptions = HTTP_LISTEN_TYPE_OPTIONS
 const siteTypeOptions = HTTP_SITE_TYPE_OPTIONS
 const redirectCodeOptions = HTTP_REDIRECT_CODE_OPTIONS
+
+//主机头下拉建议：兜底站点 <default>（仍可自由输入任意合法主机头）。
+//label 必须为纯 <default>——选中时 AutoComplete 会把 label 写入输入框；
+//说明文字经 render-label 只在菜单里展示，不进入输入框
+const hostNameOptions = computed(() => [{ label: '<default>', value: '<default>' }])
+
+const renderHostLabel = (option: SelectOption) =>
+  h('span', null, [
+    h('span', null, String(option.value ?? '')),
+    h('span', { style: 'color:#999;font-size:12px;margin-left:8px' }, `（${t('httpSites.hostDefaultHint')}）`)
+  ])
+
+//下拉显示策略：AutoComplete 默认输入非空才显示菜单，这里放开为
+//空值聚焦时也显示（方便直接点选 <default>）；输入 < 开头时保持显示（正在挑兜底主机头）；
+//输入普通域名时隐藏，避免空菜单干扰
+const hostMenuShow = (inputValue: string) => inputValue === "" || inputValue.toLowerCase().startsWith("<")
 
 const columns = computed<DataTableColumns<HttpSite>>(() => [
   { title: t('httpSites.colHost'), key: 'HostName', width: 220, ellipsis: { tooltip: true } },
@@ -510,11 +526,26 @@ onMounted(() => {
     </n-tabs>
 
     <!-- 新增/编辑弹窗 -->
-    <!-- 遮罩不可点击关闭：避免输入一半误点遮罩导致数据丢失 -->
-    <n-modal v-model:show="showModal" preset="card" :title="editIsAdd ? t('httpSites.editTitleAdd') : t('httpSites.editTitleEdit')" :mask-closable="false" style="width: 600px">
+    <!-- 遮罩不可点击关闭：避免输入一半误点遮罩导致数据丢失；
+         auto-focus 关闭：否则弹窗打开时自动聚焦主机头输入框，会连带弹出 <default> 下拉 -->
+    <n-modal
+      v-model:show="showModal"
+      preset="card"
+      :title="editIsAdd ? t('httpSites.editTitleAdd') : t('httpSites.editTitleEdit')"
+      :mask-closable="false"
+      :auto-focus="false"
+      style="width: 600px"
+    >
       <n-form label-placement="left" label-width="120">
         <n-form-item :label="t('httpSites.formHost')">
-          <n-input v-model:value="editForm.HostName" :placeholder="t('httpSites.formHostTips')" />
+          <n-auto-complete
+            v-model:value="editForm.HostName"
+            :options="hostNameOptions"
+            :render-label="renderHostLabel"
+            :placeholder="t('httpSites.formHostTips')"
+            :get-show="hostMenuShow"
+            blur-after-select
+          />
         </n-form-item>
         <n-form-item :label="t('httpSites.formListenType')">
           <n-select v-model:value="editForm.ListenType" :options="listenTypeOptions" />
