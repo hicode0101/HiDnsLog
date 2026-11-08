@@ -53,6 +53,21 @@ onMounted(async () => {
       </n-list-item>
       <n-list-item>
         <div class="row">
+          <span class="label">{{ t('about.site') }}:</span>
+          <!-- 官网地址与作者名为语言无关内容，固定写死不进 i18n -->
+          <a class="site-link" href="https://github.com/hicode0101/HiTools" target="_blank" rel="noopener noreferrer">
+            https://github.com/hicode0101/HiTools
+          </a>
+        </div>
+      </n-list-item>
+      <n-list-item>
+        <div class="row">
+          <span class="label">{{ t('about.author') }}:</span>
+          <n-tag type="info" size="small">hicode0101</n-tag>
+        </div>
+      </n-list-item>
+      <n-list-item>
+        <div class="row">
           <span class="label">{{ t('about.browserLang') }}:</span>
           <n-tag size="small">{{ browserLang }}</n-tag>
           <span class="hint">{{ t('about.langAutoTip') }}</span>
@@ -95,6 +110,16 @@ onMounted(async () => {
 .row {
   display: flex;
   align-items: center;
+}
+
+.site-link {
+  color: #18a058;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.site-link:hover {
+  text-decoration: underline;
 }
 
 .hint {

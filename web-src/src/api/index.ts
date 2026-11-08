@@ -129,6 +129,16 @@ export async function changeDebugLog(consoleDebugLog: boolean): Promise<ApiRespo
   return post('/api/dns/settings/debug', { consoleDebugLog })
 }
 
+//修改 ApiKey 长度（仅影响下次重新生成）
+export async function changeKeyLen(keyLen: number): Promise<ApiResponse> {
+  return post('/api/dns/settings/keylen', { KeyLen: keyLen })
+}
+
+//重新生成 ApiKey（旧 Key 立即失效）
+export async function regenApiKey(): Promise<ApiResponse> {
+  return post('/api/dns/settings/apikey/regen')
+}
+
 // ---------- 系统 ----------
 
 export async function loadSysInfo(): Promise<ApiResponse> {

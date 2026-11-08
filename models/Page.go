@@ -69,6 +69,11 @@ type ChangeDebugLogReq struct {
 	ConsoleDebugLog bool `json:"consoleDebugLog"`
 }
 
+// ChangeKeyLenReq 修改 ApiKey 长度（仅作用于下次重新生成的 ApiKey）
+type ChangeKeyLenReq struct {
+	KeyLen int `json:"KeyLen"`
+}
+
 type FindKeyWordReq struct {
 	PageForm
 	KeyWord string `json:"keyWord"`

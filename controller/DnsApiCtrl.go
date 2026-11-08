@@ -38,6 +38,8 @@ func (_self *DnsApiCtrl) RegisterRouter(router *gin.Engine) {
 	apiGroup.POST("/stats", _self.LoadStats)
 	apiGroup.POST("/settings/forward", _self.ChangeDnsForward)
 	apiGroup.POST("/settings/debug", _self.ChangeDebugLog)
+	apiGroup.POST("/settings/keylen", _self.ChangeKeyLen)
+	apiGroup.POST("/settings/apikey/regen", _self.RegenApiKey)
 }
 
 // FindDnsLogs 分页查询 DNS 解析日志
@@ -180,6 +182,8 @@ func (_self *DnsApiCtrl) LoadStats(c *gin.Context) {
 		"ConsoleDebugLog": services.ConfigS.ConsoleDebugLog,
 		"MyNS":            services.ConfigS.MyNS,
 		"DnsForwardTo":    services.ConfigS.DnsForwardTo,
+		"KeyLen":          services.ConfigS.KeyLen,
+		"ApiKey":          services.ConfigS.ApiKey,
 	})
 }
 
@@ -225,6 +229,50 @@ func (_self *DnsApiCtrl) ChangeDebugLog(c *gin.Context) {
 	_self.logOperation(c, fmt.Sprintf("Console debug log: %v", reqForm.ConsoleDebugLog))
 
 	_self.ok(c, gin.H{"ConsoleDebugLog": services.ConfigS.ConsoleDebugLog})
+}
+
+// ChangeKeyLen 修改 ApiKey 长度（超管权限）；仅影响下次重新生成的 ApiKey，不改现有 Key
+func (_self *DnsApiCtrl) ChangeKeyLen(c *gin.Context) {
+	if !_self.CheckSuperUser(c) {
+		logger.Warn("ChangeKeyLen denied, super user required")
+		_self.fail(c, "super user permission required")
+		return
+	}
+
+	var reqForm models.ChangeKeyLenReq
+	if err := _self.BindJSON(c, &reqForm); err != nil {
+		_self.fail(c, "invalid request params")
+		return
+	}
+
+	if err := services.UpdateKeyLen(reqForm.KeyLen); err != nil {
+		_self.fail(c, err.Error())
+		return
+	}
+
+	_self.logOperation(c, fmt.Sprintf("Key length: %d", reqForm.KeyLen))
+
+	_self.ok(c, gin.H{"KeyLen": services.ConfigS.KeyLen})
+}
+
+// RegenApiKey 重新生成 ApiKey（超管权限）：以当前 KeyLen 安全随机生成并持久化，
+// 旧 Key 立即失效（Agent 拦截器实时比对 ConfigS.ApiKey）
+func (_self *DnsApiCtrl) RegenApiKey(c *gin.Context) {
+	if !_self.CheckSuperUser(c) {
+		logger.Warn("RegenApiKey denied, super user required")
+		_self.fail(c, "super user permission required")
+		return
+	}
+
+	newKey := services.RegenApiKey()
+	if len(newKey) == 0 {
+		_self.fail(c, "generate api key failed")
+		return
+	}
+
+	_self.logOperation(c, fmt.Sprintf("ApiKey regenerated, length: %d", len(newKey)))
+
+	_self.ok(c, gin.H{"ApiKey": newKey, "KeyLen": services.ConfigS.KeyLen})
 }
 
 // logOperation 记录用户操作日志（取当前登录用户）

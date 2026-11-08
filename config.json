@@ -8,8 +8,8 @@
 		"ns1.example.com",
 		"ns2.example.com"
 	],
-	"KeyLen": 16,
-	"ApiKey": "OTg2rODAAAgkxNug",
+	"KeyLen": 6,
+	"ApiKey": "MXnDLR",
 	"ConsoleDebugLog": true,
 	"NeedDnsForward": true,
 	"DnsForwardTo": [

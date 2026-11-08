@@ -252,12 +252,13 @@ sequenceDiagram
 | 登录页 | 公开 | JWT 登录，连续失败 10 次锁定 1 小时，实时提示剩余尝试次数 |
 | DNS 日志 | 登录用户 | WebSocket 实时推送 + 分页检索 + 按关键字删除 |
 | 域名解析 | 登录用户 | 解析配置增删改查，配置即时生效（无需重启） |
-| 快捷功能 | 登录用户 | 日志统计、转发开关、调试日志开关、NS / 上游配置一览 |
-| 运行日志 | 超管 | 在线 tail `logs/app.log`，接入回读最近 50 行，支持轮转 |
-| 用户管理 | 超管 | 系统用户分页查询 |
+| 快捷功能 | 登录用户 | 日志统计、转发开关、NS / 上游配置一览、API 接口配置（KeyLen 调整 / ApiKey 重新生成） |
+| 运行日志 | 超管 | 在线 tail `logs/app.log`，接入回读最近 50 行，支持轮转；含后端详细日志输出开关 |
+| 用户管理 | 超管 | 用户增删改查与启用/禁用（唯一超管受保护；禁用用户无法登录、会话即时失效） |
 | 系统日志 | 超管 | 登录 / 操作审计日志分页查询 |
 | 服务器信息 | 登录用户 | CPU / 内存 / Swap / 磁盘实时状态 |
 | 修改密码 | 登录用户 | 修改当前用户密码 |
+| 帮助 | 登录用户 | DNS 解析验证命令速查（dig / nslookup，example.com 示例） |
 | 关于 | 登录用户 | 版本信息、中英文切换 |
 
 ---
@@ -281,6 +282,8 @@ sequenceDiagram
 | `/api/dns/stats` | POST | 登录 | 快捷功能页统计与开关状态 |
 | `/api/dns/settings/forward` | POST | 超管 | 切换上游转发开关（热生效） |
 | `/api/dns/settings/debug` | POST | 超管 | 切换调试日志开关（热生效） |
+| `/api/dns/settings/keylen` | POST | 超管 | 修改 ApiKey 长度（1 ~ 128，仅影响下次重新生成） |
+| `/api/dns/settings/apikey/regen` | POST | 超管 | 重新生成 ApiKey（crypto/rand 安全随机，旧 Key 立即失效） |
 | `/api/sys/info` | POST | 登录 | 版本号与当前用户 |
 | `/api/sys/serverinfo` | POST | 登录 | CPU / 内存 / 磁盘信息 |
 | `/api/sys/changepwd` | POST | 登录 | 修改当前用户密码 |
@@ -403,7 +406,7 @@ HiDnsLog/
 │       ├── i18n/             # ★ zh-CN.json / en-US.json（每种语言独立文件）
 │       ├── layouts/AdminLayout.vue  # ★ 上下结构：顶部菜单 + 内容区
 │       ├── utils/ws.ts       # ★ WS 客户端：心跳检测 + 断线自动重连（指数退避）
-│       └── views/            # 登录/DNS日志/域名解析/快捷功能/用户/系统日志/运行日志/服务器信息/改密/关于
+│       └── views/            # 登录/DNS日志/域名解析/快捷功能/用户/系统日志/运行日志/服务器信息/改密/帮助/关于
 ├── templates/default/        # 单体模式 SSR 欢迎页（dist 缺失时回退）
 ├── static/                   # 静态资源
 ├── sslcert/                  # HTTPS 捕获默认证书（default.crt/key）

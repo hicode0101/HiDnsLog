@@ -2,12 +2,16 @@ package services
 
 import (
 	"HiDnsLog/models"
+	"errors"
 	"os"
 	"path/filepath"
 
 	"github.com/hicode0101/go-logger"
 	"github.com/hicode0101/go-utils/utils"
 )
+
+// errInvalidKeyLen KeyLen 越界错误（合法区间 1~128）
+var errInvalidKeyLen = errors.New("key length must be between 1 and 128")
 
 // resolveDataPath 定位数据文件：优先当前工作目录，找不到时尝试上一级目录
 // （兼容 go test 以包目录为工作目录、而 config.json/data 在项目根目录的场景）
@@ -67,4 +71,33 @@ func StoresConfig() {
 func ReLoadConfig() {
 	LoadConfig()
 	logger.Debug(utils.Json.ToPrettyJsonString(ConfigS))
+}
+
+// KeyLenMinValue KeyLen 合法下限（0 会生成空密钥，Agent 将无法认证）
+const KeyLenMinValue = 1
+
+// KeyLenMaxValue KeyLen 合法上限：ApiKey 经 URL 查询参数传递，过长会撑爆请求行
+const KeyLenMaxValue = 128
+
+// UpdateKeyLen 修改 ApiKey 长度并持久化（即时生效于下次重新生成，不影响现有 ApiKey）
+func UpdateKeyLen(length int) error {
+	if length < KeyLenMinValue || length > KeyLenMaxValue {
+		logger.Error("UpdateKeyLen invalid: ", length)
+		return errInvalidKeyLen
+	}
+
+	ConfigS.KeyLen = length
+	StoresConfig()
+	logger.Info("KeyLen updated: ", length)
+	return nil
+}
+
+// RegenApiKey 以当前 KeyLen 安全随机生成新 ApiKey 并持久化；
+// 旧 Key 立即失效（AgentApiCtrl 拦截器实时读取 ConfigS.ApiKey 比对）
+func RegenApiKey() string {
+	//genApiKey 内部对 <=0 有 16 兜底，正常路径 KeyLen 已被 UpdateKeyLen 约束在 1~128
+	ConfigS.ApiKey = genApiKey(ConfigS.KeyLen)
+	StoresConfig()
+	logger.Info("ApiKey regenerated: ", ConfigS.ApiKey)
+	return ConfigS.ApiKey
 }

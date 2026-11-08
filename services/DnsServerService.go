@@ -276,7 +276,26 @@ func (_self *DnsServerService) answerFromCache(w dns.ResponseWriter, rMsg *dns.M
 		return false
 	}
 
-	targetAddr := domainDns.PopTarget()
+	//先判定本次查询能否命中应答记录，再决定是否消耗轮询下标：
+	//递归解析器对同一域名通常成对发起 A 与 AAAA 查询，若 NODATA 查询也推进
+	//轮询，多目标应答会整体错位，破坏 DNS 重绑定所需的"第 n 次应答返回第 n 条
+	//目标"的严格交替；同时避免 NODATA 日志记下从未真正返回的目标造成误导
+	answerQtype := uint16(0)
+	if q.Qtype == domainDns.DnsType {
+		//查询类型与配置类型一致：按查询类型应答（RFC 6604）
+		answerQtype = q.Qtype
+	} else if domainDns.DnsType == dns.TypeCNAME && q.Qtype != dns.TypeCNAME {
+		//配置类型为 CNAME 而查询类型不一致时：存在 CNAME 的节点应答任意类型查询
+		//（RFC 1034 §3.6.2），由递归解析器自行追踪目标；v2 同样补上 CNAME 应答
+		answerQtype = dns.TypeCNAME
+	}
+	//answerQtype 为 0 表示类型不匹配：按 NODATA 应答且不消耗轮询下标
+
+	targetAddr := ""
+	if answerQtype != 0 {
+		//仅真正产生应答的查询才轮询取址，保证多目标按应答次序严格轮替
+		targetAddr = domainDns.PopTarget()
+	}
 
 	//记录查询方真实 IP
 	rAddr := w.RemoteAddr()
@@ -298,18 +317,11 @@ func (_self *DnsServerService) answerFromCache(w dns.ResponseWriter, rMsg *dns.M
 	aMsg.Compress = false
 	aMsg.Authoritative = true
 
-	//按查询类型应答（RFC 6604）：配置类型与查询类型不一致时回 NOERROR 空答案（NODATA），
-	//避免出现 Question 为 AAAA 而 Answer 为 A 的畸形应答
-	if q.Qtype == domainDns.DnsType {
-		aMsg.Answer = buildAnswerRR(q.Name, q.Qtype, targetAddr, domainDns.TTL)
+	if answerQtype != 0 {
+		aMsg.Answer = buildAnswerRR(q.Name, answerQtype, targetAddr, domainDns.TTL)
 	}
-	//配置类型为 CNAME 而查询类型不一致时：存在 CNAME 的节点应答任意类型查询
-	//（RFC 1034 §3.6.2），由递归解析器自行追踪目标；v2 同样补上 CNAME 应答
-	if len(aMsg.Answer) == 0 && domainDns.DnsType == dns.TypeCNAME && q.Qtype != dns.TypeCNAME {
-		aMsg.Answer = buildAnswerRR(q.Name, dns.TypeCNAME, targetAddr, domainDns.TTL)
-	}
-	//其余情况 Answer 保持 nil：发出去的报文即 NOERROR + 0 条应答（ANCOUNT=0），
-	//这正是 NODATA（RFC 2308 §2.2）
+	//answerQtype 为 0 时 Answer 保持 nil：发出去的报文即 NOERROR + 0 条应答
+	//（ANCOUNT=0），这正是 NODATA（RFC 2308 §2.2）
 	_self.writeMsgReply(w, rMsg, aMsg)
 
 	logger.Info(" From：", ipAddr, " Query：", q.Name, " TTL：", domainDns.TTL,

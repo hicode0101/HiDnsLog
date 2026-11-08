@@ -56,6 +56,7 @@ const menuOptions = computed<MenuMixedOption[]>(() => {
         { label: t('menu.serverInfo'), key: '/serverinfo' }
       ]
     },
+    { label: t('menu.help'), key: '/help' },
     { label: t('menu.about'), key: '/about' }
   )
 

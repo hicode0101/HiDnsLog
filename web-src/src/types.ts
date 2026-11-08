@@ -88,6 +88,8 @@ export interface DnsStats {
   ConsoleDebugLog: boolean
   MyNS: string[]
   DnsForwardTo: DnsUpstream[]
+  KeyLen: number
+  ApiKey: string
 }
 
 // DNS 记录类型与 QTYPE 数值映射（RFC 1035 等）
