@@ -33,8 +33,20 @@ const menuOptions = computed<MenuMixedOption[]>(() => {
   const items: MenuMixedOption[] = [
     { label: t('menu.dnsLog'), key: '/dnslogs' },
     { label: t('menu.domainList'), key: '/domains' },
-    { label: t('menu.quickOps'), key: '/quickops' }
+    { label: t('menu.httpSites'), key: '/httpsites' }
   ]
+
+  //服务日志分组：HTTP请求日志已并入 HTTP站点 页的「HTTP请求日志」选项卡，本组现仅剩 DNS-后端日志；
+  //后端 /ws/console 仅超管可连接，故整组仅对超管显示
+  if (isSuper) {
+    items.push({
+      label: t('menu.serviceLogs'),
+      key: 'serviceLogs',
+      children: [{ label: t('menu.consoleLogs'), key: '/console' }]
+    })
+  }
+
+  items.push({ label: t('menu.quickOps'), key: '/quickops' })
 
   if (isSuper) {
     items.push({
@@ -42,8 +54,7 @@ const menuOptions = computed<MenuMixedOption[]>(() => {
       key: 'manager',
       children: [
         { label: t('menu.sysUsers'), key: '/sys/users' },
-        { label: t('menu.sysLogs'), key: '/sys/logs' },
-        { label: t('menu.consoleLogs'), key: '/console' }
+        { label: t('menu.sysLogs'), key: '/sys/logs' }
       ]
     })
   }

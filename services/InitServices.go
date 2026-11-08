@@ -38,6 +38,10 @@ var (
 	DnsServerS *DnsServerService
 	//HTTP 捕获模块
 	HttpCaptureS *HttpCaptureService
+	//HTTP 站点配置业务服务（后台管理）
+	HttpSiteS *HttpSiteService
+	//HTTP 请求日志业务服务
+	HttpLogS *HttpLogService
 )
 
 func init() {
@@ -64,6 +68,8 @@ func init() {
 
 	DomainDnsS = new(DomainDnsService)
 	DnsLogS = new(DnsLogService)
+	HttpSiteS = new(HttpSiteService)
+	HttpLogS = new(HttpLogService)
 	SysS = new(SysService)
 	LogHubS = new(LogHubService)
 	LogHubS.Init()

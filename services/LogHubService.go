@@ -13,12 +13,14 @@ import (
 // WS 客户端类型
 const (
 	WsKindDnsLog  = "dnslog"  //DNS 解析日志实时推送
+	WsKindHttpLog = "httplog" //HTTP 请求日志实时推送
 	WsKindConsole = "console" //运行日志控制台 tail
 )
 
 // WS 推送消息类型（服务端 → 客户端）
 const (
 	WsMsgDnsLog   = "dnslog"   //单条新日志
+	WsMsgHttpLog  = "httplog"  //单条新 HTTP 请求日志
 	WsMsgSnapshot = "snapshot" //接入快照
 	WsMsgPong     = "pong"     //心跳应答
 	WsMsgLine     = "line"     //console 单行日志
@@ -87,6 +89,23 @@ func (_self *LogHubService) BroadcastDnsLog(dnsLog *models.DnsLog) {
 	_self.sendToKind(WsKindDnsLog, payload)
 }
 
+// BroadcastHttpLog 向所有 httplog 客户端推送一条新 HTTP 请求日志
+func (_self *LogHubService) BroadcastHttpLog(httpLog *models.HttpLog) {
+	if httpLog == nil {
+		return
+	}
+
+	payload, err := json.Marshal(map[string]interface{}{
+		"type": WsMsgHttpLog,
+		"data": httpLog,
+	})
+	if err != nil {
+		return
+	}
+
+	_self.sendToKind(WsKindHttpLog, payload)
+}
+
 // BroadcastLine 向指定类型客户端推送一行文本（console 日志 tail 用）
 func (_self *LogHubService) BroadcastLine(kind string, line string) {
 	payload, err := json.Marshal(map[string]interface{}{
@@ -121,8 +140,9 @@ func (_self *LogHubService) sendToKind(kind string, payload []byte) {
 	}
 }
 
-// SnapshotEvent 构造接入快照消息（最新日志列表，时间正序）
-func SnapshotEvent(logs []*models.DnsLog) []byte {
+// SnapshotEvent 构造接入快照消息（最新日志列表，时间正序；
+// 数据形态由调用方决定：DNS 日志 / HTTP 请求日志均传实体切片）
+func SnapshotEvent(logs interface{}) []byte {
 	payload, err := json.Marshal(map[string]interface{}{
 		"type": WsMsgSnapshot,
 		"data": logs,

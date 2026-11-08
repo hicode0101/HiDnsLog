@@ -48,7 +48,7 @@ type FindDnsLogsReq struct {
 }
 
 type DelDnsLogReq struct {
-	DomainNameKeyWord string `json:"domainNameKeyWord"`
+	LogIds []int64 `json:"logIds"`
 }
 
 type FindDomainReq struct {
@@ -77,6 +77,32 @@ type ChangeKeyLenReq struct {
 type FindKeyWordReq struct {
 	PageForm
 	KeyWord string `json:"keyWord"`
+}
+
+// ---------- HTTP 捕获模块（站点管理 + 请求日志） ----------
+
+type FindHttpSitesReq struct {
+	PageForm
+	Host string `json:"host"`
+}
+
+type DelHttpSiteReq struct {
+	SiteId int64 `json:"SiteId"`
+}
+
+type FindHttpLogsReq struct {
+	PageForm
+	Host string `json:"host"`
+}
+
+type DelHttpLogReq struct {
+	LogIds []int64 `json:"logIds"`
+}
+
+// HttpSettingsReq HTTP 捕获模块设置：两个监听地址（模块开关走 start/stop 接口）
+type HttpSettingsReq struct {
+	HttpCaptureAddr      string `json:"HttpCaptureAddr"`
+	HttpCaptureHttpsAddr string `json:"HttpCaptureHttpsAddr"`
 }
 
 // SaveSysUserReq 新增/编辑系统用户表单：UserId 为 0 表示新增；

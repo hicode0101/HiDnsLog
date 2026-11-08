@@ -23,5 +23,8 @@
 		}
 	],
 	"DnsForwardCache": true,
-	"LogRetentionDays": 30
+	"LogRetentionDays": 30,
+	"HttpCaptureModule": "off",
+	"HttpCaptureAddr": ":80",
+	"HttpCaptureHttpsAddr": ":443"
 }

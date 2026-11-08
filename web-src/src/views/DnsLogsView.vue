@@ -3,7 +3,7 @@
 // 前后端双端心跳检测 + 断线自动重连（见 utils/ws.ts）
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { NCard, NDataTable, NForm, NFormItem, NInput, NButton, NSwitch, NTag, useDialog, useMessage } from 'naive-ui'
-import type { DataTableColumns } from 'naive-ui'
+import type { DataTableColumns, DataTableRowKey } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import { findDnsLogs, delDnsLog } from '../api'
 import type { DnsLog, PageData } from '../types'
@@ -16,6 +16,9 @@ const dialog = useDialog()
 
 const formData = reactive({ domain: '' })
 const tableData = ref<DnsLog[]>([])
+//勾选待删除的日志（行键为 LogId）
+const checkedRowKeys = ref<DataTableRowKey[]>([])
+const rowKey = (row: DnsLog) => row.LogId
 const pagination = reactive({
   page: 1,
   pageSize: 10,
@@ -24,11 +27,14 @@ const pagination = reactive({
   pageSizes: [10, 20, 50],
   onChange: (page: number) => {
     pagination.page = page
+    //翻页即重置勾选，避免误删不在当前视野内的已选记录
+    checkedRowKeys.value = []
     loadData()
   },
   onUpdatePageSize: (pageSize: number) => {
     pagination.pageSize = pageSize
     pagination.page = 1
+    checkedRowKeys.value = []
     loadData()
   }
 })
@@ -42,6 +48,7 @@ let wsClient: WsClient | null = null
 let reloadDebounce: number | null = null
 
 const columns = computed<DataTableColumns<DnsLog>>(() => [
+  { type: 'selection' },
   { title: t('dnsLogs.colDomain'), key: 'DomainName', width: 260, ellipsis: { tooltip: true } },
   { title: t('dnsLogs.colQType'), key: 'QType', width: 90, render: (row) => qTypeName(row.QType) },
   { title: t('dnsLogs.colRemoteAddr'), key: 'RemoteAddr', width: 160 },
@@ -64,6 +71,8 @@ async function loadData() {
 
 function handleSearch() {
   pagination.page = 1
+  //重新查询即重置勾选
+  checkedRowKeys.value = []
   loadData()
 }
 
@@ -130,10 +139,9 @@ const wsStatusTag = computed(() => {
   }
 })
 
-// 删除日志（关键字必填，防止误清全表）
+// 删除日志（按勾选记录；未勾选时提示）
 function handleDelLogs() {
-  const keyword = formData.domain.trim()
-  if (!keyword) {
+  if (checkedRowKeys.value.length === 0) {
     message.warning(t('dnsLogs.clearCheck'))
     return
   }
@@ -141,13 +149,14 @@ function handleDelLogs() {
   dialog.warning({
     maskClosable: false,
     title: t('common.tips'),
-    content: `${t('dnsLogs.clearNotice1')}"${keyword}"${t('dnsLogs.clearNotice2')}`,
+    content: t('dnsLogs.delConfirm', { n: checkedRowKeys.value.length }),
     positiveText: t('common.confirm'),
     negativeText: t('common.cancel'),
     onPositiveClick: async () => {
-      const resp = await delDnsLog(keyword)
+      const resp = await delDnsLog(checkedRowKeys.value.map((key) => Number(key)))
       if (resp.code === 0) {
         message.success(t('dnsLogs.clearSuccess'))
+        checkedRowKeys.value = []
         loadData()
       } else {
         message.error(resp.msg)
@@ -193,6 +202,9 @@ onBeforeUnmount(() => {
 
     <n-data-table
       remote
+      :row-key="rowKey"
+      :checked-row-keys="checkedRowKeys"
+      @update:checked-row-keys="(keys: DataTableRowKey[]) => (checkedRowKeys = keys)"
       :columns="columns"
       :data="tableData"
       :pagination="pagination"

@@ -26,6 +26,12 @@ type Config struct {
 	DnsForwardCache bool `json:"DnsForwardCache"`
 	//DNS 日志/系统日志保留天数，超过自动清理，<=0 时默认 30 天
 	LogRetentionDays int `json:"LogRetentionDays"`
+	//HTTP 捕获模块开关："on" 时进程启动自动拉起，后台 start/stop 同步改写此开关
+	HttpCaptureModule string `json:"HttpCaptureModule"`
+	//HTTP 捕获模块 HTTP 监听地址，例如 ":80"
+	HttpCaptureAddr string `json:"HttpCaptureAddr"`
+	//HTTP 捕获模块 HTTPS 监听地址，例如 ":443"
+	HttpCaptureHttpsAddr string `json:"HttpCaptureHttpsAddr"`
 }
 
 // DnsUpstream 上游 DNS 服务器

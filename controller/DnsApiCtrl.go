@@ -60,7 +60,7 @@ func (_self *DnsApiCtrl) FindDnsLogs(c *gin.Context) {
 	_self.ok(c, gin.H{"pageData": pageData})
 }
 
-// DelDnsLog 按域名关键字删除解析日志（关键字必填，防止误清全表）
+// DelDnsLog 按勾选记录删除解析日志（日志ID列表必填）
 func (_self *DnsApiCtrl) DelDnsLog(c *gin.Context) {
 	var reqForm models.DelDnsLogReq
 	if err := _self.BindJSON(c, &reqForm); err != nil {
@@ -68,12 +68,12 @@ func (_self *DnsApiCtrl) DelDnsLog(c *gin.Context) {
 		return
 	}
 
-	if len(reqForm.DomainNameKeyWord) == 0 {
-		_self.fail(c, "delete keyword is required")
+	if len(reqForm.LogIds) == 0 {
+		_self.fail(c, "log ids is required")
 		return
 	}
 
-	rows, err := services.DnsLogS.DeleteByKeyword(reqForm.DomainNameKeyWord)
+	rows, err := services.DnsLogS.DeleteByIds(reqForm.LogIds)
 	if err != nil {
 		logger.Error("DelDnsLog error: ", err)
 		_self.fail(c, "delete failed")

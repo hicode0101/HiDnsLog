@@ -14,3 +14,20 @@ const (
 	LoginMaxFail      = 10
 	LoginLockDuration = time.Hour
 )
+
+// HTTP 捕获模块常量（站点形态/监听类型与原 http.json 取值保持一致）
+const (
+	//HttpSiteDefaultHost 兜底站点主机头：未命中任何站点时响应它
+	HttpSiteDefaultHost = "<default>"
+	//监听类型：站点归属 HTTP 或 HTTPS 监听
+	HttpSiteListenHTTP  = "HTTP"
+	HttpSiteListenHTTPS = "HTTPS"
+	//站点形态：静态目录 / 固定文本 / 跳转
+	HttpSiteTypeStatic   = "static"
+	HttpSiteTypeText     = "text"
+	HttpSiteTypeRedirect = "redirect"
+	//HttpCertDirName 证书主目录：在线选择与证书加载都限定在该目录内（程序根目录下）
+	HttpCertDirName = "sslcert"
+	//HttpCaptureStopTimeout 停止监听时等待在途请求完成的超时
+	HttpCaptureStopTimeout = 3 * time.Second
+)

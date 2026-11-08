@@ -71,6 +71,7 @@ func (_self *WebServer) RegisteRouter(router *gin.Engine) {
 	new(controller.AuthCtrl).RegisterRouter(router)
 	new(controller.SysApiCtrl).RegisterRouter(router)
 	new(controller.DnsApiCtrl).RegisterRouter(router)
+	new(controller.HttpApiCtrl).RegisterRouter(router)
 	new(controller.WsCtrl).RegisterRouter(router)
 	new(controller.AgentApiCtrl).RegisterRouter(router)
 }

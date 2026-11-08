@@ -14,6 +14,7 @@ const routes = [
       { path: '', redirect: '/dnslogs' },
       { path: 'dnslogs', component: () => import('../views/DnsLogsView.vue') },
       { path: 'domains', component: () => import('../views/DomainListView.vue') },
+      { path: 'httpsites', component: () => import('../views/HttpSitesView.vue') },
       { path: 'quickops', component: () => import('../views/QuickOpsView.vue') },
       { path: 'sys/users', component: () => import('../views/SysUsersView.vue') },
       { path: 'sys/logs', component: () => import('../views/SysLogsView.vue') },

@@ -47,10 +47,12 @@ HiDnsLog 是一个**单二进制、零外部依赖**的 DNS 解析日志平台�
 
 ### HTTP 捕获模块
 
-- 按 `http.json` 独立配置，`HttpModule=on` 时随主程序启动；
+- 后台可视化：控制台「HTTP站点」页可**启动 / 停止服务**（开关持久化到 config.json，进程重启自动恢复）、配置 HTTP / HTTPS 监听地址；
+- 站点配置存 SQLite（`t_http_site`），增删改即时生效（模块运行中自动重启监听）；
 - 支持 **HTTP / HTTPS** 站点，HTTPS 走 **SNI 动态证书匹配** + 默认证书兜底；
 - 主机头路由：精确匹配 → 泛主机头（`*.example.com`）→ `<default>` 默认站点；
-- 三种站点形态：**static**（静态目录）/ **text**（固定文本与状态码）/ **redirect**（跳转，可保留路径与查询参数）；
+- 三种站点形态：**static**（静态目录，支持默认页 / 禁止目录列举）/ **text**（固定文本与状态码）/ **redirect**（跳转，可保留路径与查询参数）；
+- 请求日志：命中站点（`NeedLog`）的请求落库 `t_http_log` 并经 WebSocket 实时推送，「HTTP站点-HTTP请求日志」选项卡分页检索；每条日志记录进入的监听类型（`ListenType`，HTTP / HTTPS，按 `r.TLS` 判定），列表标签 + 详情弹窗均可见；
 - 自动识别 `X-Forwarded-For` / `X-Real-IP`，反代 / CDN 场景下记录客户端真实 IP。
 
 ### Web 控制台
@@ -58,7 +60,7 @@ HiDnsLog 是一个**单二进制、零外部依赖**的 DNS 解析日志平台�
 - 📡 **实时日志**：DNS 解析日志经 WebSocket 推送（接入快照 + 增量 + 双端心跳 + 断线指数退避重连）；
 - 🛠 **域名配置**：增删改查即时生效（落库 + 缓存增量同步，无需重启）；
 - ⚡ **快捷功能**：日志统计、转发开关、调试日志开关一键切换；
-- 🖥 **运行日志**：超管可在线 tail 后端运行日志（支持文件轮转）；
+- 🖥 **DNS-后端日志**：超管可在线 tail 后端运行日志（支持文件轮转），归「服务日志」菜单（HTTP请求日志已并入 HTTP站点 页签）；
 - 📊 **服务器信息**：CPU / 内存 / Swap / 磁盘实时采集（gopsutil）；
 - 🌏 **中英双语**：`zh-CN` / `en-US` 一键切换；
 - 👥 **多用户**：超管 / 普通用户分级，操作日志全量审计。
@@ -208,43 +210,25 @@ sequenceDiagram
 | `DnsForwardTo` | []object | 上游 DNS 列表（`DnsServer` + `DnsPort`），轮询 + 故障切换 |
 | `DnsForwardCache` | bool | 转发应答 TTL 缓存开关（按应答最小 TTL 失效，钳制 30s~600s） |
 | `ConsoleDebugLog` | bool | 后端详细日志开关（控制台可在线切换） |
-| `LogRetentionDays` | int | DNS / 系统日志保留天数（≤0 时默认 30） |
+| `LogRetentionDays` | int | DNS / HTTP / 系统日志保留天数（≤0 时默认 30） |
+| `HttpCaptureModule` | string | HTTP 捕获模块开关：`"on"` 时随主程序自动启动；控制台启停会改写此键 |
+| `HttpCaptureAddr` | string | HTTP 捕获监听地址，默认 `:80`（留空禁用该监听） |
+| `HttpCaptureHttpsAddr` | string | HTTPS 捕获监听地址，默认 `:443`（留空禁用该监听） |
 
-### http.json（HTTP 捕获模块）
+### HTTP 捕获模块（站点配置）
 
-`HttpModule` 为 `"on"` 时模块随主程序启动，为 `"off"`（或缺省）时不启动：
+站点配置存 SQLite `t_http_site` 表，在控制台「HTTP站点」页管理（原 http.json 已废弃）。字段语义：
 
-```jsonc
-{
-  "HttpModule": "on",
-  "WebServers": [
-    {
-      "ServerType": "HTTPS",          // HTTP 或 HTTPS
-      "ListenAddr": ":443",
-      "RealServers": [                 // 按主机头路由
-        {
-          "HostName": "*.example.com", // 精确 / *.泛 / "<default>" 默认站点
-          "SType": "static",           // static 静态目录
-          "Static": { "WebRoot": "./html", "DefaultPage": "index.html", "ListDir": false },
-          "CertFile": "./sslcert/example.crt",   // HTTPS 站点证书（SNI 匹配）
-          "KeyFile":  "./sslcert/example.key"
-        },
-        {
-          "HostName": "t.example.com",
-          "SType": "text",             // text 固定文本
-          "Text": { "TextContent": "OK", "ContentType": "text/plain", "StatusCode": 200 }
-        },
-        {
-          "HostName": "<default>",
-          "SType": "redirect",         // redirect 跳转
-          "Redirect": { "TargetUrl": "https://example.com", "RedirectCode": 302,
-                        "PreservePath": true, "PreserveQuery": true }
-        }
-      ]
-    }
-  ]
-}
-```
+首次初始化（站点表为空时）自动插入默认兜底站点：主机头 `<default>`、监听类型 `HTTP`、text 站点（响应 `OK` / `text/plain` / 状态码 200），不记录请求日志、默认启用。
+
+| 字段 | 说明 |
+|------|------|
+| `HostName` | 主机头：精确域名 / `*.example.com` 泛主机头 / `<default>` 兜底站点（每个监听各一个） |
+| `ListenType` | `HTTP` / `HTTPS`，决定站点归属哪个监听；唯一键为 `(ListenType, HostName)` |
+| `SType` | `static`（WebRoot/DefaultPage/ListDir）/ `text`（TextContent/ContentType/StatusCode）/ `redirect`（TargetUrl/RedirectCode/PreservePath/PreserveQuery） |
+| `CertFile` / `KeyFile` | HTTPS 站点证书（SNI 匹配），相对 `sslcert` 主目录的路径；两者都留空时使用 `sslcert/default.crt\|key` 兜底。站点编辑弹窗提供「选择」按钮在线挑选（树形逐层展开），保存校验与运行时加载都限定在 `sslcert` 目录内（拒绝绝对路径与 `..` 越界，文件必须真实存在） |
+| `NeedLog` | 是否记录该站点请求到 `t_http_log`（未命中任何站点的请求不记录） |
+| `Enabled` | 禁用的站点不参与路由匹配 |
 
 ---
 
@@ -253,12 +237,13 @@ sequenceDiagram
 | 页面 | 权限 | 说明 |
 |------|------|------|
 | 登录页 | 公开 | JWT 登录，连续失败 10 次锁定 1 小时，实时提示剩余尝试次数 |
-| DNS 日志 | 登录用户 | WebSocket 实时推送 + 分页检索 + 按关键字删除 |
+| DNS解析日志 | 登录用户 | WebSocket 实时推送 + 分页检索 + 勾选记录批量删除 |
 | 域名解析 | 登录用户 | 解析配置增删改查，配置即时生效（无需重启） |
+| HTTP站点 | 登录用户 | 三页签：服务状态（启停/监听地址设置，超管）+ 站点配置（增删改查，保存后自动重启监听生效）+ HTTP请求日志（WebSocket 实时推送 + 分页检索 + 勾选记录批量删除 + 单条详情弹窗，User-Agent 完整展示） |
 | 快捷功能 | 登录用户 | 日志统计、转发开关、NS / 上游配置一览、API 接口配置（KeyLen 调整 / ApiKey 重新生成） |
-| 运行日志 | 超管 | 在线 tail `logs/app.log`，接入回读最近 50 行，支持轮转；含后端详细日志输出开关 |
+| DNS-后端日志（原「运行日志」，位于「服务日志」菜单） | 超管 | 在线 tail `logs/app.log`，接入回读最近 50 行，支持轮转；含后端详细日志输出开关 |
 | 用户管理 | 超管 | 用户增删改查与启用/禁用（唯一超管受保护；禁用用户无法登录、会话即时失效） |
-| 系统日志 | 超管 | 登录 / 操作审计日志分页查询 |
+| 操作日志（原「系统日志」） | 超管 | 登录 / 操作审计日志分页查询 |
 | 服务器信息 | 登录用户 | CPU / 内存 / Swap / 磁盘实时状态 |
 | 修改密码 | 登录用户 | 修改当前用户密码 |
 | 帮助 | 登录用户 | DNS 解析验证命令速查（dig / nslookup，example.com 示例） |
@@ -277,7 +262,7 @@ sequenceDiagram
 | `/api/auth/login` | POST | - | 登录（失败 10 次锁定 1 小时，响应携带剩余次数） |
 | `/api/auth/logout` | POST | - | 退出（token 进黑名单） |
 | `/api/dns/logs` | POST | 登录 | 分页查询 DNS 解析日志 |
-| `/api/dns/logs/delete` | POST | 登录 | 按域名关键字删除日志（关键字必填） |
+| `/api/dns/logs/delete` | POST | 登录 | 按日志ID批量删除勾选的日志（ID 列表必填） |
 | `/api/dns/logs/clear` | POST | 超管 | 清空全部日志 |
 | `/api/dns/domains` | POST | 登录 | 分页查询域名解析配置 |
 | `/api/dns/domains/save` | POST | 登录 | 新增 / 更新配置（落库 + 缓存同步） |
@@ -287,6 +272,17 @@ sequenceDiagram
 | `/api/dns/settings/debug` | POST | 超管 | 切换调试日志开关（热生效） |
 | `/api/dns/settings/keylen` | POST | 超管 | 修改 ApiKey 长度（1 ~ 128，仅影响下次重新生成） |
 | `/api/dns/settings/apikey/regen` | POST | 超管 | 重新生成 ApiKey（crypto/rand 安全随机，旧 Key 立即失效） |
+| `/api/http/status` | POST | 登录 | HTTP 捕获模块状态（运行/监听地址/站点数/日志数） |
+| `/api/http/start` | POST | 登录 | 启动捕获服务（开关持久化） |
+| `/api/http/stop` | POST | 登录 | 停止捕获服务（开关持久化） |
+| `/api/http/settings` | POST | 超管 | 修改 HTTP/HTTPS 监听地址（运行中自动重启生效） |
+| `/api/http/sites` | POST | 登录 | 分页查询站点配置 |
+| `/api/http/sites/save` | POST | 登录 | 新增 / 更新站点（运行中自动重启监听生效） |
+| `/api/http/sites/delete` | POST | 登录 | 删除站点（按 SiteId） |
+| `/api/http/certs/list` | POST | 登录 | 整树列出 `sslcert` 主目录下的文件与子目录（在线选择证书；浏览范围固定在该目录内） |
+| `/api/http/logs` | POST | 登录 | 分页查询 HTTP 请求日志 |
+| `/api/http/logs/delete` | POST | 登录 | 按日志ID批量删除勾选的请求日志（ID 列表必填） |
+| `/api/http/logs/clear` | POST | 超管 | 清空全部 HTTP 请求日志 |
 | `/api/sys/info` | POST | 登录 | 版本号与当前用户 |
 | `/api/sys/serverinfo` | POST | 登录 | CPU / 内存 / 磁盘信息 |
 | `/api/sys/changepwd` | POST | 登录 | 修改当前用户密码 |
@@ -301,6 +297,7 @@ sequenceDiagram
 | 路由 | 鉴权 | 说明 |
 |------|------|------|
 | `/ws/dnslogs?token=` | JWT | DNS 日志实时推送（快照 + 增量 + 心跳） |
+| `/ws/httplogs?token=` | JWT | HTTP 请求日志实时推送（协议同 /ws/dnslogs，消息类型 `httplog`） |
 | `/ws/console?token=` | JWT + 超管 | 运行日志 tail（接入回读 50 行） |
 
 ### Agent API（ApiKey 鉴权，供外部脚本调用）
@@ -312,12 +309,13 @@ sequenceDiagram
 
 ---
 
-## 🔌 WebSocket 协议（/ws/dnslogs）
+## 🔌 WebSocket 协议（/ws/dnslogs 与 /ws/httplogs）
 
 ```
 服务端 → 客户端:
   {"type":"snapshot","data":[...50 条最新日志...]}   # 接入快照（时间正序）
-  {"type":"dnslog","data":{...单条新日志...}}        # 实时增量
+  {"type":"dnslog","data":{...单条新日志...}}        # 实时增量（/ws/dnslogs）
+  {"type":"httplog","data":{...单条新日志...}}       # 实时增量（/ws/httplogs）
   {"type":"pong"}                                   # 心跳应答
   Ping 控制帧                                       # 服务端探活（浏览器自动应答）
 
@@ -361,7 +359,7 @@ flowchart TD
 | 登录防爆破 | 连续失败 **10 次**锁定 **1 小时**；锁定过期计数重置；用户不存在与密码错误响应一致（防用户名枚举）；每次失败响应携带剩余次数 |
 | JWT 认证 | 签名密钥**每次启动随机生成**（重启即全量失效）；HS256 + 算法白名单校验（防 alg 混淆）；有效期 24h |
 | Token 主动失效 | 退出登录 token 进黑名单，黑名单项过期后自动清理 |
-| 权限分级 | 超管 / 普通用户；清空日志、用户管理、系统日志、运行日志、全局开关均要求超管 |
+| 权限分级 | 超管 / 普通用户；清空日志、用户管理、操作日志、运行日志、全局开关均要求超管 |
 | WS 鉴权 | 升级握手前完成 token 校验，未授权 401 不建连 |
 | 日志投毒防护 | 拒绝 QR=1 响应报文；NS 查询仅对托管域名返回权威应答 |
 | Agent 鉴权 | ApiKey 比对，首次启动安全随机生成（crypto/rand） |
@@ -378,12 +376,11 @@ HiDnsLog/
 ├── AppCmd.go                 # 服务化任务接口（Init/Run/Stop）：DNS + HTTP 捕获 + Web 三模块并行
 ├── WebEmbed.go               # go:embed 声明：templates/static/web-src/dist 编译期嵌入（注入 WebAssetS）
 ├── WebServer.go              # Gin 引擎：中间件/模板/静态资源/SPA 托管/路由注册（资源来自嵌入）
-├── config.json               # 唯一应用配置（ApiKey 首次启动自动生成）
-├── http.json                 # HTTP 捕获模块配置（HttpModule=on 生效）
+├── config.json               # 唯一应用配置（ApiKey 首次启动自动生成；含 HTTP 捕获开关与监听地址）
 ├── build_win.sh / build_linux.sh
 ├── constants/
 │   └── Version.go            # v2.0.0
-├── models/                   # 纯数据结构（Config/DomainDns/DnsLog/SysUser/SysLog/HttpConfig/Page...）
+├── models/                   # 纯数据结构（Config/DomainDns/DnsLog/HttpSite/HttpLog/SysUser/SysLog/Page...）
 ├── services/
 │   ├── InitServices.go       # init() 全局单例装配（ConfigS→WebAssetS→CacheS→DbS→JwtAuthS→业务S）
 │   ├── Configs.go            # LoadConfig / StoresConfig / ReLoadConfig / resolveDataPath
@@ -392,8 +389,10 @@ HiDnsLog/
 │   ├── DomainCacheService.go # ★ 域名配置缓存（精确+泛域名最长后缀索引，增量同步）
 │   ├── DomainDnsService.go   # ★ 域名配置业务：DB 写 + 缓存同步（保证缓存永远最新）
 │   ├── DnsLogService.go      # DNS 日志：同步落库 + WS 广播
+│   ├── HttpSiteService.go    # HTTP 站点配置业务：CRUD + 表单校验（t_http_site）
+│   ├── HttpLogService.go     # HTTP 请求日志：同步落库 + WS 广播（t_http_log）
+│   ├── HttpCaptureService.go # ★ HTTP 捕获模块：启停/重启、主机头路由、static/text/redirect、SNI 多证书
 │   ├── LogHubService.go      # WS 消息枢纽（客户端注册/广播）
-│   ├── HttpCaptureService.go # HTTP 捕获模块（static/text/redirect、泛主机头、SNI 多证书）
 │   ├── CacheService.go       # go-cache 门面：登录失败锁定 + 转发应答缓存
 │   ├── DbService.go          # SQLite(GORM) 连接/迁移/默认管理员/通用分页
 │   ├── JwtAuthService.go     # JWT（随机密钥 + 黑名单）
@@ -403,15 +402,17 @@ HiDnsLog/
 │   ├── DefaultCtrl.go        # / /ping /health /version（必备四端点）
 │   ├── AuthCtrl.go           # /api/auth/login /api/auth/logout
 │   ├── DnsApiCtrl.go         # /api/dns/*（日志 + 域名配置 CRUD，含缓存同步）
+│   ├── HttpApiCtrl.go        # /api/http/*（服务启停/设置 + 站点 CRUD + 请求日志）
 │   ├── SysApiCtrl.go         # /api/sys/*（用户/系统日志/服务器信息/改密）
-│   ├── WsCtrl.go             # /ws/dnslogs /ws/console（心跳 + 快照 + tail）
+│   ├── WsCtrl.go             # /ws/dnslogs /ws/httplogs /ws/console（心跳 + 快照 + tail）
 │   └── AgentApiCtrl.go       # /agent/api/*（ApiKey 鉴权，缓存优先查询）
 ├── web-src/                  # 前端：Vue 3 + Naive UI + TypeScript + Vite
 │   └── src/
 │       ├── i18n/             # ★ zh-CN.json / en-US.json（每种语言独立文件）
 │       ├── layouts/AdminLayout.vue  # ★ 上下结构：顶部菜单 + 内容区
 │       ├── utils/ws.ts       # ★ WS 客户端：心跳检测 + 断线自动重连（指数退避）
-│       └── views/            # 登录/DNS日志/域名解析/快捷功能/用户/系统日志/运行日志/服务器信息/改密/帮助/关于
+│       ├── components/       # HttpLogPanel HTTP请求日志面板（嵌入 HTTP站点 页签）
+│       └── views/            # 登录/DNS解析日志/域名解析/HTTP站点(含请求日志页签)/快捷功能/用户/操作日志/DNS-后端日志(控制台)/服务器信息/改密/帮助/关于
 ├── templates/default/        # 单体模式 SSR 欢迎页（编译期嵌入，dist 缺失时回退）
 ├── static/                   # 静态资源（编译期嵌入）
 ├── sslcert/                  # HTTPS 捕获默认证书（default.crt/key）

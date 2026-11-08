@@ -52,12 +52,13 @@ func (_self *DbService) Init() {
 		panic(err)
 	}
 
-	if err := _self.orm.AutoMigrate(&models.SysUser{}, &models.SysLog{}, &models.DomainDns{}, &models.DnsLog{}); err != nil {
+	if err := _self.orm.AutoMigrate(&models.SysUser{}, &models.SysLog{}, &models.DomainDns{}, &models.DnsLog{}, &models.HttpSite{}, &models.HttpLog{}); err != nil {
 		logger.Error("AutoMigrate error: ", err)
 		panic(err)
 	}
 
 	_self.seedDefaultAdmin()
+	_self.seedDefaultHttpSite()
 	log.Println("[DbService] sqlite ready: ", dbPath)
 }
 
@@ -86,6 +87,40 @@ func (_self *DbService) seedDefaultAdmin() {
 	}
 
 	logger.Info("Default admin created: hidns / 123456 (change it after first login)")
+}
+
+// seedDefaultHttpSite 站点表为空时插入默认兜底站点：<default> 主机头 + HTTP 监听 +
+// text 站点（响应 OK / text/plain / 状态码 200），不记录请求日志、默认启用。
+// 保证部署后未配置任何站点时，捕获监听也有兜底路由可命中
+func (_self *DbService) seedDefaultHttpSite() {
+	var count int64
+	_self.orm.Model(&models.HttpSite{}).Count(&count)
+	if count > 0 {
+		return
+	}
+
+	now := time.Now()
+	site := &models.HttpSite{
+		HostName:   HttpSiteDefaultHost,
+		ListenType: HttpSiteListenHTTP,
+		SType:      HttpSiteTypeText,
+		Text: &models.TextConfig{
+			TextContent: "OK",
+			ContentType: "text/plain",
+			StatusCode:  200,
+		},
+		NeedLog:    false,
+		Enabled:    true,
+		CreateTime: now,
+		LastUpdate: now,
+	}
+
+	if err := _self.orm.Create(site).Error; err != nil {
+		logger.Error("Seed default http site error: ", err)
+		return
+	}
+
+	logger.Info("Default http site created: <default> / HTTP text site (200 OK)")
 }
 
 // ---------- 系统用户 ----------
@@ -212,6 +247,9 @@ func (_self *DbService) CleanExpiredLogs(retentionDays int) {
 
 	if err := _self.orm.Where("LogTime < ?", cutoff).Delete(&models.DnsLog{}).Error; err != nil {
 		logger.Error("Clean t_dns_log error: ", err)
+	}
+	if err := _self.orm.Where("LogTime < ?", cutoff).Delete(&models.HttpLog{}).Error; err != nil {
+		logger.Error("Clean t_http_log error: ", err)
 	}
 	if err := _self.orm.Where("LogTime < ?", cutoff).Delete(&models.SysLog{}).Error; err != nil {
 		logger.Error("Clean t_sys_log error: ", err)

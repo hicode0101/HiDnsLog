@@ -28,6 +28,7 @@ const (
 
 // WsCtrl WebSocket 控制器：
 //   - GET /ws/dnslogs：DNS 解析日志实时推送（接入发快照，此后增量广播，带心跳）
+//   - GET /ws/httplogs：HTTP 请求日志实时推送（同 dnslogs 语义）
 //   - GET /ws/console：运行日志控制台 tail（超管，logs/app.log）
 type WsCtrl struct {
 	BaseAuthCtrl
@@ -46,6 +47,7 @@ func (_self *WsCtrl) RegisterRouter(router *gin.Engine) {
 	}
 
 	router.GET("/ws/dnslogs", _self.WsDnsLogs)
+	router.GET("/ws/httplogs", _self.WsHttpLogs)
 	router.GET("/ws/console", _self.WsConsole)
 }
 
@@ -89,6 +91,35 @@ func (_self *WsCtrl) WsDnsLogs(c *gin.Context) {
 	_self.serveClient(ws, client, func() {
 		//接入快照：最近 50 条日志（时间正序），前端按序追加展示
 		logs := services.DnsLogS.Latest(WsSnapshotLogCount)
+		if payload := services.SnapshotEvent(logs); payload != nil {
+			client.Send <- payload
+		}
+	})
+}
+
+// WsHttpLogs HTTP 请求日志实时推送端点（与 WsDnsLogs 同一协议，仅 kind 与快照源不同）
+func (_self *WsCtrl) WsHttpLogs(c *gin.Context) {
+
+	userName, ok := _self.authByQuery(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"code": http.StatusUnauthorized, "msg": "invalid token"})
+		return
+	}
+
+	ws, err := _self.upgrader.Upgrade(c.Writer, c.Request, nil)
+	if err != nil {
+		logger.Error("WebSocket upgrade error: ", err)
+		return
+	}
+
+	client := &services.WsClient{Kind: services.WsKindHttpLog, Send: make(chan []byte, services.WsSendBuffer)}
+	services.LogHubS.Register(client)
+
+	logger.Info("WS httplogs client connected: ", userName, " online: ", services.LogHubS.ClientCount())
+
+	_self.serveClient(ws, client, func() {
+		//接入快照：最近 50 条日志（时间正序），前端按序追加展示
+		logs := services.HttpLogS.Latest(WsSnapshotLogCount)
 		if payload := services.SnapshotEvent(logs); payload != nil {
 			client.Send <- payload
 		}

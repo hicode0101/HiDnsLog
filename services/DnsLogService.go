@@ -1,7 +1,6 @@
 package services
 
 import (
-	"errors"
 	"time"
 
 	"HiDnsLog/models"
@@ -64,13 +63,13 @@ func (_self *DnsLogService) ListTopByDomain(domainName string, topN int) []*mode
 	return entities
 }
 
-// DeleteByKeyword 按域名关键字删除日志（空关键字禁止，防止误清全表）
-func (_self *DnsLogService) DeleteByKeyword(domainNameKeyWord string) (int64, error) {
-	if len(domainNameKeyWord) == 0 {
-		return 0, errors.New("keyword is empty")
+// DeleteByIds 按日志ID批量删除（列表勾选删除场景；空列表直接返回）
+func (_self *DnsLogService) DeleteByIds(logIds []int64) (int64, error) {
+	if len(logIds) == 0 {
+		return 0, nil
 	}
 
-	result := DbS.ORM().Where("DomainName like ?", "%"+domainNameKeyWord+"%").Delete(&models.DnsLog{})
+	result := DbS.ORM().Where("LogId IN ?", logIds).Delete(&models.DnsLog{})
 	return result.RowsAffected, result.Error
 }
 

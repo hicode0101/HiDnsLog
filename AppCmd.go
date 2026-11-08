@@ -29,8 +29,17 @@ func (_self *AppCmd) Run(ctx context.Context) error {
 	services.DnsServerS.BindAddr = services.ConfigS.DnsServerAddr
 	go services.DnsServerS.StartServer()
 
-	//HTTP 捕获模块（http.json，HttpModule=on 时生效）
-	go services.HttpCaptureS.Start()
+	//HTTP 捕获模块（后台站点管理，HttpCaptureModule=on 时自动拉起；控制台可运行时启停）
+	go func() {
+		if services.ConfigS.HttpCaptureModule != "on" {
+			logger.Info("HttpCapture module is off, skip")
+			return
+		}
+		if err := services.HttpCaptureS.Start(); err != nil {
+			//监听失败不阻断其它模块（可用性优先，与 DNS 服务同策略）
+			logger.Error("HttpCapture auto start error: ", err)
+		}
+	}()
 
 	//Web 控制台
 	webServer := &WebServer{BindAddr: services.ConfigS.WebServerAddr}

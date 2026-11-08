@@ -111,3 +111,87 @@ export const DNS_TYPE_OPTIONS = [
   { label: 'TXT', value: 16 },
   { label: 'AAAA', value: 28 }
 ]
+
+// ---------- HTTP 捕获模块 ----------
+
+export interface HttpStaticConfig {
+  WebRoot: string
+  DefaultPage: string
+  ListDir: boolean
+}
+
+export interface HttpTextConfig {
+  TextContent: string
+  ContentType: string
+  StatusCode: number
+}
+
+export interface HttpRedirectConfig {
+  TargetUrl: string
+  RedirectCode: number
+  PreservePath: boolean
+  PreserveQuery: boolean
+}
+
+export interface HttpSite {
+  SiteId: number
+  HostName: string
+  ListenType: string // HTTP / HTTPS
+  SType: string // static / text / redirect
+  Static?: HttpStaticConfig | null
+  Text?: HttpTextConfig | null
+  Redirect?: HttpRedirectConfig | null
+  CertFile: string
+  KeyFile: string
+  NeedLog: boolean
+  Enabled: boolean
+  CreateTime?: string
+  LastUpdate?: string
+}
+
+export interface HttpLog {
+  LogId: number
+  HostName: string
+  Method: string
+  Path: string
+  Proto: string
+  ListenType: string // 进入的监听：HTTP / HTTPS（历史数据为空串）
+  RemoteAddr: string
+  UserAgent: string
+  StatusCode: number
+  LogTime: string
+}
+
+//证书在线选择树节点（Path 为相对 sslcert 主目录的路径，后端整树返回）
+export interface CertFileNode {
+  Name: string
+  Path: string
+  IsDir: boolean
+  Children?: CertFileNode[]
+}
+
+export interface HttpServiceStatus {
+  Running: boolean
+  Module: string
+  Addr: string
+  HttpsAddr: string
+  HttpSiteCount: number
+  HttpsSiteCount: number
+  LogCount: number
+}
+
+// 站点归属监听类型
+export const HTTP_LISTEN_TYPE_OPTIONS = [
+  { label: 'HTTP', value: 'HTTP' },
+  { label: 'HTTPS', value: 'HTTPS' }
+]
+
+// 站点形态
+export const HTTP_SITE_TYPE_OPTIONS = [
+  { label: 'static', value: 'static' },
+  { label: 'text', value: 'text' },
+  { label: 'redirect', value: 'redirect' }
+]
+
+// 跳转站点可用的状态码
+export const HTTP_REDIRECT_CODE_OPTIONS = [301, 302, 303, 307, 308].map((c) => ({ label: String(c), value: c }))
