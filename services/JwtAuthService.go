@@ -3,7 +3,6 @@ package services
 import (
 	"crypto/rand"
 	"fmt"
-	"io"
 	"sync"
 	"time"
 
@@ -29,22 +28,21 @@ func (_self *JwtAuthService) Init() {
 	_self.secretKey = _self.randomSafeKey()
 }
 
-// randomSafeKey 安全随机生成签名密钥
+// randomSafeKey 安全随机生成签名密钥：
+// 32 字节原始随机数直接作为 HS256 密钥，不做字符集映射——
+// 映射有模偏差（256%62=8），且会把熵从 256 bit 降到约 190 bit，密钥也无需可打印
 func (_self *JwtAuthService) randomSafeKey() []byte {
 	const length = 32
 
-	const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-	result := make([]byte, length)
-	if _, err := io.ReadFull(rand.Reader, result); err != nil {
-		//安全随机不可用时兜底固定串（不应发生，发生说明系统熵源异常）
+	key := make([]byte, length)
+	//crypto/rand.Read 契约：填满全部字节且不返回错误，熵源异常时由运行时直接崩溃；
+	//此处兜底 panic 仅防御契约变化——宁可拒绝启动，绝不携带可预测密钥继续服务
+	if _, err := rand.Read(key); err != nil {
 		logger.Error("Random key error: ", err)
-		return []byte("HiDnsLog-Jwt-Secret-Key")
-	}
-	for i := 0; i < length; i++ {
-		result[i] = charset[int(result[i])%len(charset)]
+		panic("JwtAuthService: crypto/rand unavailable, refusing to start with a predictable key")
 	}
 
-	return result
+	return key
 }
 
 // GenToken 为用户签发 token（claims 携带用户名）
