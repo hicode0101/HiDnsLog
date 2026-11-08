@@ -26,16 +26,6 @@ func resolveDataPath(name string) string {
 	return name
 }
 
-// WebDistDir 前后端分离模式下前端构建产物目录检测（web-src/dist）。
-// 存在 index.html 时返回其所在目录；返回空串表示单体模式（SSR 欢迎页）
-func WebDistDir() string {
-	distIndex := resolveDataPath(filepath.Join("web-src", "dist", "index.html"))
-	if info, statErr := os.Stat(distIndex); statErr == nil && !info.IsDir() {
-		return filepath.Dir(distIndex)
-	}
-	return ""
-}
-
 // LoadConfig 加载 config.json，失败快速失败（panic），
 // 控制台/数据库/缓存等服务都依赖配置，配置缺失时继续运行没有意义
 func LoadConfig() {

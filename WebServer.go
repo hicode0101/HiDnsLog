@@ -3,9 +3,9 @@ package main
 import (
 	"fmt"
 	"html/template"
+	"io"
+	"io/fs"
 	"net/http"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -46,10 +46,10 @@ func (_self *WebServer) StartWebServer() {
 		"formatAsDate": _self.formatAsDate,
 		"GetMapVal":    _self.GetMapVal,
 	})
-	router.LoadHTMLGlob("./templates/**/*")
 
-	//静态资源目录
-	router.Static("/static", "./static")
+	//模板与静态资源均来自 go:embed 嵌入资源（见 WebEmbed.go），单二进制交付
+	router.SetHTMLTemplate(_self.parseEmbeddedTemplates(router))
+	router.StaticFS("/static", http.FS(services.WebAssetS.Static))
 
 	_self.RegisteRouter(router)
 
@@ -75,22 +75,48 @@ func (_self *WebServer) RegisteRouter(router *gin.Engine) {
 	new(controller.AgentApiCtrl).RegisterRouter(router)
 }
 
-// setupWebDist 托管前端构建产物 web-src/dist（AGENTS.md 第 9 节）。
+// parseEmbeddedTemplates 解析嵌入的 SSR 模板（templates/ 下任意层级的 .html）。
+// ParseFS 的模板名为文件基础名，与原 LoadHTMLGlob 行为一致，
+// 控制器 c.HTML(..., "index.html") 的调用方式无需改动
+func (_self *WebServer) parseEmbeddedTemplates(router *gin.Engine) *template.Template {
+	tmpl := template.New("").Delims("{.{", "}.}").Funcs(router.FuncMap)
+
+	//WalkDir 收集任意层级的 .html，避免 glob 模式把目录层级写死
+	var tplFiles []string
+	walkErr := fs.WalkDir(services.WebAssetS.Templates, ".", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !d.IsDir() && strings.HasSuffix(path, ".html") {
+			tplFiles = append(tplFiles, path)
+		}
+		return nil
+	})
+	if walkErr != nil {
+		//模板来自编译期嵌入，读取失败说明二进制损坏，快速失败
+		panic(walkErr)
+	}
+
+	return template.Must(tmpl.ParseFS(services.WebAssetS.Templates, tplFiles...))
+}
+
+// setupWebDist 托管嵌入的前端构建产物（go:embed web-src/dist，AGENTS.md 第 9 节）。
 // 静态文件直接命中；未命中的前端路由统一回退 index.html（SPA 回退）；
-// 产物不存在（未构建/单体模式）时跳过，欢迎页仍由 DefaultCtrl 的 SSR 模板提供
+// 产物未构建（仅嵌入 .embed-keep 占位）时跳过，欢迎页仍由 DefaultCtrl 的 SSR 模板提供
 func (_self *WebServer) setupWebDist(router *gin.Engine) {
 
-	distDir := services.WebDistDir()
-	if distDir == "" {
+	if !services.WebAssetS.IsSpaMode() {
+		logger.Info("Web dist not embedded, welcome page served by SSR template")
 		return
 	}
+	distFS := services.WebAssetS.Dist
 
-	absDist, err := filepath.Abs(distDir)
+	//index.html 启动时读入内存作为 SPA 回退响应体；no-cache 防止旧页面引用已被清理的哈希资源
+	indexHTML, err := fs.ReadFile(distFS, "index.html")
 	if err != nil {
-		logger.Error("Resolve web dist dir error: ", err)
+		logger.Error("Read embedded dist index error: ", err)
 		return
 	}
-	indexFile := filepath.Join(absDist, "index.html")
 
 	router.NoRoute(func(c *gin.Context) {
 		//API 与 WS 路径不做 SPA 回退，保持 JSON 404 语义
@@ -100,21 +126,45 @@ func (_self *WebServer) setupWebDist(router *gin.Engine) {
 			return
 		}
 
-		//防目录穿越：仅允许 dist 目录内的文件被访问
-		target := filepath.Clean(filepath.Join(absDist, reqPath))
-		if target != absDist && !strings.HasPrefix(target, absDist+string(os.PathSeparator)) {
+		//嵌入 FS 路径校验：fs.ValidPath 天然拒绝 ../、前导 / 等非法形态（防目录穿越）
+		name := strings.TrimPrefix(reqPath, "/")
+		if name != "" && !fs.ValidPath(name) {
+			//非法路径（含 .. 等）直接 404，不做 SPA 回退
 			c.AbortWithStatusJSON(http.StatusNotFound, gin.H{"code": 404, "msg": "not found"})
 			return
 		}
+
 		//静态文件命中直接返回；目录或未命中路径回退 index.html
-		if info, statErr := os.Stat(target); statErr == nil && !info.IsDir() {
-			c.File(target)
+		if info, statErr := fs.Stat(distFS, name); statErr == nil && !info.IsDir() {
+			//assets/ 为内容哈希文件名的构建产物，内容不可变，可放心长缓存
+			if strings.HasPrefix(name, "assets/") {
+				c.Header("Cache-Control", "public, max-age=31536000, immutable")
+			}
+			_self.serveEmbeddedFile(c.Writer, c.Request, distFS, name, info)
 			return
 		}
-		c.File(indexFile)
+		c.Header("Cache-Control", "no-cache")
+		c.Data(http.StatusOK, "text/html; charset=utf-8", indexHTML)
 	})
 
-	logger.Info("Web dist serving from ", distDir)
+	logger.Info("Web dist serving from embedded assets")
+}
+
+// serveEmbeddedFile 用 ServeContent 提供嵌入文件（自动推断 Content-Type、支持 Range 请求）
+func (_self *WebServer) serveEmbeddedFile(w http.ResponseWriter, r *http.Request, fsys fs.FS, name string, info fs.FileInfo) {
+	f, openErr := fsys.Open(name)
+	if openErr != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer f.Close()
+
+	//embed.FS 的文件实现了 io.ReadSeeker；其它 fs 实现兜底为整段拷贝
+	if seeker, ok := f.(io.ReadSeeker); ok {
+		http.ServeContent(w, r, info.Name(), info.ModTime(), seeker)
+		return
+	}
+	io.Copy(w, f)
 }
 
 func (_self *WebServer) formatAsDate(t time.Time) string {

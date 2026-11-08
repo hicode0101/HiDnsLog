@@ -4,7 +4,9 @@ data/
 .idea/
 .vscode/
 web-src/node_modules/
-web-src/dist/
+web-src/dist/*
+#保留 .embed-keep 占位：保证未构建前端的全新克隆上 go:embed 也能编译（见 WebEmbed.go）
+!web-src/dist/.embed-keep
 sslcert/*.crt
 sslcert/*.key
 !sslcert/default.crt

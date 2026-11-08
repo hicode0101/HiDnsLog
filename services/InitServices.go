@@ -16,6 +16,8 @@ var (
 	//配置最先加载，后续所有服务依赖它
 	ConfigS *models.Config
 
+	//持有 go:embed 注入的 Web 资源容器（嵌入内容由 package main 的 WebEmbed.go 注入）
+	WebAssetS *WebAssetsService
 	//进程内缓存门面（登录失败锁定 / 转发应答缓存）
 	CacheS *CacheService
 	//SQLite 连接与通用数据访问
@@ -44,7 +46,9 @@ func init() {
 	//1. 配置最先（依赖本包的其它包 init 之前必须就绪）
 	LoadConfig()
 
-	//2. 基础设施：缓存 → 数据库 → JWT（有依赖的实例禁止乱序）
+	//2. 基础设施：Web 资源容器（无依赖，嵌入内容由 WebEmbed.go 注入）→ 缓存 → 数据库 → JWT
+	WebAssetS = new(WebAssetsService)
+
 	CacheS = new(CacheService)
 	CacheS.Init()
 

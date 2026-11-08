@@ -65,7 +65,7 @@ HiDnsLog 是一个**单二进制、零外部依赖**的 DNS 解析日志平台�
 
 ### 工程化
 
-- 🚀 **单二进制交付**：前端产物由后端托管（SPA 回退），未构建前端时自动回落 SSR 欢迎页；
+- 🚀 **单二进制交付**：Web 资源（前端产物 / SSR 模板 / 静态资源）经 `go:embed` 全量打包进主程序，SPA 回退，未构建前端时自动回落 SSR 欢迎页；
 - ⚙️ **系统服务化**：`install / start / stop / restart / uninstall / status` 全命令支持（Windows 服务 / systemd / launchd）；
 - 🧹 **日志自清理**：DNS 日志与系统日志按保留天数定期清理（默认 30 天，每 6 小时执行一轮）；
 - 🔑 **ApiKey 自动生成**：首次启动安全随机生成，供外部 Agent / 脚本调用查询 API。
@@ -139,7 +139,10 @@ CGO_ENABLED=0 go build -o HiDnsLog.exe .
 浏览器访问 <http://127.0.0.1:8053>，默认账号 **`hidns` / `123456`**
 （首次登录后请立即在 **其它功能 → 修改密码** 中修改）。
 
-> 未构建前端时（`web-src/dist` 不存在），`/` 自动回落到 SSR 欢迎页，API 与 DNS 服务不受影响。
+> **Web 资源已打包进二进制**：`go:embed` 在编译期把 `templates/`、`static/`、`web-src/dist/` 全量嵌入主程序，
+> 运行时不依赖磁盘上的这些目录；改动前端后需重新执行构建，让新产物进入二进制。
+>
+> 未构建前端时（`web-src/dist` 仅有 `.embed-keep` 占位文件、无 `index.html`），`/` 自动回落到 SSR 欢迎页，API 与 DNS 服务不受影响。
 
 ### 前端热更开发
 
@@ -269,7 +272,7 @@ sequenceDiagram
 
 | 路由 | 方法 | 权限 | 说明 |
 |------|------|------|------|
-| `/` | GET | - | 欢迎页（`web-src/dist` 已构建时为 SPA） |
+| `/` | GET | - | 欢迎页（前端产物已嵌入时为 SPA，否则 SSR 欢迎页） |
 | `/ping` `/health` `/version` | GET | - | 存活探针 / 健康检查 / 版本号 |
 | `/api/auth/login` | POST | - | 登录（失败 10 次锁定 1 小时，响应携带剩余次数） |
 | `/api/auth/logout` | POST | - | 退出（token 进黑名单） |
@@ -362,7 +365,7 @@ flowchart TD
 | WS 鉴权 | 升级握手前完成 token 校验，未授权 401 不建连 |
 | 日志投毒防护 | 拒绝 QR=1 响应报文；NS 查询仅对托管域名返回权威应答 |
 | Agent 鉴权 | ApiKey 比对，首次启动安全随机生成（crypto/rand） |
-| 路径安全 | SPA 静态托管防目录穿越；API / WS 路径不做 SPA 回退 |
+| 路径安全 | 嵌入资源路径经 `fs.ValidPath` 校验（`..` 等非法路径直接 404）；API / WS 路径不做 SPA 回退 |
 | 操作审计 | 登录 / 配置变更 / 全局开关等操作全量写入系统日志（含来源 IP） |
 
 ---
@@ -373,7 +376,8 @@ flowchart TD
 HiDnsLog/
 ├── main.go                   # 程序入口：版本 banner + 子命令分发
 ├── AppCmd.go                 # 服务化任务接口（Init/Run/Stop）：DNS + HTTP 捕获 + Web 三模块并行
-├── WebServer.go              # Gin 引擎：中间件/模板/静态资源/SPA 托管/路由注册
+├── WebEmbed.go               # go:embed 声明：templates/static/web-src/dist 编译期嵌入（注入 WebAssetS）
+├── WebServer.go              # Gin 引擎：中间件/模板/静态资源/SPA 托管/路由注册（资源来自嵌入）
 ├── config.json               # 唯一应用配置（ApiKey 首次启动自动生成）
 ├── http.json                 # HTTP 捕获模块配置（HttpModule=on 生效）
 ├── build_win.sh / build_linux.sh
@@ -381,8 +385,9 @@ HiDnsLog/
 │   └── Version.go            # v2.0.0
 ├── models/                   # 纯数据结构（Config/DomainDns/DnsLog/SysUser/SysLog/HttpConfig/Page...）
 ├── services/
-│   ├── InitServices.go       # init() 全局单例装配（ConfigS→CacheS→DbS→JwtAuthS→业务S）
+│   ├── InitServices.go       # init() 全局单例装配（ConfigS→WebAssetS→CacheS→DbS→JwtAuthS→业务S）
 │   ├── Configs.go            # LoadConfig / StoresConfig / ReLoadConfig / resolveDataPath
+│   ├── WebAssets.go          # 嵌入 Web 资源容器（WebAssetS：模板/静态/前端产物 + SPA 模式判定）
 │   ├── DnsServerService.go   # ★ DNS 服务核心（UDP/TCP、NS 特判、转发+TTL缓存、RFC 合规）
 │   ├── DomainCacheService.go # ★ 域名配置缓存（精确+泛域名最长后缀索引，增量同步）
 │   ├── DomainDnsService.go   # ★ 域名配置业务：DB 写 + 缓存同步（保证缓存永远最新）
@@ -407,8 +412,8 @@ HiDnsLog/
 │       ├── layouts/AdminLayout.vue  # ★ 上下结构：顶部菜单 + 内容区
 │       ├── utils/ws.ts       # ★ WS 客户端：心跳检测 + 断线自动重连（指数退避）
 │       └── views/            # 登录/DNS日志/域名解析/快捷功能/用户/系统日志/运行日志/服务器信息/改密/帮助/关于
-├── templates/default/        # 单体模式 SSR 欢迎页（dist 缺失时回退）
-├── static/                   # 静态资源
+├── templates/default/        # 单体模式 SSR 欢迎页（编译期嵌入，dist 缺失时回退）
+├── static/                   # 静态资源（编译期嵌入）
 ├── sslcert/                  # HTTPS 捕获默认证书（default.crt/key）
 ├── data/                     # SQLite 数据库（自动创建，gitignore）
 └── logs/                     # 运行日志（自动创建，gitignore）
@@ -426,6 +431,15 @@ HiDnsLog/
 | 前端 | Vue 3 · Naive UI · TypeScript · Vite · vue-router · vue-i18n |
 | 服务化 | go-service（Windows 服务 / systemd / launchd 统一抽象） |
 | 基础库 | go-logger · go-utils（hicode0101 组件套件） |
+
+---
+
+## 📐 规范偏离
+
+| 偏离点 | 原因 |
+|--------|------|
+| `router.LoadHTMLGlob` / `router.Static` 改为 `SetHTMLTemplate(ParseFS)` / `StaticFS(http.FS)` | 应需求以 `go:embed` 将 Web 资源打包进主程序；嵌入文件系统无法走磁盘路径版 API，模板名与响应行为保持不变 |
+| `web-src/dist/` 的 gitignore 规则由整体忽略改为忽略内容（`dist/*`）并保留 `.embed-keep` 占位 | `go:embed` 模式匹配不到文件会直接编译失败；占位文件保证未构建前端的全新克隆也能 `go build`，构建产物本身依旧不入库 |
 
 ---
 

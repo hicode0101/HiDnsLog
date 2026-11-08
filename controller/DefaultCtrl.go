@@ -15,9 +15,9 @@ type DefaultCtrl struct {
 
 func (_self *DefaultCtrl) RegisterRouter(router *gin.Engine) {
 
-	//前后端分离模式（web-src/dist 已构建）下页面由前端 SPA 承载，
+	//SPA 模式（前端构建产物已嵌入二进制）下页面由前端 SPA 承载，
 	//不注册 SSR 欢迎页，/ 由 WebServer 的 SPA 回退提供
-	if services.WebDistDir() == "" {
+	if !services.WebAssetS.IsSpaMode() {
 		router.GET("/", _self.Index)
 	}
 	router.GET("/ping", _self.Ping)
@@ -25,7 +25,7 @@ func (_self *DefaultCtrl) RegisterRouter(router *gin.Engine) {
 	router.GET("/version", _self.Version)
 }
 
-// Index 欢迎页（单体模式）
+// Index 欢迎页（SSR 模式：前端构建产物未嵌入时）
 func (_self *DefaultCtrl) Index(c *gin.Context) {
 
 	c.HTML(http.StatusOK, "index.html", gin.H{
