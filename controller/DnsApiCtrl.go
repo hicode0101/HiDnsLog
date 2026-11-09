@@ -40,6 +40,8 @@ func (_self *DnsApiCtrl) RegisterRouter(router *gin.Engine) {
 	apiGroup.POST("/settings/debug", _self.ChangeDebugLog)
 	apiGroup.POST("/settings/keylen", _self.ChangeKeyLen)
 	apiGroup.POST("/settings/apikey/regen", _self.RegenApiKey)
+	apiGroup.POST("/settings/myns", _self.ChangeMyNS)
+	apiGroup.POST("/settings/forwardto", _self.ChangeDnsForwardTo)
 }
 
 // FindDnsLogs 分页查询 DNS 解析日志
@@ -273,6 +275,54 @@ func (_self *DnsApiCtrl) RegenApiKey(c *gin.Context) {
 	_self.logOperation(c, fmt.Sprintf("ApiKey regenerated, length: %d", len(newKey)))
 
 	_self.ok(c, gin.H{"ApiKey": newKey, "KeyLen": services.ConfigS.KeyLen})
+}
+
+// ChangeMyNS 修改本机权威 NS 列表（超管权限）：即时生效，NS 查询实时读取 ConfigS.MyNS
+func (_self *DnsApiCtrl) ChangeMyNS(c *gin.Context) {
+	if !_self.CheckSuperUser(c) {
+		logger.Warn("ChangeMyNS denied, super user required")
+		_self.fail(c, "super user permission required")
+		return
+	}
+
+	var reqForm models.ChangeMyNSReq
+	if err := _self.BindJSON(c, &reqForm); err != nil {
+		_self.fail(c, "invalid request params")
+		return
+	}
+
+	if err := services.UpdateMyNS(reqForm.MyNS); err != nil {
+		_self.fail(c, err.Error())
+		return
+	}
+
+	_self.logOperation(c, fmt.Sprintf("MyNS updated: %v", reqForm.MyNS))
+
+	_self.ok(c, gin.H{"MyNS": services.ConfigS.MyNS})
+}
+
+// ChangeDnsForwardTo 修改上游 DNS 服务器列表（超管权限）：即时生效，转发流程实时读取 ConfigS.DnsForwardTo
+func (_self *DnsApiCtrl) ChangeDnsForwardTo(c *gin.Context) {
+	if !_self.CheckSuperUser(c) {
+		logger.Warn("ChangeDnsForwardTo denied, super user required")
+		_self.fail(c, "super user permission required")
+		return
+	}
+
+	var reqForm models.ChangeDnsForwardToReq
+	if err := _self.BindJSON(c, &reqForm); err != nil {
+		_self.fail(c, "invalid request params")
+		return
+	}
+
+	if err := services.UpdateDnsForwardTo(reqForm.DnsForwardTo); err != nil {
+		_self.fail(c, err.Error())
+		return
+	}
+
+	_self.logOperation(c, fmt.Sprintf("DnsForwardTo updated: %v", reqForm.DnsForwardTo))
+
+	_self.ok(c, gin.H{"DnsForwardTo": services.ConfigS.DnsForwardTo})
 }
 
 // logOperation 记录用户操作日志（取当前登录用户）

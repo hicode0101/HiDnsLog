@@ -3,8 +3,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { NCard, NStatistic, NButton, NSwitch, NSpace, NList, NListItem, NTag, NInputNumber, useDialog, useMessage } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
-import { loadDnsStats, clearDnsLogs, clearHttpLogs, changeDnsForward, changeKeyLen, regenApiKey } from '../api'
-import type { DnsStats } from '../types'
+import { loadDnsStats, clearDnsLogs, clearHttpLogs, changeDnsForward, changeKeyLen, regenApiKey, changeMyNS, changeDnsForwardTo } from '../api'
+import type { DnsStats, DnsUpstream } from '../types'
 
 const { t } = useI18n()
 const message = useMessage()
@@ -155,6 +155,94 @@ function handleRegenKey() {
   })
 }
 
+// ---------- 本机权威 NS 与上游 DNS 修改 ----------
+// 与后端 IsDnsDomain 同规则的域名格式（每段 1~63 位、首尾字母数字、TLD 字母 2 位以上）
+const DOMAIN_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+\.?$/i
+
+// isIpAddr IPv4 精确校验 + IPv6 宽松校验（权威校验由后端 net.ParseIP 兜底）
+function isIpAddr(input: string): boolean {
+  if (/^(\d{1,3})(\.\d{1,3}){3}$/.test(input)) {
+    return input.split('.').every((octet) => Number(octet) <= 255)
+  }
+  return input.includes(':') && /^[0-9a-f]{0,4}(:[0-9a-f]{0,4}){1,7}$/i.test(input)
+}
+
+// NS 编辑弹窗：行对象化以支持 n-dynamic-input 插槽内双向绑定
+const showNsModal = ref(false)
+const nsRows = ref<{ name: string }[]>([])
+
+function openNsEdit() {
+  nsRows.value = (stats.value?.MyNS || []).map((ns) => ({ name: ns }))
+  showNsModal.value = true
+}
+
+function nsOnCreate() {
+  return { name: '' }
+}
+
+async function handleSaveNs() {
+  const rows = nsRows.value.map((r) => r.name.trim()).filter((name) => name !== '')
+  for (const ns of rows) {
+    if (!DOMAIN_RE.test(ns)) {
+      message.warning(`${t('quickOps.nsInvalid')}: ${ns}`)
+      return
+    }
+  }
+
+  const resp = await changeMyNS(rows)
+  if (resp.code === 0) {
+    message.success(t('common.success'))
+    showNsModal.value = false
+    refresh()
+  } else {
+    message.error(resp.msg || t('common.failed'))
+  }
+}
+
+// 上游编辑弹窗：端口留空提交时按 53 兜底（与后端一致）
+const showUpstreamModal = ref(false)
+const upstreamRows = ref<DnsUpstream[]>([])
+
+function openUpstreamEdit() {
+  upstreamRows.value = (stats.value?.DnsForwardTo || []).map((up) => ({ ...up }))
+  showUpstreamModal.value = true
+}
+
+function upstreamOnCreate() {
+  return { DnsServer: '', DnsPort: '53' }
+}
+
+async function handleSaveUpstream() {
+  //整行全空的行视为误加，直接忽略；部分填写则逐行校验
+  const rows = upstreamRows.value
+    .map((up) => ({ DnsServer: (up.DnsServer || '').trim(), DnsPort: (up.DnsPort || '').trim() }))
+    .filter((up) => up.DnsServer !== '' || up.DnsPort !== '')
+
+  for (const up of rows) {
+    if (!up.DnsServer) {
+      message.warning(t('quickOps.upstreamServerRequired'))
+      return
+    }
+    if (!isIpAddr(up.DnsServer) && !DOMAIN_RE.test(up.DnsServer)) {
+      message.warning(`${t('quickOps.upstreamServerInvalid')}: ${up.DnsServer}`)
+      return
+    }
+    if (up.DnsPort && (!/^\d+$/.test(up.DnsPort) || Number(up.DnsPort) < 1 || Number(up.DnsPort) > 65535)) {
+      message.warning(`${t('quickOps.upstreamPortInvalid')}: ${up.DnsPort}`)
+      return
+    }
+  }
+
+  const resp = await changeDnsForwardTo(rows.map((up) => ({ DnsServer: up.DnsServer, DnsPort: up.DnsPort || '53' })))
+  if (resp.code === 0) {
+    message.success(t('common.success'))
+    showUpstreamModal.value = false
+    refresh()
+  } else {
+    message.error(resp.msg || t('common.failed'))
+  }
+}
+
 onMounted(refresh)
 </script>
 
@@ -183,25 +271,68 @@ onMounted(refresh)
         <n-button type="error" ghost :disabled="!isSuper" @click="handleClearHttpLogs">{{ t('quickOps.clearBtn') }}</n-button>
       </n-space>
 
-      <!-- NS 与上游配置展示：转发开关紧随上游列表，语义上同属一组 -->
+      <!-- NS 与上游配置展示/修改：转发开关紧随上游列表，语义上同属一组 -->
       <n-card embedded>
         <n-list>
           <n-list-item>
-            <span class="cfg-label">{{ t('quickOps.myNS') }}:</span>
-            <n-tag v-for="ns in stats?.MyNS || []" :key="ns" type="info" size="small" style="margin-left: 8px">{{ ns }}</n-tag>
+            <div class="cfg-row">
+              <span class="cfg-label">{{ t('quickOps.myNS') }}:</span>
+              <n-tag v-for="ns in stats?.MyNS || []" :key="ns" type="info" size="small" style="margin-left: 8px">{{ ns }}</n-tag>
+              <n-button quaternary type="primary" size="small" class="edit-btn" :disabled="!isSuper" @click="openNsEdit">{{ t('quickOps.editBtn') }}</n-button>
+            </div>
           </n-list-item>
           <n-list-item>
-            <span class="cfg-label">{{ t('quickOps.forwardTo') }}:</span>
-            <n-tag v-for="up in stats?.DnsForwardTo || []" :key="up.DnsServer + up.DnsPort" type="success" size="small" style="margin-left: 8px">
-              {{ up.DnsServer }}:{{ up.DnsPort }}
-            </n-tag>
+            <div class="cfg-row">
+              <span class="cfg-label">{{ t('quickOps.forwardTo') }}:</span>
+              <n-tag v-for="up in stats?.DnsForwardTo || []" :key="up.DnsServer + up.DnsPort" type="success" size="small" style="margin-left: 8px">
+                {{ up.DnsServer }}:{{ up.DnsPort }}
+              </n-tag>
+              <n-button quaternary type="primary" size="small" class="edit-btn" :disabled="!isSuper" @click="openUpstreamEdit">{{ t('quickOps.editBtn') }}</n-button>
+            </div>
           </n-list-item>
           <n-list-item>
-            <span class="cfg-label">{{ t('quickOps.dnsForward') }}:</span>
-            <n-switch :value="stats?.NeedDnsForward ?? false" :disabled="!isSuper" @update:value="handleForwardChange" />
+            <div class="cfg-row">
+              <span class="cfg-label">{{ t('quickOps.dnsForward') }}:</span>
+              <n-switch :value="stats?.NeedDnsForward ?? false" :disabled="!isSuper" @update:value="handleForwardChange" />
+            </div>
           </n-list-item>
         </n-list>
       </n-card>
+
+      <!-- 修改本机权威 NS：动态行编辑，保存后即时生效 -->
+      <n-modal v-model:show="showNsModal" preset="card" :title="t('quickOps.nsEditTitle')" :mask-closable="false" style="width: 560px">
+        <n-alert type="info" :show-icon="true" style="margin-bottom: 16px">{{ t('quickOps.nsEditNotice') }}</n-alert>
+        <n-dynamic-input v-model:value="nsRows" :on-create="nsOnCreate">
+          <template #default="{ value }">
+            <n-input v-model:value="value.name" :placeholder="t('quickOps.nsPlaceholder')" />
+          </template>
+        </n-dynamic-input>
+        <template #footer>
+          <div style="display: flex; justify-content: flex-end; gap: 12px">
+            <n-button @click="showNsModal = false">{{ t('common.cancel') }}</n-button>
+            <n-button type="primary" @click="handleSaveNs">{{ t('quickOps.saveBtn') }}</n-button>
+          </div>
+        </template>
+      </n-modal>
+
+      <!-- 修改上游 DNS 服务器：地址 + 端口成对编辑，端口留空按 53 兜底 -->
+      <n-modal v-model:show="showUpstreamModal" preset="card" :title="t('quickOps.upstreamEditTitle')" :mask-closable="false" style="width: 640px">
+        <n-alert type="info" :show-icon="true" style="margin-bottom: 16px">{{ t('quickOps.upstreamEditNotice') }}</n-alert>
+        <n-dynamic-input v-model:value="upstreamRows" :on-create="upstreamOnCreate">
+          <template #default="{ value }">
+            <div class="upstream-row">
+              <n-input v-model:value="value.DnsServer" :placeholder="t('quickOps.serverPlaceholder')" />
+              <n-input v-model:value="value.DnsPort" :placeholder="t('quickOps.portPlaceholder')" class="upstream-port" />
+            </div>
+          </template>
+        </n-dynamic-input>
+        <template #footer>
+          <div style="display: flex; justify-content: flex-end; gap: 12px">
+            <n-button @click="showUpstreamModal = false">{{ t('common.cancel') }}</n-button>
+            <n-button type="primary" @click="handleSaveUpstream">{{ t('quickOps.saveBtn') }}</n-button>
+          </div>
+        </template>
+      </n-modal>
 
       <!-- API 接口配置：KeyLen 调整 + ApiKey 重新生成 -->
       <n-card embedded :title="t('quickOps.apiCfgTitle')">
@@ -270,6 +401,23 @@ onMounted(refresh)
 .cfg-row {
   display: flex;
   align-items: center;
+}
+
+/* 列表项内的编辑按钮：无标签时也保持与标签一致的紧凑间距 */
+.edit-btn {
+  margin-left: 12px;
+}
+
+/* 上游行：地址占满剩余宽度，端口固定窄列 */
+.upstream-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.upstream-port {
+  width: 130px;
+  flex-shrink: 0;
 }
 
 .api-key-tag {

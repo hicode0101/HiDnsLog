@@ -74,6 +74,16 @@ type ChangeKeyLenReq struct {
 	KeyLen int `json:"KeyLen"`
 }
 
+// ChangeMyNSReq 修改本机权威 NS 列表（空列表合法：NS 查询将回 NOTIMPL）
+type ChangeMyNSReq struct {
+	MyNS []string `json:"MyNS"`
+}
+
+// ChangeDnsForwardToReq 修改上游 DNS 服务器列表（空列表合法：转发查询将回 SERVFAIL）
+type ChangeDnsForwardToReq struct {
+	DnsForwardTo []*DnsUpstream `json:"DnsForwardTo"`
+}
+
 type FindKeyWordReq struct {
 	PageForm
 	KeyWord string `json:"keyWord"`

@@ -1,5 +1,7 @@
 // 统一 API 请求封装：fetch + JWT 请求头 + 401 自动跳转登录页
 
+import type { DnsUpstream } from '../types'
+
 const TOKEN_KEY = 'jwtToken'
 
 export function getToken(): string {
@@ -188,6 +190,16 @@ export async function changeKeyLen(keyLen: number): Promise<ApiResponse> {
 //重新生成 ApiKey（旧 Key 立即失效）
 export async function regenApiKey(): Promise<ApiResponse> {
   return post('/api/dns/settings/apikey/regen')
+}
+
+//修改本机权威 NS 列表（即时生效）
+export async function changeMyNS(myNS: string[]): Promise<ApiResponse> {
+  return post('/api/dns/settings/myns', { MyNS: myNS })
+}
+
+//修改上游 DNS 服务器列表（即时生效）
+export async function changeDnsForwardTo(upstreams: DnsUpstream[]): Promise<ApiResponse> {
+  return post('/api/dns/settings/forwardto', { DnsForwardTo: upstreams })
 }
 
 // ---------- 系统 ----------
