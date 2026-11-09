@@ -3,7 +3,7 @@
 import { computed, h, onMounted, reactive, ref } from 'vue'
 import {
   NCard, NDataTable, NForm, NFormItem, NInput, NButton, NSelect, NSwitch,
-  NModal, NInputNumber, NAlert, NPopover, useDialog, useMessage
+  NModal, NInputNumber, NAlert, NPopover, NTag, useDialog, useMessage
 } from 'naive-ui'
 import type { DataTableColumns } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
@@ -64,7 +64,10 @@ const columns = computed<DataTableColumns<DomainDns>>(() => [
     title: t('domainList.colNeedLog'),
     key: 'NeedLog',
     width: 100,
-    render: (row) => (row.NeedLog ? t('common.yes') : t('common.no'))
+    render: (row) =>
+      h(NTag, { type: row.NeedLog ? 'success' : 'default', size: 'small', bordered: false }, {
+        default: () => (row.NeedLog ? t('common.yes') : t('common.no'))
+      })
   },
   { title: t('domainList.colLastUpdate'), key: 'LastUpdate', width: 180, render: (row) => formatTime(row.LastUpdate) },
   {
