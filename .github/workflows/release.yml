@@ -7,6 +7,7 @@
 #   darwin/amd64       mac arm runner 交叉编译（CGO_ENABLED=0 纯 Go，无需额外工具链）
 #
 # 前端（web-src）先构建，产物经 go:embed 打进单二进制；发布包内附默认 config.json。
+# 后端编译前用 tag 名（github.ref_name）替换 constants/Version.go 中的版本号，产物即携带该版本。
 
 name: Release
 
@@ -42,6 +43,15 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+
+      # 用 tag 版本号替换程序内版本号，再编译
+      - name: Inject version from tag
+        env:
+          VERSION: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          sed -i "s|const Version = .*|const Version = \"${VERSION}\"|" constants/Version.go
+          echo "Version injected: $(grep 'const Version' constants/Version.go)"
 
       - name: Build backend and pack
         env:
@@ -82,6 +92,15 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # 用 tag 版本号替换程序内版本号，再编译（Git Bash 的 GNU sed）
+      - name: Inject version from tag
+        env:
+          VERSION: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          sed -i "s|const Version = .*|const Version = \"${VERSION}\"|" constants/Version.go
+          echo "Version injected: $(grep 'const Version' constants/Version.go)"
+
       - name: Build backend and pack
         shell: pwsh
         env:
@@ -121,6 +140,14 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+
+      # 用 tag 版本号替换程序内版本号，再编译
+      - name: Inject version from tag
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          sed -i "s|const Version = .*|const Version = \"${VERSION}\"|" constants/Version.go
+          echo "Version injected: $(grep 'const Version' constants/Version.go)"
 
       # amd64 由 arm64 交叉编译：CGO 已关闭，设置 GOARCH 即可，无需交叉工具链
       - name: Build backend (arm64 native + amd64 cross) and pack
