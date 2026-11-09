@@ -105,11 +105,11 @@ export const DNS_TYPE_MAP: Record<number, string> = {
 // 下拉框可用的记录类型
 export const DNS_TYPE_OPTIONS = [
   { label: 'A', value: 1 },
-  { label: 'NS', value: 2 },
+  { label: 'AAAA', value: 28 },
   { label: 'CNAME', value: 5 },
   { label: 'MX', value: 15 },
   { label: 'TXT', value: 16 },
-  { label: 'AAAA', value: 28 }
+  { label: 'NS', value: 2 }
 ]
 
 // ---------- HTTP 捕获模块 ----------
