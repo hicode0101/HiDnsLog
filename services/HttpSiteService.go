@@ -246,21 +246,19 @@ func (_self *HttpSiteService) ValidateSiteForm(httpSite *models.HttpSite) error 
 		return errors.New("site type must be static, text or redirect")
 	}
 
-	//HTTPS 证书：要么全空（使用 sslcert/default 兜底证书），要么成对填写；
-	//路径限定在 sslcert 主目录内且文件必须真实存在（保存时快速失败，避免监听启动后才暴露证书问题）
+	//HTTPS 证书：必填且成对填写，文件须真实存在（保存时快速失败，避免监听启动后才暴露证书问题）；
+	//SNI 未命中时的兜底仍由 sslcert/default.crt|key 提供
 	if httpSite.ListenType == HttpSiteListenHTTPS {
-		if (httpSite.CertFile == "") != (httpSite.KeyFile == "") {
-			return errors.New("https cert file and key file must be both set or both empty")
+		if httpSite.CertFile == "" || httpSite.KeyFile == "" {
+			return errors.New("https site requires cert file and key file")
 		}
-		if httpSite.CertFile != "" {
-			for _, certPath := range []string{httpSite.CertFile, httpSite.KeyFile} {
-				absPath, err := ResolveCertFilePath(certPath)
-				if err != nil {
-					return err
-				}
-				if info, statErr := os.Stat(absPath); statErr != nil || info.IsDir() {
-					return fmt.Errorf("cert file not found in sslcert dir: %s", certPath)
-				}
+		for _, certPath := range []string{httpSite.CertFile, httpSite.KeyFile} {
+			absPath, err := ResolveCertFilePath(certPath)
+			if err != nil {
+				return err
+			}
+			if info, statErr := os.Stat(absPath); statErr != nil || info.IsDir() {
+				return fmt.Errorf("cert file not found in sslcert dir: %s", certPath)
 			}
 		}
 	}

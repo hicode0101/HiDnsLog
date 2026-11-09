@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"log"
 	"math/big"
+	"os"
 
 	"HiDnsLog/models"
 
@@ -86,6 +87,25 @@ func init() {
 
 	//6. 日志定期清理
 	SysS.StartLogCleaner()
+
+	//7. 证书主目录：不存在时自动创建（HTTPS 站点证书的存放与加载都限定在该目录内）
+	initCertDir()
+}
+
+// initCertDir 确保 sslcert 证书主目录存在：HTTPS 站点证书必须放在该目录下，
+// 首次运行（目录不存在）时自动创建，用户可直接将证书/私钥文件放入
+func initCertDir() {
+	certDir := resolveDataPath("./" + HttpCertDirName)
+	if info, err := os.Stat(certDir); err == nil && info.IsDir() {
+		return
+	}
+
+	//创建失败不阻断启动（可用性优先），仅影响后续证书存放与在线选择
+	if err := os.MkdirAll(certDir, os.ModePerm); err != nil {
+		logger.Error("Create cert dir error: ", err)
+		return
+	}
+	logger.Info("Cert dir created: ", certDir)
 }
 
 // initApiKey 程序首次运行时随机生成 ApiKey 并回写配置文件

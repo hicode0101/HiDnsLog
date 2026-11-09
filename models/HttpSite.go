@@ -17,7 +17,7 @@ type HttpSite struct {
 	Text     *TextConfig     `json:"Text" gorm:"column:Text;serializer:json"`
 	Redirect *RedirectConfig `json:"Redirect" gorm:"column:Redirect;serializer:json"`
 	//HTTPS 站点证书（相对 sslcert 主目录的路径，在线选择/加载都限定在该目录内），
-	//两者都空时使用 sslcert/default.crt|key 兜底证书
+	//两者均为必填（保存时校验成对填写与文件存在）；SNI 未命中时由 sslcert/default.crt|key 兜底
 	CertFile string `json:"CertFile" gorm:"column:CertFile"`
 	KeyFile  string `json:"KeyFile" gorm:"column:KeyFile"`
 	//是否记录该站点的请求日志（同 DNS 域名的 NeedLog 语义）

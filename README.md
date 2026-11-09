@@ -226,7 +226,7 @@ sequenceDiagram
 | `HostName` | 主机头：精确域名 / `*.example.com` 泛主机头 / `<default>` 兜底站点（每个监听各一个） |
 | `ListenType` | `HTTP` / `HTTPS`，决定站点归属哪个监听；唯一键为 `(ListenType, HostName)` |
 | `SType` | `static`（WebRoot/DefaultPage/ListDir）/ `text`（TextContent/ContentType/StatusCode）/ `redirect`（TargetUrl/RedirectCode/PreservePath/PreserveQuery） |
-| `CertFile` / `KeyFile` | HTTPS 站点证书（SNI 匹配），相对 `sslcert` 主目录的路径；两者都留空时使用 `sslcert/default.crt\|key` 兜底。站点编辑弹窗提供「选择」按钮在线挑选（树形逐层展开），保存校验与运行时加载都限定在 `sslcert` 目录内（拒绝绝对路径与 `..` 越界，文件必须真实存在） |
+| `CertFile` / `KeyFile` | HTTPS 站点证书（SNI 匹配），相对 `sslcert` 主目录的路径，**必填**：成对填写，证书/私钥文件须放在 `sslcert` 目录下且真实存在（`sslcert` 目录不存在时程序启动自动创建）。站点编辑弹窗提供「选择」按钮在线挑选（树形逐层展开），保存校验与运行时加载都限定在 `sslcert` 目录内（拒绝绝对路径与 `..` 越界）；SNI 未命中时由 `sslcert/default.crt\|key` 兜底 |
 | `NeedLog` | 是否记录该站点请求到 `t_http_log`（未命中任何站点的请求不记录） |
 | `Enabled` | 禁用的站点不参与路由匹配 |
 

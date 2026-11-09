@@ -311,6 +311,11 @@ async function handleSave() {
     message.warning(t('httpSites.formTargetUrlRequired'))
     return
   }
+  //HTTPS 站点：证书文件与私钥文件必填（后端同样校验）
+  if (editForm.ListenType === 'HTTPS' && (!editForm.CertFile.trim() || !editForm.KeyFile.trim())) {
+    message.warning(t('httpSites.formCertRequired'))
+    return
+  }
 
   const resp = await saveHttpSite({ ...editForm, HostName: editForm.HostName.trim() })
   if (resp.code === 0) {

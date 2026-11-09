@@ -44,13 +44,13 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # 用 tag 版本号替换程序内版本号，再编译
+      # 用 tag 版本号替换程序内版本号，再编译（sed -i.bak 兼容 GNU/BSD sed）
       - name: Inject version from tag
         env:
           VERSION: ${{ github.ref_name }}
         shell: bash
         run: |
-          sed -i "s|const Version = .*|const Version = \"${VERSION}\"|" constants/Version.go
+          sed -i.bak "s|const Version = .*|const Version = \"${VERSION}\"|" constants/Version.go && rm -f constants/Version.go.bak
           echo "Version injected: $(grep 'const Version' constants/Version.go)"
 
       - name: Build backend and pack
@@ -92,13 +92,13 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # 用 tag 版本号替换程序内版本号，再编译（Git Bash 的 GNU sed）
+      # 用 tag 版本号替换程序内版本号，再编译（sed -i.bak 兼容 GNU/BSD sed）（sed -i.bak 兼容 GNU/BSD sed）
       - name: Inject version from tag
         env:
           VERSION: ${{ github.ref_name }}
         shell: bash
         run: |
-          sed -i "s|const Version = .*|const Version = \"${VERSION}\"|" constants/Version.go
+          sed -i.bak "s|const Version = .*|const Version = \"${VERSION}\"|" constants/Version.go && rm -f constants/Version.go.bak
           echo "Version injected: $(grep 'const Version' constants/Version.go)"
 
       - name: Build backend and pack
@@ -141,12 +141,12 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # 用 tag 版本号替换程序内版本号，再编译
+      # 用 tag 版本号替换程序内版本号，再编译（sed -i.bak 兼容 GNU/BSD sed）
       - name: Inject version from tag
         env:
           VERSION: ${{ github.ref_name }}
         run: |
-          sed -i "s|const Version = .*|const Version = \"${VERSION}\"|" constants/Version.go
+          sed -i.bak "s|const Version = .*|const Version = \"${VERSION}\"|" constants/Version.go && rm -f constants/Version.go.bak
           echo "Version injected: $(grep 'const Version' constants/Version.go)"
 
       # amd64 由 arm64 交叉编译：CGO 已关闭，设置 GOARCH 即可，无需交叉工具链

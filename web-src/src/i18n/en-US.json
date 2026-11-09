@@ -139,9 +139,9 @@
     "formPreservePath": "Preserve Path",
     "formPreserveQuery": "Preserve Query",
     "formCertFile": "Cert File",
-    "formCertFileTips": "Path relative to the sslcert directory; empty to use default cert",
+    "formCertFileTips": "Required; place the cert file under the sslcert directory and enter the relative path, e.g. default.crt",
     "formKeyFile": "Key File",
-    "formKeyFileTips": "Path relative to the sslcert directory; empty to use default cert",
+    "formKeyFileTips": "Required; place the key file under the sslcert directory and enter the relative path, e.g. default.key",
     "certPickerBtn": "Browse",
     "certPickerTitle": "Select Certificate Online",
     "certPickerEmpty": "The sslcert directory is empty or missing",
@@ -158,7 +158,8 @@
     "formHostRequired": "Host is required",
     "formWebRootRequired": "Static site requires web root",
     "formTextRequired": "Text site requires response body",
-    "formTargetUrlRequired": "Redirect site requires target URL"
+    "formTargetUrlRequired": "Redirect site requires target URL",
+    "formCertRequired": "HTTPS site requires both cert file and key file (placed under the sslcert directory)"
   },
   "httpLogs": {
     "title": "HTTP Request Logs",
