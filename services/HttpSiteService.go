@@ -41,6 +41,14 @@ func NormalizeHttpHostName(hostName string) string {
 func (_self *HttpSiteService) SaveOrUpdate(httpSite *models.HttpSite) (*models.HttpSite, error) {
 	httpSite.HostName = NormalizeHttpHostName(httpSite.HostName)
 
+	//同一监听（同协议同端口）下只允许一个 <default> 默认站点：
+	//已存在且不是当前正在编辑的记录时拒绝保存，避免默认站点被静默覆盖
+	if httpSite.HostName == HttpSiteDefaultHost {
+		if exist := _self.FindByHost(httpSite.ListenType, HttpSiteDefaultHost); exist != nil && exist.SiteId != httpSite.SiteId {
+			return nil, fmt.Errorf("default site already exists for listen %s", httpSite.ListenType)
+		}
+	}
+
 	entity := _self.FindByHost(httpSite.ListenType, httpSite.HostName)
 	if entity == nil {
 		//新增
@@ -238,9 +246,9 @@ func (_self *HttpSiteService) ValidateSiteForm(httpSite *models.HttpSite) error 
 			return errors.New("redirect target url must start with http:// or https://")
 		}
 		switch httpSite.Redirect.RedirectCode {
-		case 0, 301, 302, 303, 307, 308: //0 由运行时兜底为 302
+		case 0, 302: //0 由运行时兜底为 302
 		default:
-			return errors.New("redirect code must be one of 301/302/303/307/308")
+			return errors.New("redirect code must be 302")
 		}
 	default:
 		return errors.New("site type must be static, text or redirect")

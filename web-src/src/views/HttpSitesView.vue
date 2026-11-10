@@ -184,30 +184,54 @@ function createEmptySite(): HttpSite {
 }
 
 const listenTypeOptions = HTTP_LISTEN_TYPE_OPTIONS
-const siteTypeOptions = HTTP_SITE_TYPE_OPTIONS
 const redirectCodeOptions = HTTP_REDIRECT_CODE_OPTIONS
 
-//主机头下拉建议：兜底站点 <default>（仍可自由输入任意合法主机头）。
-//label 必须为纯 <default>——选中时 AutoComplete 会把 label 写入输入框；
-//说明文字经 render-label 只在菜单里展示，不进入输入框
-const hostNameOptions = computed(() => [{ label: '<default>', value: '<default>' }])
+//站点类型下拉：文案显示中文、值保留英文代码（static/text/redirect）
+const siteTypeOptions = computed(() =>
+  HTTP_SITE_TYPE_OPTIONS.map((o) => ({ label: t(`httpSites.stypeLabel_${o.value}`), value: o.value }))
+)
 
-const renderHostLabel = (option: SelectOption) =>
-  h('span', null, [
-    h('span', null, String(option.value ?? '')),
-    h('span', { style: 'color:#999;font-size:12px;margin-left:8px' }, `（${t('httpSites.hostDefaultHint')}）`)
-  ])
+//站点类型值转中文文案（表格列展示用），未知值原样返回
+const siteTypeLabel = (v: string) => (['static', 'text', 'redirect'].includes(v) ? t(`httpSites.stypeLabel_${v}`) : v)
 
-//下拉显示策略：AutoComplete 默认输入非空才显示菜单，这里放开为
-//空值聚焦时也显示（方便直接点选 <default>）；输入 < 开头但尚未选完时保持显示；
-//输入普通域名或已完整选中 <default> 时隐藏，避免菜单滞留
-const hostMenuShow = (inputValue: string) => {
-  const v = inputValue.toLowerCase()
-  return v === "" || (v.startsWith("<") && v !== HttpDefaultHostName)
+//默认站点主机头（存储值）：同一监听（同协议同端口）下仅允许一个，保存时由后端校验
+const HttpDefaultHostName = '<default>'
+
+//默认站点开关：复用 HostName=<default> 兜底主机头存储，
+//开启后主机头固定为 <default>，输入框禁用；关闭后清空由用户填写
+const isDefaultSite = computed<boolean>({
+  get: () => editForm.HostName === HttpDefaultHostName,
+  set: (on) => {
+    editForm.HostName = on ? HttpDefaultHostName : ''
+  }
+})
+
+//站点类型下拉项：悬停显示该类型的用途说明
+const renderSiteTypeLabel = (option: SelectOption) =>
+  h(
+    NTooltip,
+    { trigger: 'hover', placement: 'right', style: 'max-width: 320px' },
+    {
+      trigger: () => h('span', null, String(option.label ?? '')),
+      default: () => t(`httpSites.stypeTip_${option.value}`)
+    }
+  )
+
+//Content-Type 常用建议：label 为选中后写入输入框的实际值（AutoComplete 选中写 label），
+//菜单里经 render-label 显示为「用途（实际值）」；不过滤、聚焦即全量展示，可自行输入任意值
+const contentTypeTips: Record<string, string> = {
+  'text/plain; charset=utf-8': 'text',
+  'application/json': 'json',
+  'application/xml': 'xml'
 }
 
-//兜底主机头完整值：选中后视为已定，不再弹下拉
-const HttpDefaultHostName = "<default>"
+const contentTypeOptions = computed(() => Object.keys(contentTypeTips).map((v) => ({ label: v, value: v })))
+
+const renderContentTypeLabel = (option: SelectOption) => {
+  const value = String(option.value ?? '')
+  const tipKey = contentTypeTips[value]
+  return h('span', null, tipKey ? `${t(`httpSites.contentTypeTip_${tipKey}`)}（${value}）` : value)
+}
 
 const columns = computed<DataTableColumns<HttpSite>>(() => [
   { title: t('httpSites.colHost'), key: 'HostName', width: 220, ellipsis: { tooltip: true } },
@@ -218,7 +242,7 @@ const columns = computed<DataTableColumns<HttpSite>>(() => [
     render: (row) =>
       h(NTag, { type: row.ListenType === 'HTTPS' ? 'warning' : 'info', size: 'small', bordered: false }, { default: () => row.ListenType })
   },
-  { title: t('httpSites.colSType'), key: 'SType', width: 100 },
+  { title: t('httpSites.colSType'), key: 'SType', width: 100, render: (row) => siteTypeLabel(row.SType) },
   {
     title: t('httpSites.colNeedLog'),
     key: 'NeedLog',
@@ -285,7 +309,8 @@ function openEdit(row: HttpSite) {
     SType: row.SType,
     Static: row.Static || { WebRoot: '', DefaultPage: 'index.html', ListDir: false },
     Text: row.Text || { TextContent: 'OK', ContentType: 'text/plain', StatusCode: 200 },
-    Redirect: row.Redirect || { TargetUrl: 'https://', RedirectCode: 302, PreservePath: true, PreserveQuery: true },
+    //跳转状态码已收敛为仅 302：历史数据中的其它状态码在编辑时统一归一化
+    Redirect: { ...(row.Redirect || { TargetUrl: 'https://', PreservePath: true, PreserveQuery: true }), RedirectCode: 302 },
     CertFile: row.CertFile,
     KeyFile: row.KeyFile,
     NeedLog: row.NeedLog,
@@ -537,8 +562,7 @@ onMounted(() => {
     </n-tabs>
 
     <!-- 新增/编辑弹窗 -->
-    <!-- 遮罩不可点击关闭：避免输入一半误点遮罩导致数据丢失；
-         auto-focus 关闭：否则弹窗打开时自动聚焦主机头输入框，会连带弹出 <default> 下拉 -->
+    <!-- 遮罩不可点击关闭：避免输入一半误点遮罩导致数据丢失 -->
     <n-modal
       v-model:show="showModal"
       preset="card"
@@ -549,20 +573,21 @@ onMounted(() => {
     >
       <n-form label-placement="left" label-width="120">
         <n-form-item :label="t('httpSites.formHost')">
-          <n-auto-complete
+          <n-input
             v-model:value="editForm.HostName"
-            :options="hostNameOptions"
-            :render-label="renderHostLabel"
             :placeholder="t('httpSites.formHostTips')"
-            :get-show="hostMenuShow"
-            blur-after-select
+            :disabled="isDefaultSite"
           />
+        </n-form-item>
+        <n-form-item :label="t('httpSites.formIsDefault')">
+          <n-switch v-model:value="isDefaultSite" />
+          <span class="switch-hint">{{ t('httpSites.formIsDefaultTips') }}</span>
         </n-form-item>
         <n-form-item :label="t('httpSites.formListenType')">
           <n-select v-model:value="editForm.ListenType" :options="listenTypeOptions" />
         </n-form-item>
         <n-form-item :label="t('httpSites.formSType')">
-          <n-select v-model:value="editForm.SType" :options="siteTypeOptions" />
+          <n-select v-model:value="editForm.SType" :options="siteTypeOptions" :render-label="renderSiteTypeLabel" />
         </n-form-item>
 
         <!-- static 子表单 -->
@@ -584,7 +609,15 @@ onMounted(() => {
             <n-input v-model:value="editForm.Text!.TextContent" type="textarea" :rows="3" />
           </n-form-item>
           <n-form-item :label="t('httpSites.formContentType')">
-            <n-input v-model:value="editForm.Text!.ContentType" placeholder="text/plain" />
+            <n-auto-complete
+              v-model:value="editForm.Text!.ContentType"
+              :options="contentTypeOptions"
+              :render-label="renderContentTypeLabel"
+              :get-show="() => true"
+              :filter="() => true"
+              blur-after-select
+              placeholder="text/plain"
+            />
           </n-form-item>
           <n-form-item :label="t('httpSites.formStatusCode')">
             <n-input-number v-model:value="editForm.Text!.StatusCode" :min="100" :max="599" style="width: 100%" />
@@ -708,5 +741,12 @@ onMounted(() => {
 .tip-title {
   font-weight: 600;
   margin-bottom: 2px;
+}
+
+/* 开关右侧说明文字（默认站点） */
+.switch-hint {
+  margin-left: 10px;
+  color: #999;
+  font-size: 13px;
 }
 </style>

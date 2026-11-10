@@ -193,5 +193,5 @@ export const HTTP_SITE_TYPE_OPTIONS = [
   { label: 'redirect', value: 'redirect' }
 ]
 
-// 跳转站点可用的状态码
-export const HTTP_REDIRECT_CODE_OPTIONS = [301, 302, 303, 307, 308].map((c) => ({ label: String(c), value: c }))
+// 跳转状态码：仅保留 302 临时跳转（其余状态码已下线）
+export const HTTP_REDIRECT_CODE_OPTIONS = [302].map((c) => ({ label: String(c), value: c }))
