@@ -137,6 +137,15 @@ func (_self *DomainCacheService) Get(subDomainName string) (*models.DomainDnsCac
 	return _self.findLongestWild(wildMap, subDomainName)
 }
 
+// GetExact 精确匹配查询：仅当配置记录名与查询名完全一致时命中，不做泛域名匹配。
+// 与 Get 的区别：Get 命中泛域名（如 *.t9s.top）也算存在，GetExact 只认同名记录，
+// 供 NS 查询特判区分“用户显式配置的 NS 记录”与“泛域名/宿主域名回退权威 NS”
+func (_self *DomainCacheService) GetExact(subDomainName string) (*models.DomainDnsCache, bool) {
+	exactMap, _ := _self.snapshot()
+	v, ok := exactMap[NormalizeDnsDomainName(subDomainName)]
+	return v, ok
+}
+
 // findLongestWild 泛域名匹配取最长后缀命中，
 // 避免多级泛域名（*.a.com 与 *.b.a.com）并存时命中结果不确定
 func (_self *DomainCacheService) findLongestWild(wildMap map[string]*models.DomainDnsCache, subDomainName string) (*models.DomainDnsCache, bool) {

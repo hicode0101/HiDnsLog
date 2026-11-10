@@ -27,7 +27,7 @@ type loopKey struct{}
 // DnsServerService DNS 解析服务核心（v2 重构）。
 // 请求处理流水线：
 //  1. 报文合法性过滤（nil / QR=1 / 非 QUERY Opcode）
-//  2. NS 查询特判：仅本机托管域名返回权威 NS（MyNS）
+//  2. NS 查询特判：精确配置的 NS 记录按配置应答；本机托管域名返回权威 NS（MyNS）
 //  3. 域名配置缓存匹配（DomainCacheS）：命中则按需记录日志并构造应答（含泛域名最长后缀匹配）
 //  4. 未命中：按转发开关决定 转发上游（带 TTL 应答缓存）/ NXDOMAIN / SERVFAIL
 //
@@ -200,12 +200,18 @@ func (_self *DnsServerService) ProcessDnsMsg(ctx context.Context, w dns.Response
 		logger.Debug("DNS query entrance: ", rAddr.Network(), " Remote：", rAddr.String(), " Question ", q.String())
 	}
 
-	//NS 查询仅对本服务器托管的域名返回权威 NS，
-	//其余走转发/NXDOMAIN 流程，防止利用 NS 查询绕过日志探测任意域名
+	//NS 查询特判：
+	//  - 查询名精确匹配到用户配置的 NS 记录：跳过特判，走下方通用流程，
+	//    由 answerFromCache 返回配置的 NS 目标（用户显式配置优先于平台权威 NS）
+	//  - 其余本机托管域名（含泛域名命中）返回权威 NS（MyNS），
+	//    用于引导白帽子把域名 NS 指向本服务器
+	//  - 未托管域名走转发/NXDOMAIN 流程，防止利用 NS 查询绕过日志探测任意域名
 	if q.Qtype == dns.TypeNS {
-		if _, ok := DomainCacheS.Get(q.Name); ok {
-			_self.NsQuery(w, rMsg)
-			return
+		if rec, ok := DomainCacheS.GetExact(q.Name); !ok || rec.DnsType != dns.TypeNS {
+			if _, ok := DomainCacheS.Get(q.Name); ok {
+				_self.NsQuery(w, rMsg)
+				return
+			}
 		}
 	}
 
