@@ -57,6 +57,15 @@ body {
 
 .login-lang {
   margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.lang-label {
+  font-size: 14px;
+  color: #333;
 }
 
 /* 控制台日志区域 */

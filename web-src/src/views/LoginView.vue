@@ -78,6 +78,7 @@ function handleLangChange(value: string) {
       </n-form>
 
       <div class="login-lang">
+        <span class="lang-label">{{ t('login.langLabel') }}:</span>
         <n-select :value="locale" :options="langOptions" size="small" style="width: 140px" @update:value="handleLangChange" />
       </div>
     </n-card>

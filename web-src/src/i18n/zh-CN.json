@@ -26,7 +26,7 @@
     "lockedTips": "失败次数过多，账号已锁定，请约 {n} 分钟后再试",
     "leftTips": "登录失败，剩余 {n} 次尝试，用完将锁定 1 小时",
     "disabled": "账号已被禁用，无法登录",
-    "langLabel": "语言"
+    "langLabel": "界面语言"
   },
   "menu": {
     "dnsLog": "DNS解析日志",

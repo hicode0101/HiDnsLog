@@ -26,7 +26,7 @@
     "lockedTips": "Too many failed attempts, account locked. Try again in about {n} minutes",
     "leftTips": "Login failed, {n} attempts remaining before a 1-hour lockout",
     "disabled": "Account is disabled",
-    "langLabel": "Language"
+    "langLabel": "UI Language"
   },
   "menu": {
     "dnsLog": "DNS Resolution Logs",
