@@ -10,7 +10,7 @@
 	],
 	"KeyLen": 6,
 	"ApiKey": "Ma4t9z",
-	"ConsoleDebugLog": true,
+	"ConsoleDebugLog": false,
 	"NeedDnsForward": true,
 	"DnsForwardTo": [
 		{
