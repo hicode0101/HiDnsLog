@@ -1,17 +1,19 @@
 package controller
 
 import (
+	"fmt"
+	"time"
+
 	"HiDnsLog/constants"
 	"HiDnsLog/models"
 	"HiDnsLog/services"
-	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/hicode0101/go-logger"
 	"github.com/hicode0101/go-utils/utils"
 )
 
-// SysApiCtrl 系统控制器：退出/改密/版本/服务器信息/系统用户/系统日志
+// SysApiCtrl 系统控制器：退出/改密/版本/服务器信息/系统用户/系统日志/系统设置
 type SysApiCtrl struct {
 	BaseAuthCtrl
 }
@@ -32,6 +34,10 @@ func (_self *SysApiCtrl) RegisterRouter(router *gin.Engine) {
 	apiGroup.POST("/user/delete", _self.DeleteSysUser)
 	apiGroup.POST("/user/status", _self.ChangeSysUserStatus)
 	apiGroup.POST("/syslogs", _self.FindSysLogList)
+
+	//系统设置（管理员功能→系统设置）
+	apiGroup.POST("/settings/captcha", _self.LoadCaptchaSettings)
+	apiGroup.POST("/settings/captcha/save", _self.SaveCaptchaSettings)
 }
 
 // LoadInfo 基础信息：版本号与当前用户（前端顶栏与关于页数据源）
@@ -269,6 +275,52 @@ func (_self *SysApiCtrl) ChangeSysUserStatus(c *gin.Context) {
 
 	_self.logOperation(c, "Change user status: "+target.UserName)
 	_self.ok(c, nil)
+}
+
+// LoadCaptchaSettings 读取登录验证码设置（超管权限）；
+// CaptchaType 空值或非法值统一按数字+字母返回
+func (_self *SysApiCtrl) LoadCaptchaSettings(c *gin.Context) {
+	if !_self.CheckSuperUser(c) {
+		_self.fail(c, "super user permission required")
+		return
+	}
+
+	captchaType := services.ConfigS.CaptchaType
+	if captchaType != services.CaptchaTypeChinese {
+		captchaType = services.CaptchaTypeAlpha
+	}
+
+	_self.ok(c, gin.H{
+		"CaptchaEnabled": services.ConfigS.CaptchaEnabled,
+		"CaptchaType":    captchaType,
+	})
+}
+
+// SaveCaptchaSettings 保存登录验证码设置（超管权限）：持久化并即时生效
+func (_self *SysApiCtrl) SaveCaptchaSettings(c *gin.Context) {
+	if !_self.CheckSuperUser(c) {
+		_self.fail(c, "super user permission required")
+		return
+	}
+
+	var reqForm models.ChangeCaptchaSettingsReq
+	if err := _self.BindJSON(c, &reqForm); err != nil {
+		_self.fail(c, "invalid request params")
+		return
+	}
+
+	if err := services.UpdateCaptchaSettings(reqForm.CaptchaEnabled, reqForm.CaptchaType); err != nil {
+		_self.fail(c, err.Error())
+		return
+	}
+
+	_self.logOperation(c, fmt.Sprintf("Login captcha settings: enabled=%v, type=%s",
+		reqForm.CaptchaEnabled, reqForm.CaptchaType))
+
+	_self.ok(c, gin.H{
+		"CaptchaEnabled": services.ConfigS.CaptchaEnabled,
+		"CaptchaType":    services.ConfigS.CaptchaType,
+	})
 }
 
 // logOperation 记录用户操作日志（取当前登录用户）

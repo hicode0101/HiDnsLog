@@ -26,7 +26,13 @@
     "lockedTips": "Too many failed attempts, account locked. Try again in about {n} minutes",
     "leftTips": "Login failed, {n} attempts remaining before a 1-hour lockout",
     "disabled": "Account is disabled",
-    "langLabel": "UI Language"
+    "langLabel": "UI Language",
+    "captcha": "Captcha",
+    "captchaTips": "Enter the characters shown",
+    "captchaChineseTips": "Enter the Chinese characters shown",
+    "captchaRequired": "Please enter the captcha",
+    "captchaError": "Captcha invalid or expired, please try again",
+    "captchaRefresh": "Click the image to refresh"
   },
   "menu": {
     "dnsLog": "DNS Resolution Logs",
@@ -37,6 +43,7 @@
     "manager": "Admin",
     "sysUsers": "System Users",
     "sysLogs": "Operation Logs",
+    "sysSettings": "System Settings",
     "consoleLogs": "DNS Backend Logs",
     "others": "Others",
     "changePwd": "Change Password",
@@ -383,6 +390,22 @@
     "notMatch": "The two passwords do not match",
     "success": "Password changed",
     "failed": "Change failed"
+  },
+  "sysSettings": {
+    "title": "System Settings",
+    "tabCaptcha": "Captcha",
+    "captchaNotice": "When enabled, the login page requires an image captcha; settings take effect immediately after saving, no restart needed.",
+    "captchaSwitch": "Captcha Switch",
+    "captchaSwitchTips": "Off: sign in with username and password only. On: the login page shows an image captcha; each answer is one-time valid and expires after 5 minutes of non-use.",
+    "captchaType": "Captcha Type",
+    "captchaTypeAlpha": "Digits + Letters",
+    "captchaTypeChinese": "Chinese (Pinyin font)",
+    "captchaTypeTips": "Chinese mode renders characters with a pinyin-annotated font (pinyin above each character); digits + letters by default.",
+    "captchaPreview": "Preview",
+    "captchaPreviewRefresh": "New one",
+    "captchaPreviewTips": "Previews are generated from the saved settings; save first to see changes.",
+    "saveBtn": "Save Settings",
+    "saveSuccess": "Settings saved and applied"
   },
   "about": {
     "title": "About",

@@ -18,6 +18,7 @@ const routes = [
       { path: 'quickops', component: () => import('../views/QuickOpsView.vue') },
       { path: 'sys/users', component: () => import('../views/SysUsersView.vue') },
       { path: 'sys/logs', component: () => import('../views/SysLogsView.vue') },
+      { path: 'sys/settings', component: () => import('../views/SysSettingsView.vue') },
       { path: 'console', component: () => import('../views/ConsoleLogsView.vue') },
       { path: 'serverinfo', component: () => import('../views/ServerInfoView.vue') },
       { path: 'help', component: () => import('../views/HelpView.vue') },

@@ -21,6 +21,9 @@ type AuthCtrl struct {
 func (_self *AuthCtrl) RegisterRouter(router *gin.Engine) {
 	router.POST("/api/auth/login", _self.Login)
 	router.POST("/api/auth/logout", _self.Logout)
+	//登录页配置与图形验证码（公开接口：登录前即需展示，不走 JWT 拦截）
+	router.POST("/api/auth/config", _self.AuthConfig)
+	router.POST("/api/auth/captcha", _self.Captcha)
 }
 
 // Login 用户登录：校验锁定状态 → 校验用户名密码 → 签发 JWT
@@ -39,6 +42,15 @@ func (_self *AuthCtrl) Login(c *gin.Context) {
 	if utils.String.IsBlank(userName) || utils.String.IsBlank(passWord) {
 		_self.fail(c, "username or password is empty")
 		return
+	}
+
+	//图形验证码校验（开关开启时强制）：先于一切账密校验，防绕过验证码爆破密码；
+	//无论成败均一次性消费，失败后需重新获取
+	if services.ConfigS.CaptchaEnabled {
+		if !services.CaptchaS.Verify(loginForm.CaptchaId, loginForm.CaptchaCode) {
+			c.JSON(http.StatusOK, gin.H{"code": 4, "msg": "captcha invalid or expired"})
+			return
+		}
 	}
 
 	//账号锁定检查（安全策略）
@@ -104,6 +116,32 @@ func (_self *BaseAuthCtrl) respondLoginFail(c *gin.Context, userName string) {
 		"msg":      "login failed",
 		"leftTime": services.CacheS.RemainingLoginAttempts(userName),
 	})
+}
+
+// AuthConfig 登录页配置（公开）：登录页据此决定是否展示验证码及输入提示；
+// CaptchaType 空值或非法值统一按数字+字母处理
+func (_self *AuthCtrl) AuthConfig(c *gin.Context) {
+	captchaType := services.ConfigS.CaptchaType
+	if captchaType != services.CaptchaTypeChinese {
+		captchaType = services.CaptchaTypeAlpha
+	}
+
+	_self.ok(c, gin.H{
+		"CaptchaEnabled": services.ConfigS.CaptchaEnabled,
+		"CaptchaType":    captchaType,
+	})
+}
+
+// Captcha 生成一道图形验证码（公开）：返回会话 id 与 base64 图片（可直接放入 <img src>），
+// 登录时需携带 id 与用户输入；答案一次性消费，5 分钟未使用自动过期
+func (_self *AuthCtrl) Captcha(c *gin.Context) {
+	id, image, err := services.CaptchaS.Gen()
+	if err != nil {
+		_self.fail(c, "generate captcha failed")
+		return
+	}
+
+	_self.ok(c, gin.H{"captchaId": id, "image": image})
 }
 
 // Logout 退出登录：token 主动失效（加入黑名单）

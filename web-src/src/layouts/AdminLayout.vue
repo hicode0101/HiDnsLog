@@ -54,7 +54,8 @@ const menuOptions = computed<MenuMixedOption[]>(() => {
       key: 'manager',
       children: [
         { label: t('menu.sysUsers'), key: '/sys/users' },
-        { label: t('menu.sysLogs'), key: '/sys/logs' }
+        { label: t('menu.sysLogs'), key: '/sys/logs' },
+        { label: t('menu.sysSettings'), key: '/sys/settings' }
       ]
     })
   }

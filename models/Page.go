@@ -31,6 +31,9 @@ type PageForm struct {
 type LoginReq struct {
 	UserName string `json:"userName"`
 	PassWord string `json:"passWord"`
+	//登录验证码会话 id 与用户输入（CaptchaEnabled 开启时必传）
+	CaptchaId   string `json:"captchaId"`
+	CaptchaCode string `json:"captchaCode"`
 }
 
 type LogoutReq struct {
@@ -87,6 +90,12 @@ type ChangeDnsForwardToReq struct {
 type FindKeyWordReq struct {
 	PageForm
 	KeyWord string `json:"keyWord"`
+}
+
+// ChangeCaptchaSettingsReq 登录验证码设置：开关 + 类型（alpha 数字+字母 / chinese 中文）
+type ChangeCaptchaSettingsReq struct {
+	CaptchaEnabled bool   `json:"captchaEnabled"`
+	CaptchaType    string `json:"captchaType"`
 }
 
 // ---------- HTTP 捕获模块（站点管理 + 请求日志） ----------

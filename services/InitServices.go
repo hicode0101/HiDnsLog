@@ -21,6 +21,8 @@ var (
 	WebAssetS *WebAssetsService
 	//进程内缓存门面（登录失败锁定 / 转发应答缓存）
 	CacheS *CacheService
+	//登录图形验证码服务（go-captcha 封装）
+	CaptchaS *CaptchaService
 	//SQLite 连接与通用数据访问
 	DbS *DbService
 	//JWT 认证
@@ -56,6 +58,9 @@ func init() {
 
 	CacheS = new(CacheService)
 	CacheS.Init()
+
+	CaptchaS = new(CaptchaService)
+	CaptchaS.Init()
 
 	DbS = new(DbService)
 	DbS.Init()

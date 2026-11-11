@@ -32,6 +32,10 @@ type Config struct {
 	HttpCaptureAddr string `json:"HttpCaptureAddr"`
 	//HTTP 捕获模块 HTTPS 监听地址，例如 ":443"
 	HttpCaptureHttpsAddr string `json:"HttpCaptureHttpsAddr"`
+	//登录页图形验证码开关（管理员功能→系统设置→验证码 可调整）
+	CaptchaEnabled bool `json:"CaptchaEnabled"`
+	//验证码类型："alpha" 数字+字母；"chinese" 中文（拼音注音字体渲染）
+	CaptchaType string `json:"CaptchaType"`
 }
 
 // DnsUpstream 上游 DNS 服务器

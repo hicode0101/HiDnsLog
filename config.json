@@ -26,5 +26,7 @@
 	"LogRetentionDays": 30,
 	"HttpCaptureModule": "off",
 	"HttpCaptureAddr": ":80",
-	"HttpCaptureHttpsAddr": ":443"
+	"HttpCaptureHttpsAddr": ":443",
+	"CaptchaEnabled": false,
+	"CaptchaType": "chinese"
 }

@@ -26,7 +26,13 @@
     "lockedTips": "失败次数过多，账号已锁定，请约 {n} 分钟后再试",
     "leftTips": "登录失败，剩余 {n} 次尝试，用完将锁定 1 小时",
     "disabled": "账号已被禁用，无法登录",
-    "langLabel": "界面语言"
+    "langLabel": "界面语言",
+    "captcha": "验证码",
+    "captchaTips": "请输入图中字符",
+    "captchaChineseTips": "请输入图中汉字",
+    "captchaRequired": "请输入验证码",
+    "captchaError": "验证码错误或已过期，请重新输入",
+    "captchaRefresh": "点击图片刷新验证码"
   },
   "menu": {
     "dnsLog": "DNS解析日志",
@@ -37,6 +43,7 @@
     "manager": "管理员功能",
     "sysUsers": "系统用户",
     "sysLogs": "操作日志",
+    "sysSettings": "系统设置",
     "consoleLogs": "DNS-后端日志",
     "others": "其它功能",
     "changePwd": "修改密码",
@@ -383,6 +390,22 @@
     "notMatch": "两次输入的密码不一致",
     "success": "密码修改成功",
     "failed": "修改失败"
+  },
+  "sysSettings": {
+    "title": "系统设置",
+    "tabCaptcha": "验证码",
+    "captchaNotice": "开启后，管理员登录页需输入图形验证码才能登录；配置保存后即时生效，无需重启。",
+    "captchaSwitch": "验证码开关",
+    "captchaSwitchTips": "关闭时登录页仅凭账号密码登录；开启后登录页展示图形验证码，答案一次性有效，5 分钟未使用自动过期。",
+    "captchaType": "验证码类型",
+    "captchaTypeAlpha": "数字 + 字母",
+    "captchaTypeChinese": "中文（拼音字体）",
+    "captchaTypeTips": "中文模式使用拼音注音字体渲染，图中每个汉字上方标注拼音；默认使用数字 + 字母。",
+    "captchaPreview": "效果预览",
+    "captchaPreviewRefresh": "换一张",
+    "captchaPreviewTips": "预览按已保存的配置生成，修改后请先保存再看新效果。",
+    "saveBtn": "保存设置",
+    "saveSuccess": "设置已保存并生效"
   },
   "about": {
     "title": "关于",

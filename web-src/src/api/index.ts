@@ -67,13 +67,24 @@ async function post<T = any>(url: string, body?: unknown): Promise<T> {
 
 // ---------- 认证 ----------
 
-export async function login(userName: string, passWord: string): Promise<ApiResponse> {
-  const data = await post<ApiResponse>('/api/auth/login', { userName, passWord })
+// 登录：开启验证码时需携带 captchaId / captchaCode（一次性校验，失败需重新获取）
+export async function login(userName: string, passWord: string, captchaId?: string, captchaCode?: string): Promise<ApiResponse> {
+  const data = await post<ApiResponse>('/api/auth/login', { userName, passWord, captchaId, captchaCode })
   if (data.code === 0 && data.token) {
     setToken(data.token)
     localStorage.setItem('isSuper', String(data.isSuper))
   }
   return data
+}
+
+// 登录页配置（无需登录）：据此决定登录页是否展示验证码及输入提示
+export async function loadAuthConfig(): Promise<ApiResponse> {
+  return post('/api/auth/config')
+}
+
+// 获取图形验证码：返回 captchaId 与 base64 图片（data:image/png;base64,...）
+export async function loadCaptcha(): Promise<ApiResponse> {
+  return post('/api/auth/captcha')
 }
 
 export async function logout(): Promise<void> {
@@ -241,4 +252,16 @@ export async function findSysLogs(page: number, pageSize: number, keyWord?: stri
   const params: Record<string, unknown> = { page, pageSize }
   if (keyWord) params.keyWord = keyWord
   return post('/api/sys/syslogs', params)
+}
+
+// ---------- 系统设置（超管） ----------
+
+// 读取登录验证码设置
+export async function loadCaptchaSettings(): Promise<ApiResponse> {
+  return post('/api/sys/settings/captcha')
+}
+
+// 保存登录验证码设置：开关 + 类型（alpha 数字+字母 / chinese 中文），即时生效
+export async function saveCaptchaSettings(captchaEnabled: boolean, captchaType: string): Promise<ApiResponse> {
+  return post('/api/sys/settings/captcha/save', { captchaEnabled, captchaType })
 }

@@ -24,6 +24,8 @@ var (
 	errInvalidUpstreamServer = errors.New("upstream server must be an IP or domain name")
 	// errInvalidUpstreamPort 上游端口越界（合法区间 1~65535）
 	errInvalidUpstreamPort = errors.New("upstream port must be between 1 and 65535")
+	// errInvalidCaptchaType 验证码类型非法（仅支持 alpha / chinese）
+	errInvalidCaptchaType = errors.New("captcha type must be alpha or chinese")
 )
 
 // resolveDataPath 定位数据文件：优先当前工作目录，找不到时尝试上一级目录
@@ -166,5 +168,20 @@ func UpdateDnsForwardTo(upstreams []*models.DnsUpstream) error {
 	for _, upstream := range cleaned {
 		logger.Info("DnsForwardTo updated: ", upstream.DnsServer+":"+upstream.DnsPort)
 	}
+	return nil
+}
+
+// UpdateCaptchaSettings 修改登录验证码开关与类型并持久化。
+// 即时生效：登录页配置接口与登录校验均实时读取 ConfigS，改后无需重启
+func UpdateCaptchaSettings(enabled bool, captchaType string) error {
+	if captchaType != CaptchaTypeAlpha && captchaType != CaptchaTypeChinese {
+		logger.Error("UpdateCaptchaSettings invalid type: ", captchaType)
+		return errInvalidCaptchaType
+	}
+
+	ConfigS.CaptchaEnabled = enabled
+	ConfigS.CaptchaType = captchaType
+	StoresConfig()
+	logger.Info("Captcha settings updated: enabled=", enabled, ", type=", captchaType)
 	return nil
 }
