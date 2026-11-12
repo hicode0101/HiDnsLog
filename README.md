@@ -216,6 +216,35 @@ sequenceDiagram
 | `HttpCaptureHttpsAddr` | string | HTTPS 捕获监听地址，默认 `:443`（留空禁用该监听） |
 | `CaptchaEnabled` | bool | 登录页图形验证码开关（控制台「管理员功能→系统设置→验证码」可在线切换） |
 | `CaptchaType` | string | 验证码类型：`"alpha"` 数字+字母；`"chinese"` 中文（拼音注音字体渲染） |
+| `DbType` | string | 数据库类型：`"sqlite"`（默认，可留空）/ `"mysql"` / `"postgres"`，切换后重启生效 |
+| `DbUrl` | string | mysql/postgres 的标准连接 DSN，必填；`DbType=sqlite` 时不识别该参数 |
+
+### 数据库切换（SQLite / MySQL / PostgreSQL）
+
+数据库仅由 `config.json` 的 `DbType` + `DbUrl` 两个参数控制。默认 SQLite（零配置，数据库文件固定为 `data/hidns.db`，不识别 `DbUrl`，自动开启 WAL）。要切换到 MySQL 或 PostgreSQL，配置 `DbType` 与 `DbUrl`（标准 DSN 格式）后重启即可——首次启动会自动建表（主键统一为 int64，对应 MySQL `bigint`）并写入默认超管与兜底站点种子，当前控制台「管理员功能→系统设置→常规」可查看当前数据库类型与连接目标（DSN 脱敏展示）。
+
+MySQL 示例：
+
+```json
+{
+    "DbType": "mysql",
+    "DbUrl": "root:你的密码@tcp(127.0.0.1:3306)/hidns?charset=utf8mb4&parseTime=True&loc=Local"
+}
+```
+
+PostgreSQL 示例：
+
+```json
+{
+    "DbType": "postgres",
+    "DbUrl": "postgres://postgres:你的密码@127.0.0.1:5432/hidns?sslmode=disable"
+}
+```
+
+说明：
+1. 重启服务后生效；`DbUrl` 支持关键字等号形式（如 `host=127.0.0.1 port=5432 user=postgres password=你的密码 dbname=hidns sslmode=disable TimeZone=Asia/Shanghai`）或 URL 形式。
+2. MySQL 的 DSN 必须带 `parseTime=True`（时间字段扫描需要）；建议同时带 `charset=utf8mb4&loc=Local`。
+3. 切换数据库不会迁移旧数据：SQLite 的 `data/hidns.db` 与 MySQL / PostgreSQL 库表相互独立，切换前请按需自行导出。
 
 ### HTTP 捕获模块（站点配置）
 

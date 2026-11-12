@@ -38,6 +38,7 @@ func (_self *SysApiCtrl) RegisterRouter(router *gin.Engine) {
 	//系统设置（管理员功能→系统设置）
 	apiGroup.POST("/settings/captcha", _self.LoadCaptchaSettings)
 	apiGroup.POST("/settings/captcha/save", _self.SaveCaptchaSettings)
+	apiGroup.POST("/settings/db", _self.LoadDbInfo)
 }
 
 // LoadInfo 基础信息：版本号与当前用户（前端顶栏与关于页数据源）
@@ -320,6 +321,20 @@ func (_self *SysApiCtrl) SaveCaptchaSettings(c *gin.Context) {
 	_self.ok(c, gin.H{
 		"CaptchaEnabled": services.ConfigS.CaptchaEnabled,
 		"CaptchaType":    services.ConfigS.CaptchaType,
+	})
+}
+
+// LoadDbInfo 数据库连接信息（超管权限，只读）：类型 + 连接目标（mysql/postgres 的 DSN 已脱敏）。
+// 数据库类型经 config.json 的 DbType/DbUrl 配置、修改后重启生效，故不提供在线修改接口
+func (_self *SysApiCtrl) LoadDbInfo(c *gin.Context) {
+	if !_self.CheckSuperUser(c) {
+		_self.fail(c, "super user permission required")
+		return
+	}
+
+	_self.ok(c, gin.H{
+		"DbType":   services.DbS.NormalizedDbType(),
+		"DbTarget": services.DbS.DbTarget(),
 	})
 }
 

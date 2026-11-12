@@ -393,6 +393,10 @@
   },
   "sysSettings": {
     "title": "System Settings",
+    "tabGeneral": "General",
+    "dbType": "Database Type",
+    "dbTypeTips": "Supports sqlite / mysql / postgres via DbType and DbUrl in config.json; takes effect after restart. Defaults to SQLite (data file data/hidns.db).",
+    "dbTarget": "Connection Target",
     "tabCaptcha": "Captcha",
     "captchaNotice": "When enabled, the login page requires an image captcha; settings take effect immediately after saving, no restart needed.",
     "captchaSwitch": "Captcha Switch",

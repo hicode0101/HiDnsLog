@@ -28,5 +28,7 @@
 	"HttpCaptureAddr": ":80",
 	"HttpCaptureHttpsAddr": ":443",
 	"CaptchaEnabled": false,
-	"CaptchaType": "chinese"
+	"CaptchaType": "chinese",
+	"DbType": "sqlite",
+	"DbUrl": ""
 }

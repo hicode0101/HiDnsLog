@@ -36,6 +36,10 @@ type Config struct {
 	CaptchaEnabled bool `json:"CaptchaEnabled"`
 	//验证码类型："alpha" 数字+字母；"chinese" 中文（拼音注音字体渲染）
 	CaptchaType string `json:"CaptchaType"`
+	//数据库类型："sqlite"（默认，可留空）/ "mysql" / "postgres"；切换后重启生效
+	DbType string `json:"DbType"`
+	//mysql/postgres 连接 DSN（标准格式）；DbType=sqlite 时不识别该参数
+	DbUrl string `json:"DbUrl"`
 }
 
 // DnsUpstream 上游 DNS 服务器

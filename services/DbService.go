@@ -5,17 +5,31 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/hicode0101/go-logger"
 	"github.com/hicode0101/go-sqlite"
 	"github.com/hicode0101/go-utils/utils"
+	"gorm.io/driver/mysql"
+	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 	gormlogger "gorm.io/gorm/logger"
 )
 
-// DbService 数据库服务：负责 SQLite 连接、建表迁移与默认数据初始化。
+// 数据库类型常量（config.json 的 DbType 取值）
+const (
+	//DbTypeSQLite SQLite（默认，零配置，文件固定为 data/hidns.db）
+	DbTypeSQLite = "sqlite"
+	//DbTypeMySQL MySQL
+	DbTypeMySQL = "mysql"
+	//DbTypePostgres PostgreSQL
+	DbTypePostgres = "postgres"
+)
+
+// DbService 数据库服务：负责数据库连接（SQLite / MySQL / PostgreSQL，见 DbType 配置）、
+// 建表迁移与默认数据初始化。
 // 全局连接句柄经 DbS.ORM() 提供给各业务 Service，controller 禁止直接持有 *gorm.DB
 type DbService struct {
 	orm *gorm.DB
@@ -26,29 +40,84 @@ func (_self *DbService) ORM() *gorm.DB {
 	return _self.orm
 }
 
-// Init 打开数据库、迁移表结构并初始化默认管理员（在 InitServices.go 的 init() 中调用）
-func (_self *DbService) Init() {
-	dbPath := resolveDataPath(filepath.Join("data", "hidns.db"))
-
-	//确保数据目录存在
-	if dir := filepath.Dir(dbPath); dir != "" && dir != "." {
-		if err := os.MkdirAll(dir, os.ModePerm); err != nil {
-			logger.Error("Create data dir error: ", err)
-			panic(err)
-		}
+// maskDsn 日志输出用的 DSN 脱敏：把 user:password@ 中的密码段替换为 ****
+func maskDsn(dsn string) string {
+	i := strings.Index(dsn, ":")
+	j := strings.LastIndex(dsn, "@")
+	if i < 0 || j <= i {
+		return dsn
 	}
+	return dsn[:i+1] + "****" + dsn[j:]
+}
+
+// NormalizedDbType 归一化数据库类型：空值或未知值统一按 sqlite 处理，
+// postgresql 双写归一化为 postgres（展示与日志一致）
+func (_self *DbService) NormalizedDbType() string {
+	switch strings.ToLower(strings.TrimSpace(ConfigS.DbType)) {
+	case DbTypeMySQL:
+		return DbTypeMySQL
+	case DbTypePostgres, "postgresql":
+		return DbTypePostgres
+	default:
+		return DbTypeSQLite
+	}
+}
+
+// DbTarget 数据库连接目标描述（日志与系统设置展示用）：mysql/postgres 为脱敏 DSN，sqlite 为文件路径
+func (_self *DbService) DbTarget() string {
+	if dbType := _self.NormalizedDbType(); dbType != DbTypeSQLite {
+		return maskDsn(ConfigS.DbUrl)
+	}
+	return resolveDataPath(filepath.Join("data", "hidns.db"))
+}
+
+// Init 按配置建立数据库连接、迁移表结构并初始化默认数据（在 InitServices.go 的 init() 中调用）。
+// 数据库仅由 config.json 的 DbType + DbUrl 控制：默认 SQLite（不识别 DbUrl），
+// 切换 MySQL / PostgreSQL 配置标准 DSN 后重启即可，首次启动自动建表
+func (_self *DbService) Init() {
+	//GORM 默认慢查询日志噪音大，收敛为仅错误级别
+	gormConfig := &gorm.Config{Logger: gormlogger.Default.LogMode(gormlogger.Error)}
+
+	dbType := _self.NormalizedDbType()
 
 	var err error
-	//SQLite 单写者模型：开启 WAL 提升读写并发，busy_timeout 缓解
-	//DNS 日志写入与控制台操作并发时的 database is locked 问题
-	dsn := dbPath + "?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)"
-	_self.orm, err = gorm.Open(sqlite.Open(dsn), &gorm.Config{
-		//GORM 默认慢查询日志噪音大，收敛为仅错误级别
-		Logger: gormlogger.Default.LogMode(gormlogger.Error),
-	})
+	var readyLog string
+
+	switch dbType {
+	case DbTypeMySQL:
+		if strings.TrimSpace(ConfigS.DbUrl) == "" {
+			logger.Error("DbType=mysql requires DbUrl (e.g. user:pass@tcp(127.0.0.1:3306)/hidns?charset=utf8mb4&parseTime=True&loc=Local)")
+			panic("DbType=mysql requires DbUrl (standard DSN)")
+		}
+		_self.orm, err = gorm.Open(mysql.Open(ConfigS.DbUrl), gormConfig)
+		readyLog = DbTypeMySQL + " " + maskDsn(ConfigS.DbUrl)
+	case DbTypePostgres:
+		if strings.TrimSpace(ConfigS.DbUrl) == "" {
+			logger.Error("DbType=postgres requires DbUrl (e.g. postgres://user:pass@127.0.0.1:5432/hidns?sslmode=disable)")
+			panic("DbType=postgres requires DbUrl (standard DSN)")
+		}
+		_self.orm, err = gorm.Open(postgres.Open(ConfigS.DbUrl), gormConfig)
+		readyLog = DbTypePostgres + " " + maskDsn(ConfigS.DbUrl)
+	default:
+		dbPath := resolveDataPath(filepath.Join("data", "hidns.db"))
+
+		//确保数据目录存在
+		if dir := filepath.Dir(dbPath); dir != "" && dir != "." {
+			if mkErr := os.MkdirAll(dir, os.ModePerm); mkErr != nil {
+				logger.Error("Create data dir error: ", mkErr)
+				panic(mkErr)
+			}
+		}
+
+		//SQLite 单写者模型：开启 WAL 提升读写并发，busy_timeout 缓解
+		//DNS 日志写入与控制台操作并发时的 database is locked 问题
+		dsn := dbPath + "?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)"
+		_self.orm, err = gorm.Open(sqlite.Open(dsn), gormConfig)
+		readyLog = dbPath
+	}
 
 	if err != nil {
-		logger.Error("Open sqlite error: ", err)
+		logger.Error("Open database ("+dbType+") error: ", err)
 		panic(err)
 	}
 
@@ -59,7 +128,7 @@ func (_self *DbService) Init() {
 
 	_self.seedDefaultAdmin()
 	_self.seedDefaultHttpSite()
-	log.Println("[DbService] sqlite ready: ", dbPath)
+	log.Println("[DbService] database ready: ", readyLog)
 }
 
 // seedDefaultAdmin 用户表为空时创建默认超级管理员 hidns / 123456（首次登录后应立即修改密码）

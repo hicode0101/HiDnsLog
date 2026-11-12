@@ -393,6 +393,10 @@
   },
   "sysSettings": {
     "title": "系统设置",
+    "tabGeneral": "常规",
+    "dbType": "数据库类型",
+    "dbTypeTips": "支持 sqlite / mysql / postgres，经 config.json 的 DbType 与 DbUrl 配置，修改后重启生效；默认 SQLite（数据文件 data/hidns.db）。",
+    "dbTarget": "连接目标",
     "tabCaptcha": "验证码",
     "captchaNotice": "开启后，管理员登录页需输入图形验证码才能登录；配置保存后即时生效，无需重启。",
     "captchaSwitch": "验证码开关",

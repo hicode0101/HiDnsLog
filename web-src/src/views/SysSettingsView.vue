@@ -1,10 +1,9 @@
 <script setup lang="ts">
-// 系统设置页：管理员全局配置集合，按选项卡分区（当前含「验证码」选项卡，后续设置项可加新选项卡）
-// 验证码选项卡：登录页图形验证码开关 + 类型（数字+字母 / 中文拼音注音字体）+ 效果预览
+// 系统设置页：管理员全局配置集合，按选项卡分区（常规：数据库信息只读展示；验证码：登录验证码配置）
 import { onMounted, ref } from 'vue'
-import { NCard, NTabs, NTabPane, NSwitch, NRadioGroup, NRadio, NButton, NAlert, useMessage } from 'naive-ui'
+import { NCard, NTabs, NTabPane, NSwitch, NRadioGroup, NRadio, NButton, NAlert, NTag, useMessage } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
-import { loadCaptchaSettings, saveCaptchaSettings, loadCaptcha } from '../api'
+import { loadCaptchaSettings, saveCaptchaSettings, loadCaptcha, loadDbInfo } from '../api'
 
 const { t } = useI18n()
 const message = useMessage()
@@ -19,6 +18,10 @@ const saving = ref(false)
 //效果预览：按当前已保存配置生成（改动未保存时不随表单变化，保存后自动刷新）
 const previewImage = ref('')
 
+//数据库连接信息（只读，常规选项卡展示）
+const dbType = ref('sqlite')
+const dbTarget = ref('')
+
 async function refresh() {
   const resp = await loadCaptchaSettings()
   if (resp.code === 0) {
@@ -26,6 +29,18 @@ async function refresh() {
     captchaType.value = resp.CaptchaType || 'alpha'
   } else {
     message.error(resp.msg || t('common.failed'))
+  }
+}
+
+async function refreshDbInfo() {
+  try {
+    const resp = await loadDbInfo()
+    if (resp.code === 0) {
+      dbType.value = resp.DbType || 'sqlite'
+      dbTarget.value = resp.DbTarget || ''
+    }
+  } catch {
+    //展示性信息，失败静默
   }
 }
 
@@ -56,6 +71,7 @@ async function handleSave() {
 }
 
 onMounted(async () => {
+  refreshDbInfo()
   await refresh()
   refreshPreview()
 })
@@ -63,7 +79,25 @@ onMounted(async () => {
 
 <template>
   <n-card :title="t('sysSettings.title')" class="page-card">
-    <n-tabs type="line" animated :default-value="'captcha'">
+    <n-tabs type="line" animated default-value="general">
+      <!-- 常规选项卡：数据库等基础信息（只读） -->
+      <n-tab-pane name="general" :tab="t('sysSettings.tabGeneral')">
+        <div class="cfg-item">
+          <div class="cfg-head">
+            <span class="cfg-label">{{ t('sysSettings.dbType') }}</span>
+            <n-tag type="info" size="small">{{ dbType }}</n-tag>
+          </div>
+          <p class="cfg-tips">{{ t('sysSettings.dbTypeTips') }}</p>
+        </div>
+
+        <div class="cfg-item">
+          <div class="cfg-head">
+            <span class="cfg-label">{{ t('sysSettings.dbTarget') }}</span>
+          </div>
+          <p class="db-target">{{ dbTarget || '-' }}</p>
+        </div>
+      </n-tab-pane>
+
       <!-- 验证码选项卡：登录页图形验证码相关配置 -->
       <n-tab-pane name="captcha" :tab="t('sysSettings.tabCaptcha')">
         <n-alert type="info" :show-icon="true" style="margin-bottom: 20px">{{ t('sysSettings.captchaNotice') }}</n-alert>
@@ -132,6 +166,19 @@ onMounted(async () => {
   color: #999;
   font-size: 12px;
   margin: 8px 0 0;
+}
+
+/* 数据库连接目标：等宽字体便于核对 DSN / 文件路径 */
+.db-target {
+  background: #f6f8fa;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-family: Consolas, Monaco, 'Courier New', monospace;
+  font-size: 13px;
+  color: #333;
+  word-break: break-all;
+  margin: 4px 0 0;
 }
 
 /* 预览图与登录页同款尺寸比例 */

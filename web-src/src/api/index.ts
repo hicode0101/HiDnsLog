@@ -265,3 +265,8 @@ export async function loadCaptchaSettings(): Promise<ApiResponse> {
 export async function saveCaptchaSettings(captchaEnabled: boolean, captchaType: string): Promise<ApiResponse> {
   return post('/api/sys/settings/captcha/save', { captchaEnabled, captchaType })
 }
+
+// 读取数据库连接信息（只读）：DbType 类型 + DbTarget 连接目标（DSN 已脱敏）
+export async function loadDbInfo(): Promise<ApiResponse> {
+  return post('/api/sys/settings/db')
+}
