@@ -7,7 +7,7 @@ import "time"
 // 与 DNS 解析日志（t_dns_log）同一套「落库 + 实时推送」语义
 type HttpLog struct {
 	LogId    int64  `json:"LogId" gorm:"column:LogId;primarykey;autoIncrement"`
-	HostName string `json:"HostName" gorm:"column:HostName;index"`
+	HostName string `json:"HostName" gorm:"column:HostName;size:255;index"`
 	Method   string `json:"Method" gorm:"column:Method"`
 	Path     string `json:"Path" gorm:"column:Path"`
 	Proto    string `json:"Proto" gorm:"column:Proto"`

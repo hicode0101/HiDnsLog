@@ -8,10 +8,10 @@ import "time"
 // <default> 兜底站点；唯一性约束为 (ListenType, HostName)——同一主机头可同时
 // 存在于 HTTP 与 HTTPS 两个监听上
 type HttpSite struct {
-	SiteId     int64     `json:"SiteId" gorm:"column:SiteId;primarykey;autoIncrement"`
-	HostName   string    `json:"HostName" gorm:"column:HostName;uniqueIndex:uk_listen_host"`
-	ListenType string    `json:"ListenType" gorm:"column:ListenType;uniqueIndex:uk_listen_host"` //HTTP / HTTPS
-	SType      string    `json:"SType" gorm:"column:SType"`                                      //static / text / redirect
+	SiteId     int64  `json:"SiteId" gorm:"column:SiteId;primarykey;autoIncrement"`
+	HostName   string `json:"HostName" gorm:"column:HostName;size:255;uniqueIndex:uk_listen_host"`
+	ListenType string `json:"ListenType" gorm:"column:ListenType;size:16;uniqueIndex:uk_listen_host"` //HTTP / HTTPS
+	SType      string `json:"SType" gorm:"column:SType"`                                              //static / text / redirect
 	//三种站点形态互斥，按 SType 取对应配置（JSON 序列化存列）
 	Static   *StaticConfig   `json:"Static" gorm:"column:Static;serializer:json"`
 	Text     *TextConfig     `json:"Text" gorm:"column:Text;serializer:json"`

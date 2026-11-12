@@ -5,7 +5,7 @@ import "time"
 // SysUser 系统用户（t_sys_user）
 type SysUser struct {
 	UserId   int64  `json:"UserId" gorm:"column:UserId;primarykey;autoIncrement"`
-	UserName string `json:"UserName" gorm:"column:UserName;index;unique;not null"`
+	UserName string `json:"UserName" gorm:"column:UserName;size:64;index;unique;not null"`
 	NickName string `json:"NickName" gorm:"column:NickName;not null"`
 	PassWord string `json:"-" gorm:"column:PassWord;not null"`
 	//0:禁用,1:启用
