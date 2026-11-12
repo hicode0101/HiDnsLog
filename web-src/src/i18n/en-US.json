@@ -394,10 +394,12 @@
   "sysSettings": {
     "title": "System Settings",
     "tabGeneral": "General",
+    "tabDnsCore": "DNS Core Settings",
     "dbType": "Database Type",
     "dbTypeTips": "Supports sqlite / mysql / postgres via DbType and DbUrl in config.json; takes effect after restart. Defaults to SQLite (data file data/hidns.db).",
     "dbTarget": "Connection Target",
     "tabCaptcha": "Captcha",
+    "tabApiCfg": "API Configuration",
     "captchaNotice": "When enabled, the login page requires an image captcha; settings take effect immediately after saving, no restart needed.",
     "captchaSwitch": "Captcha Switch",
     "captchaSwitchTips": "Off: sign in with username and password only. On: the login page shows an image captcha; each answer is one-time valid and expires after 5 minutes of non-use.",
