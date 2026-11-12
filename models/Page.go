@@ -98,6 +98,11 @@ type ChangeCaptchaSettingsReq struct {
 	CaptchaType    string `json:"captchaType"`
 }
 
+// PreviewCaptchaReq 验证码效果预览请求：按指定类型即时出图（仅预览，保存设置前不影响登录页）
+type PreviewCaptchaReq struct {
+	CaptchaType string `json:"captchaType"`
+}
+
 // ---------- HTTP 捕获模块（站点管理 + 请求日志） ----------
 
 type FindHttpSitesReq struct {

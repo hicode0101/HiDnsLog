@@ -407,7 +407,7 @@
     "captchaTypeTips": "Chinese mode renders characters with a pinyin-annotated font (pinyin above each character); digits + letters by default.",
     "captchaPreview": "Preview",
     "captchaPreviewRefresh": "New one",
-    "captchaPreviewTips": "Previews are generated from the saved settings; save first to see changes.",
+    "captchaPreviewTips": "The preview follows the selected captcha type immediately; click Save Settings to apply it to the login page.",
     "saveBtn": "Save Settings",
     "saveSuccess": "Settings saved and applied"
   },

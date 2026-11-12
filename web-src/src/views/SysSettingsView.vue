@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // 系统设置页：管理员全局配置集合，按选项卡分区（常规：数据库信息只读展示；验证码：登录验证码配置）
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { NCard, NTabs, NTabPane, NSwitch, NRadioGroup, NRadio, NButton, NAlert, NTag, useMessage } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
-import { loadCaptchaSettings, saveCaptchaSettings, loadCaptcha, loadDbInfo } from '../api'
+import { loadCaptchaSettings, saveCaptchaSettings, previewCaptcha, loadDbInfo } from '../api'
 
 const { t } = useI18n()
 const message = useMessage()
@@ -15,7 +15,7 @@ const captchaEnabled = ref(false)
 const captchaType = ref('alpha')
 const saving = ref(false)
 
-//效果预览：按当前已保存配置生成（改动未保存时不随表单变化，保存后自动刷新）
+//效果预览：跟随表单当前选择的验证码类型实时生成（保存设置后才对登录页生效）
 const previewImage = ref('')
 
 //数据库连接信息（只读，常规选项卡展示）
@@ -46,7 +46,7 @@ async function refreshDbInfo() {
 
 async function refreshPreview() {
   try {
-    const resp = await loadCaptcha()
+    const resp = await previewCaptcha(captchaType.value)
     if (resp.code === 0) {
       previewImage.value = resp.image || ''
     }
@@ -54,6 +54,11 @@ async function refreshPreview() {
     //预览失败保持旧图，可点击重试
   }
 }
+
+//切换验证码类型时立即刷新效果图（仅预览，需保存设置才真正生效）
+watch(captchaType, () => {
+  refreshPreview()
+})
 
 async function handleSave() {
   saving.value = true

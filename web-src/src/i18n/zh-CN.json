@@ -407,7 +407,7 @@
     "captchaTypeTips": "中文模式使用拼音注音字体渲染，图中每个汉字上方标注拼音；默认使用数字 + 字母。",
     "captchaPreview": "效果预览",
     "captchaPreviewRefresh": "换一张",
-    "captchaPreviewTips": "预览按已保存的配置生成，修改后请先保存再看新效果。",
+    "captchaPreviewTips": "预览跟随上方选择的验证码类型实时生成；点击保存设置后才真正生效到登录页。",
     "saveBtn": "保存设置",
     "saveSuccess": "设置已保存并生效"
   },

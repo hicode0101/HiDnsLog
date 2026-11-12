@@ -266,6 +266,11 @@ export async function saveCaptchaSettings(captchaEnabled: boolean, captchaType: 
   return post('/api/sys/settings/captcha/save', { captchaEnabled, captchaType })
 }
 
+// 生成指定类型的验证码效果图（系统设置预览用）：仅预览，保存设置前不影响登录页实际类型
+export async function previewCaptcha(captchaType: string): Promise<ApiResponse> {
+  return post('/api/sys/settings/captcha/preview', { captchaType })
+}
+
 // 读取数据库连接信息（只读）：DbType 类型 + DbTarget 连接目标（DSN 已脱敏）
 export async function loadDbInfo(): Promise<ApiResponse> {
   return post('/api/sys/settings/db')

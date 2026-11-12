@@ -38,6 +38,7 @@ func (_self *SysApiCtrl) RegisterRouter(router *gin.Engine) {
 	//系统设置（管理员功能→系统设置）
 	apiGroup.POST("/settings/captcha", _self.LoadCaptchaSettings)
 	apiGroup.POST("/settings/captcha/save", _self.SaveCaptchaSettings)
+	apiGroup.POST("/settings/captcha/preview", _self.PreviewCaptcha)
 	apiGroup.POST("/settings/db", _self.LoadDbInfo)
 }
 
@@ -295,6 +296,29 @@ func (_self *SysApiCtrl) LoadCaptchaSettings(c *gin.Context) {
 		"CaptchaEnabled": services.ConfigS.CaptchaEnabled,
 		"CaptchaType":    captchaType,
 	})
+}
+
+// PreviewCaptcha 生成指定类型的验证码效果图（超管权限）：
+// 仅供设置页「效果预览」使用，按请求携带的类型即时出图；保存设置后才影响登录页的实际类型
+func (_self *SysApiCtrl) PreviewCaptcha(c *gin.Context) {
+	if !_self.CheckSuperUser(c) {
+		_self.fail(c, "super user permission required")
+		return
+	}
+
+	var reqForm models.PreviewCaptchaReq
+	if err := _self.BindJSON(c, &reqForm); err != nil {
+		_self.fail(c, "invalid request params")
+		return
+	}
+
+	id, image, err := services.CaptchaS.GenByType(reqForm.CaptchaType)
+	if err != nil {
+		_self.fail(c, "generate captcha failed")
+		return
+	}
+
+	_self.ok(c, gin.H{"captchaId": id, "image": image})
 }
 
 // SaveCaptchaSettings 保存登录验证码设置（超管权限）：持久化并即时生效

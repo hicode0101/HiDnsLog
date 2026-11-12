@@ -52,12 +52,17 @@ func (_self *CaptchaService) Init() {
 	logger.Debug("[CaptchaService] ready")
 }
 
-// currentEngine 按当前配置返回生效引擎；CaptchaType 为空或非法时回退数字+字母
-func (_self *CaptchaService) currentEngine() captcha.Engine {
-	if ConfigS.CaptchaType == CaptchaTypeChinese {
+// engineByType 按类型返回引擎；空值或非法类型回退数字+字母
+func (_self *CaptchaService) engineByType(captchaType string) captcha.Engine {
+	if captchaType == CaptchaTypeChinese {
 		return _self.chineseEngine
 	}
 	return _self.alphaEngine
+}
+
+// currentEngine 按当前配置返回生效引擎（登录页验证码的实际类型）
+func (_self *CaptchaService) currentEngine() captcha.Engine {
+	return _self.engineByType(ConfigS.CaptchaType)
 }
 
 // Gen 生成一道登录验证码：返回会话 id 与 base64 图片（data:image/png;base64,...），
@@ -66,6 +71,17 @@ func (_self *CaptchaService) Gen() (string, string, error) {
 	id, encoded, _, err := captcha.NewService(_self.currentEngine(), _self.repo).Create()
 	if err != nil {
 		logger.Error("Gen captcha error: ", err)
+		return "", "", err
+	}
+	return id, encoded, nil
+}
+
+// GenByType 按指定类型生成验证码（系统设置效果预览用）：
+// 预览跟随表单选择即时出图，保存配置前不影响登录页的实际校验类型
+func (_self *CaptchaService) GenByType(captchaType string) (string, string, error) {
+	id, encoded, _, err := captcha.NewService(_self.engineByType(captchaType), _self.repo).Create()
+	if err != nil {
+		logger.Error("Gen captcha by type error: ", err)
 		return "", "", err
 	}
 	return id, encoded, nil
