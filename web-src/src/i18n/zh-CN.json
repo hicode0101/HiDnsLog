@@ -212,6 +212,8 @@
     "domainTips": "请输入域名关键字",
     "dnsType": "类型",
     "dnsTypeTips": "请选择类型",
+    "needLog": "是否记录日志",
+    "needLogTips": "请选择",
     "searchBtn": "搜索",
     "addBtn": "添加",
     "editTitleAdd": "新增域名解析",

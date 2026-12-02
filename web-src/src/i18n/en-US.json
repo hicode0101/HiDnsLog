@@ -212,6 +212,8 @@
     "domainTips": "Enter domain keyword",
     "dnsType": "Type",
     "dnsTypeTips": "Select type",
+    "needLog": "Logging",
+    "needLogTips": "Select",
     "searchBtn": "Search",
     "addBtn": "Add",
     "editTitleAdd": "Add Domain DNS",

@@ -58,6 +58,11 @@ type FindDomainReq struct {
 	PageForm
 	Domain  string `json:"domain"`
 	DnsType int    `json:"dnsType"`
+	//是否记录日志筛选：nil 不过滤，true/false 按值过滤
+	NeedLog *bool `json:"needLog"`
+	//排序列与方向：列名由控制器白名单校验
+	SortField string `json:"sortField"`
+	SortOrder string `json:"sortOrder"`
 }
 
 type DelDomainReq struct {

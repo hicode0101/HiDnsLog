@@ -78,8 +78,8 @@ func (_self *DomainDnsService) FindByName(subDomainName string) *models.DomainDn
 	return entity
 }
 
-// ListByPage 分页查询解析配置
-func (_self *DomainDnsService) ListByPage(pageParam models.PageParam, subDomainName string, dnsType int) *models.PageData {
+// ListByPage 分页查询解析配置，needLog 为 nil 时不过滤该条件
+func (_self *DomainDnsService) ListByPage(pageParam models.PageParam, subDomainName string, dnsType int, needLog *bool) *models.PageData {
 	var entities []*models.DomainDns
 
 	db := DbS.ORM().Model(&models.DomainDns{})
@@ -88,6 +88,9 @@ func (_self *DomainDnsService) ListByPage(pageParam models.PageParam, subDomainN
 	}
 	if dnsType > 0 {
 		db = db.Where("DnsType = ?", dnsType)
+	}
+	if needLog != nil {
+		db = db.Where("NeedLog = ?", *needLog)
 	}
 
 	return pageQuery(db, pageParam, "LastUpdate", &entities)

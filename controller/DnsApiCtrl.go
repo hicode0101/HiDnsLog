@@ -2,6 +2,7 @@ package controller
 
 import (
 	"fmt"
+	"strings"
 
 	"HiDnsLog/models"
 	"HiDnsLog/services"
@@ -115,14 +116,34 @@ func (_self *DnsApiCtrl) FindDomainList(c *gin.Context) {
 		return
 	}
 
+	sortField, direction := parseDomainSort(reqForm.SortField, reqForm.SortOrder)
 	pageData := services.DomainDnsS.ListByPage(models.PageParam{
 		PIndex:    reqForm.Page,
 		PSize:     reqForm.PageSize,
-		Sort:      "LastUpdate",
-		Direction: "DESC",
-	}, reqForm.Domain, reqForm.DnsType)
+		Sort:      sortField,
+		Direction: direction,
+	}, reqForm.Domain, reqForm.DnsType, reqForm.NeedLog)
 
 	_self.ok(c, gin.H{"pageData": pageData})
+}
+
+// domainSortColumns 域名解析列表允许排序的列白名单（列名来自前端，必须校验）
+var domainSortColumns = map[string]bool{
+	"SubDomainName": true,
+	"DnsType":       true,
+	"NeedLog":       true,
+	"LastUpdate":    true,
+}
+
+// parseDomainSort 解析前端排序参数：列名走白名单，方向仅接受 ASC，其余回默认 LastUpdate DESC
+func parseDomainSort(sortField, sortOrder string) (string, string) {
+	if domainSortColumns[sortField] {
+		if strings.EqualFold(sortOrder, "asc") {
+			return sortField, "ASC"
+		}
+		return sortField, "DESC"
+	}
+	return "LastUpdate", "DESC"
 }
 
 // SaveDomain 新增/更新域名解析配置：落库 + 同步缓存（配置即时生效，无需重启）

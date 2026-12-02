@@ -113,10 +113,24 @@ export async function clearDnsLogs(): Promise<ApiResponse> {
 
 // ---------- 域名解析配置 ----------
 
-export async function findDomains(page: number, pageSize: number, domain?: string, dnsType?: number): Promise<ApiResponse> {
+// DomainListFilters 域名解析列表查询条件：needLog 为 undefined 时不过滤；排序走后端列白名单
+export interface DomainListFilters {
+  domain?: string
+  dnsType?: number
+  needLog?: boolean
+  sortField?: string
+  sortOrder?: 'asc' | 'desc'
+}
+
+export async function findDomains(page: number, pageSize: number, filters: DomainListFilters = {}): Promise<ApiResponse> {
   const params: Record<string, unknown> = { page, pageSize }
-  if (domain) params.domain = domain
-  if (dnsType) params.dnsType = dnsType
+  if (filters.domain) params.domain = filters.domain
+  if (filters.dnsType) params.dnsType = filters.dnsType
+  if (filters.needLog !== undefined) params.needLog = filters.needLog
+  if (filters.sortField) {
+    params.sortField = filters.sortField
+    params.sortOrder = filters.sortOrder === 'asc' ? 'asc' : 'desc'
+  }
   return post('/api/dns/domains', params)
 }
 

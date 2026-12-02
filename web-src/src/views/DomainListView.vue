@@ -18,8 +18,10 @@ const dialog = useDialog()
 
 const isSuper = localStorage.getItem('isSuper') === 'true'
 
-const formData = reactive({ domain: '' })
+const formData = reactive({ domain: '', needLog: null as boolean | null })
 const tableData = ref<DomainDns[]>([])
+//列头远程排序状态：空串表示未排序（走后端默认 LastUpdate DESC）
+const sortState = reactive({ field: '', order: '' as '' | 'asc' | 'desc' })
 const pagination = reactive({
   page: 1,
   pageSize: 10,
@@ -50,12 +52,19 @@ const editForm = reactive<DomainDns>({
 
 const dnsTypeOptions = DNS_TYPE_OPTIONS
 
+//是否记录日志筛选下拉：null 表示全部
+const needLogOptions = computed(() => [
+  { label: t('common.yes'), value: true },
+  { label: t('common.no'), value: false }
+])
+
 const columns = computed<DataTableColumns<DomainDns>>(() => [
-  { title: t('domainList.colDomain'), key: 'SubDomainName', width: 240, ellipsis: { tooltip: true } },
+  { title: t('domainList.colDomain'), key: 'SubDomainName', width: 240, ellipsis: { tooltip: true }, sorter: true },
   {
     title: t('domainList.colDnsType'),
     key: 'DnsType',
     width: 100,
+    sorter: true,
     render: (row) => dnsTypeOptions.find((o) => o.value === row.DnsType)?.label || String(row.DnsType)
   },
   { title: t('domainList.colTarget'), key: 'TargetAddr', width: 240, ellipsis: { tooltip: true } },
@@ -64,12 +73,13 @@ const columns = computed<DataTableColumns<DomainDns>>(() => [
     title: t('domainList.colNeedLog'),
     key: 'NeedLog',
     width: 100,
+    sorter: true,
     render: (row) =>
       h(NTag, { type: row.NeedLog ? 'success' : 'default', size: 'small', bordered: false }, {
         default: () => (row.NeedLog ? t('common.yes') : t('common.no'))
       })
   },
-  { title: t('domainList.colLastUpdate'), key: 'LastUpdate', width: 180, render: (row) => formatTime(row.LastUpdate) },
+  { title: t('domainList.colLastUpdate'), key: 'LastUpdate', width: 180, sorter: true, render: (row) => formatTime(row.LastUpdate) },
   {
     title: t('common.operation'),
     key: 'operations',
@@ -92,7 +102,12 @@ const columns = computed<DataTableColumns<DomainDns>>(() => [
 
 async function loadData() {
   try {
-    const resp = await findDomains(pagination.page, pagination.pageSize, formData.domain.trim() || undefined)
+    const resp = await findDomains(pagination.page, pagination.pageSize, {
+      domain: formData.domain.trim() || undefined,
+      needLog: formData.needLog === null ? undefined : formData.needLog,
+      sortField: sortState.field || undefined,
+      sortOrder: sortState.order === 'asc' ? 'asc' : sortState.order === 'desc' ? 'desc' : undefined
+    })
     if (resp.code === 0) {
       const pageData = resp.pageData as PageData<DomainDns>
       tableData.value = pageData.Data || []
@@ -101,6 +116,19 @@ async function loadData() {
   } catch {
     /* ignore */
   }
+}
+
+//列头排序切换（远程排序）：三次点击为 升序 → 降序 → 取消，取消后回后端默认排序
+function handleSorterChange(sorter: { columnKey?: string; order?: 'ascend' | 'descend' | false } | null) {
+  if (!sorter || !sorter.columnKey || !sorter.order) {
+    sortState.field = ''
+    sortState.order = ''
+  } else {
+    sortState.field = sorter.columnKey
+    sortState.order = sorter.order === 'ascend' ? 'asc' : 'desc'
+  }
+  pagination.page = 1
+  loadData()
 }
 
 function handleSearch() {
@@ -179,6 +207,9 @@ onMounted(() => {
       <n-form-item :label="t('domainList.domain')">
         <n-input v-model:value="formData.domain" :placeholder="t('domainList.domainTips')" clearable style="width: 240px" @keyup.enter="handleSearch" />
       </n-form-item>
+      <n-form-item :label="t('domainList.needLog')">
+        <n-select v-model:value="formData.needLog" :options="needLogOptions" :placeholder="t('domainList.needLogTips')" clearable style="width: 160px" />
+      </n-form-item>
       <n-form-item>
         <n-button type="success" @click="handleSearch">{{ t('domainList.searchBtn') }}</n-button>
       </n-form-item>
@@ -187,7 +218,7 @@ onMounted(() => {
       </n-form-item>
     </n-form>
 
-    <n-data-table remote :columns="columns" :data="tableData" :pagination="pagination" :bordered="false" style="width: 100%" />
+    <n-data-table remote :columns="columns" :data="tableData" :pagination="pagination" :bordered="false" style="width: 100%" @update:sorter="handleSorterChange" />
 
     <!-- 新增/编辑弹窗 -->
     <!-- 遮罩不可点击关闭：避免输入一半误点遮罩导致数据丢失 -->
