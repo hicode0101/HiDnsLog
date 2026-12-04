@@ -9,7 +9,7 @@
 [![Vue](https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org)
 [![Build](https://img.shields.io/badge/CGO_ENABLED-0-success)](#-快速开始)
 [![Database](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)](https://sqlite.org)
-[![License](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)](#-系统服务)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2B%20%7C%20macOS%20%7C%20Linux-blue)](https://github.com/hicode0101/HiDnsLog)
 
 **一次打点，实时回显**：把测试目标的出网流量（DNS / HTTP）转化为可视化情报，
 用于漏洞验证、盲打检测（Blind SSRF / RCE / XXE / SQLi 带外注入）与资产指纹收集。
@@ -28,6 +28,17 @@ HiDnsLog 是一个**单二进制、零外部依赖**的 DNS 解析日志平台�
 - 数据落 SQLite（纯 Go 驱动，`CGO_ENABLED=0` 静态编译），域名配置常驻内存缓存，查询热路径零数据库开销。
 
 > ⚠️ **仅供授权的安全测试与安全研究使用**，请遵守当地法律法规，勿用于非法用途。
+
+---
+
+## 🖼 界面预览
+
+| | |
+|:---:|:---:|
+| **DNS 解析日志 · WebSocket 实时推送** | **域名解析 · 配置增删改查即时生效** |
+| ![DNS解析日志](docs/ScreenShot/HiDnsLog-1.png) | ![域名解析配置](docs/ScreenShot/HiDnsLog-2.png) |
+| **HTTP 站点 · HTTP 请求日志** | **服务日志 · DNS-后端日志在线 tail** |
+| ![HTTP请求日志](docs/ScreenShot/HiDnsLog-3.png) | ![DNS-后端日志](docs/ScreenShot/HiDnsLog-4.png) |
 
 ---
 
